@@ -11,7 +11,7 @@
       "params": ["Host A", "Host B", "Date", "Card link", "Card number"],
       "example": ["Neema", "Baraka", "14 Des 2026", "https://kadisasa.com/s/abc123", "KH-4821"],
       "body": {
-        "sw": "Kadi yako ya mwaliko wa sherehe ya {{1}} na {{2}} tarehe {{3}} iko tayari. Ifungue hapa: {{4}} Namba ya kadi yako ni {{5}}. Ionyeshe getini siku ya sherehe.",
+        "sw": "Taarifa ya kadi yako: kadi yako ya mwaliko wa sherehe ya {{1}} na {{2}} ya tarehe {{3}} imetolewa. Iangalie hapa: {{4}} Kumbukumbu ya kadi: {{5}}. Asante.",
         "en": "Your invitation card for the celebration of {{1}} and {{2}} on {{3}} is ready. Open it here: {{4}} Your card number is {{5}}. Show it at the entrance on the day."
       }
     },
@@ -25,7 +25,7 @@
       "params": ["Host A", "Host B", "Days left", "Card link", "Card number"],
       "example": ["Neema", "Baraka", "7", "https://kadisasa.com/s/abc123", "KH-4821"],
       "body": {
-        "sw": "Ukumbusho: sherehe ya {{1}} na {{2}} imebaki siku {{3}}. Kadi yako ya mwaliko: {{4}} Namba ya kadi: {{5}}. Tunakusubiri.",
+        "sw": "Taarifa ya kadi yako: kadi yako ya mwaliko wa sherehe ya {{1}} na {{2}} itatumika baada ya siku {{3}}. Iangalie hapa: {{4}} Kumbukumbu ya kadi: {{5}}. Asante.",
         "en": "Reminder: the celebration of {{1}} and {{2}} is in {{3}} days. Your invitation card: {{4}} Card number: {{5}}. We look forward to seeing you."
       }
     },
@@ -87,7 +87,7 @@
       "params": ["Hosts", "Sender or committee", "Card link"],
       "example": ["Neema & Baraka", "Kamati ya Harusi", "https://kadisasa.com/s/abc123"],
       "body": {
-        "sw": "Habari! Unakaribishwa kuchangia sherehe ya {{1}}. Mwaliko huu umetumwa na {{2}}. Fungua kadi yako ya mchango hapa: {{3}} Asante.",
+        "sw": "Taarifa ya kadi yako: kadi yako ya mchango kwa sherehe ya {{1}} imetumwa na {{2}}. Iangalie hapa: {{3}} Asante.",
         "en": "Hello! You are invited to contribute to the celebration of {{1}}. This invitation is sent by {{2}}. Open your contribution card here: {{3}} Thank you."
       }
     },
@@ -101,7 +101,7 @@
       "params": ["Hosts", "Memories link"],
       "example": ["Neema & Baraka", "https://kadisasa.com/s/abc123"],
       "body": {
-        "sw": "Habari! {{1}} wameshiriki nawe kumbukumbu za sherehe yao. Ziangalie hapa: {{2}} Asante kwa kuwa sehemu ya siku yao.",
+        "sw": "Taarifa ya kadi yako: picha za sherehe ya {{1}} uliyoalikwa zimewekwa. Ziangalie hapa: {{2}} Asante.",
         "en": "Hello! {{1}} have shared memories of their celebration with you. See them here: {{2}} Thank you for being part of their day."
       }
     },

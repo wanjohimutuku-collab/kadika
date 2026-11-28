@@ -665,33 +665,36 @@ describe('WhatsAppCloudProvider image header (ADR 058)', () => {
     });
   });
 
-  it('retries without the header when the template was approved without one', async () => {
-    const bodies: { template: { components: { type: string }[] } }[] = [];
-    const fetchImpl = (async (_u: string, init?: RequestInit) => {
-      bodies.push(JSON.parse(String(init?.body)));
-      return bodies.length === 1
-        ? new Response(JSON.stringify({ error: { code: 132012 } }), { status: 400 })
-        : new Response(JSON.stringify({ messages: [{ id: 'wamid.3' }] }), { status: 200 });
-    }) as unknown as typeof fetch;
-    const r = await new WhatsAppCloudProvider({
-      token: 't',
-      phoneNumberId: 'p',
-      templates: { invite: 'inv' },
-      imageHeader: true,
-      fetchImpl,
-    }).send('+255712000001', 'x', {
-      kind: 'invite',
-      locale: 'sw',
-      country: 'TZ',
-      params: ['A'],
-      mediaUrl: 'https://x.test/c.png',
-    });
-    expect(r.providerMsgId).toBe('wamid.3');
-    expect(bodies.map((b) => b.template.components.map((c) => c.type))).toEqual([
-      ['header', 'body'],
-      ['body'],
-    ]);
-  });
+  it.each([132012, 100])(
+    'retries without the header when the template was approved without one (code %i)',
+    async (code) => {
+      const bodies: { template: { components: { type: string }[] } }[] = [];
+      const fetchImpl = (async (_u: string, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return bodies.length === 1
+          ? new Response(JSON.stringify({ error: { code } }), { status: 400 })
+          : new Response(JSON.stringify({ messages: [{ id: 'wamid.3' }] }), { status: 200 });
+      }) as unknown as typeof fetch;
+      const r = await new WhatsAppCloudProvider({
+        token: 't',
+        phoneNumberId: 'p',
+        templates: { invite: 'inv' },
+        imageHeader: true,
+        fetchImpl,
+      }).send('+255712000001', 'x', {
+        kind: 'invite',
+        locale: 'sw',
+        country: 'TZ',
+        params: ['A'],
+        mediaUrl: 'https://x.test/c.png',
+      });
+      expect(r.providerMsgId).toBe('wamid.3');
+      expect(bodies.map((b) => b.template.components.map((c) => c.type))).toEqual([
+        ['header', 'body'],
+        ['body'],
+      ]);
+    },
+  );
 
   it('retries WITH an image header when imageHeader is off but Meta requires one', async () => {
     const bodies: { template: { components: { type: string }[] } }[] = [];

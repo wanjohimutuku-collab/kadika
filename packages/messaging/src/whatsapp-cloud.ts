@@ -320,7 +320,8 @@ function readHealth(
 
 const CAPTION_MAX = 1024;
 /** Meta codes for a template/parameter mismatch or unusable header media. */
-const HEADER_ERRORS = new Set([132000, 132012, 131053, 131052, 131008]);
+// 100 (invalid parameter) is what Meta returns for an IMAGE header on a text-only template.
+const HEADER_ERRORS = new Set([100, 132000, 132012, 131053, 131052, 131008]);
 const OTP_BUTTON_ERRORS = new Set([132000, 132012, 132015, 131008, 131009]);
 const TRANSLATION_ERROR = 132001;
 

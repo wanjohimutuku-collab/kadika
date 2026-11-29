@@ -1,14 +1,17 @@
 'use client';
 
-import { use, useEffect, useMemo, useState } from 'react';
+import { use, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { Check, FileDown, Grid2x2, ImagePlus, Ruler, Sparkles } from 'lucide-react';
+import { Check, FileDown, Grid2x2, ImagePlus, Ruler, Sparkles, Trash2, Upload } from 'lucide-react';
 import {
   autoFixPaletteContrast,
+  buildLinearGradient,
+  CARD_GRADIENT_PRESETS,
   COLOR_PALETTE_PRESETS,
   contrastRatio,
+  normalizeHex,
   paletteContrastIssues,
   resolvePalette,
   sanitizeOverrides,
@@ -45,6 +48,8 @@ import {
   cardTemplateOf,
   pick,
   type CardTemplate,
+  type CardTemplateColors,
+  type CustomCardBackground,
   type CustomCardDesign,
 } from '@harusi/schemas';
 
@@ -76,6 +81,33 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 }
 
 const QUICK_PALETTE_KEYS: readonly PaletteKey[] = ['primary', 'accent', 'surface', 'ink'];
+const ORNAMENT_COLOR_KEYS = ['names', 'ornament', 'ornamentAccent', 'frame'] as const;
+
+async function compressBackgroundPhoto(file: File, maxDim = 800): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  return new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(dataUrl);
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
 
 function TemplateThumb({ options }: { options: CardImageOptions }) {
   const { src } = useCardImageSrc(options);
@@ -122,6 +154,12 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
   const [dMessage, setDMessage] = useState('');
   const [dFooter, setDFooter] = useState('');
   const [dShowQr, setDShowQr] = useState(true);
+  const [dBackground, setDBackground] = useState<CustomCardBackground | undefined>(undefined);
+  const [dColors, setDColors] = useState<CardTemplateColors>({});
+  const [gradFrom, setGradFrom] = useState('#FFFDF9');
+  const [gradTo, setGradTo] = useState('#F3E7D3');
+  const [gradAngle, setGradAngle] = useState(160);
+  const bgPhotoInputRef = useRef<HTMLInputElement>(null);
   // The message line falls back to the saved WhatsApp invitation message, minus its link (empty: the default).
   const waTemplate = pick(event.data?.cardContent?.messages?.inviteWhatsapp, uiLocale) ?? '';
 
@@ -139,6 +177,8 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
     setDMessage(pick(d?.message, uiLocale) ?? '');
     setDFooter(pick(d?.footer, uiLocale) ?? '');
     setDShowQr(d?.showQr !== false);
+    setDBackground(d?.background);
+    setDColors(d?.colors ?? {});
     setCustomDesign(d?.custom);
   }, [event.data, uiLocale]);
 
@@ -148,10 +188,31 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
   const resolvedPalette = resolvePalette(themeId, palette);
   const contrastIssues = paletteContrastIssues(resolvedPalette);
   const debouncedPalette = useDebouncedValue(palette, 250);
+  const debouncedBackground = useDebouncedValue(dBackground, 250);
+  const debouncedColors = useDebouncedValue(dColors, 250);
+
+  const handleUploadTemplateBg = async (ev: ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    ev.target.value = '';
+    if (!file) return;
+    const url = await compressBackgroundPhoto(file);
+    setDBackground((prev) => ({
+      type: 'image',
+      imageUrl: url,
+      overlayColor: prev?.overlayColor ?? resolvedPalette.surface,
+      overlayOpacity: prev?.overlayOpacity ?? 72,
+    }));
+  };
 
   const save = useMutation({
-    mutationFn: () =>
-      getRepository().updateEvent(id, {
+    mutationFn: () => {
+      const nextDesign = { ...(event.data?.cardContent?.design ?? {}) };
+      delete nextDesign.background;
+      delete nextDesign.colors;
+      const cleanColors = Object.fromEntries(
+        Object.entries(dColors).filter(([, v]) => Boolean(v)),
+      ) as CardTemplateColors;
+      return getRepository().updateEvent(id, {
         themeId,
         coverGradient: cover,
         palette,
@@ -162,16 +223,19 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
         cardContent: {
           ...(event.data?.cardContent ?? {}),
           design: {
-            ...(event.data?.cardContent?.design ?? {}),
+            ...nextDesign,
             template,
             title: { ...event.data?.cardContent?.design?.title, [uiLocale]: dTitle.trim() },
             message: { ...event.data?.cardContent?.design?.message, [uiLocale]: dMessage.trim() },
             footer: { ...event.data?.cardContent?.design?.footer, [uiLocale]: dFooter.trim() },
             showQr: dShowQr,
+            ...(dBackground ? { background: dBackground } : {}),
+            ...(Object.keys(cleanColors).length ? { colors: cleanColors } : {}),
             ...(customDesign ? { custom: customDesign } : {}),
           },
         },
-      }),
+      });
+    },
     onSuccess: async () => {
       toast({ tone: 'success', title: t('saved') });
       await queryClient.invalidateQueries({ queryKey: qk.event(id) });
@@ -224,6 +288,8 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
             ? { title: dTitle, message: dMessage, footer: dFooter, whatsappMessage: waTemplate }
             : {}),
           showQr: dShowQr,
+          background: dBackground,
+          colors: dColors,
           custom: customDesign,
         };
         return (
@@ -378,6 +444,8 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                                 }
                               : {}),
                             showQr: dShowQr,
+                            background: debouncedBackground,
+                            colors: debouncedColors,
                             ...(tpl === 'custom' && customDesign ? { custom: customDesign } : {}),
                             seats: 2,
                             locale: uiLocale,
@@ -426,7 +494,7 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                         };
                         const presetId = presetMap[template];
                         if (presetId) {
-                          setCustomDesign(ornateStudioPreset(presetId, resolvedPalette));
+                          setCustomDesign(ornateStudioPreset(presetId, resolvedPalette, dColors));
                         }
                         setTemplate('custom');
                         setStudioOpen(true);
@@ -436,6 +504,352 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                       <Sparkles className="mr-1.5 size-4" />
                       {t('openStudio')}
                     </Button>
+                  </div>
+
+                  {/* Custom Background & Separate Ornament Colours (for every template) */}
+                  <div className="mt-4 flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-3.5">
+                    <div>
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                        {t('templateBgTitle')}
+                      </h4>
+                      <p className="text-xs text-muted">{t('templateBgHint')}</p>
+                    </div>
+
+                    {/* Background Type Tabs */}
+                    <div className="grid grid-cols-4 gap-1 rounded-input border border-border bg-surface p-1 text-xs">
+                      {(
+                        [
+                          { id: 'default', label: t('bgDefault') },
+                          { id: 'color', label: t('bgSolid') },
+                          { id: 'gradient', label: t('bgGradient') },
+                          { id: 'image', label: t('bgPhoto') },
+                        ] as const
+                      ).map((tab) => {
+                        const active =
+                          tab.id === 'default' ? !dBackground : dBackground?.type === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              if (tab.id === 'default') setDBackground(undefined);
+                              else if (tab.id === 'color')
+                                setDBackground({
+                                  type: 'color',
+                                  color: dBackground?.color || resolvedPalette.surface,
+                                });
+                              else if (tab.id === 'gradient')
+                                setDBackground({
+                                  type: 'gradient',
+                                  gradient:
+                                    dBackground?.gradient ||
+                                    buildLinearGradient(gradFrom, gradTo, gradAngle),
+                                });
+                              else
+                                setDBackground({
+                                  type: 'image',
+                                  imageUrl: dBackground?.imageUrl || '',
+                                  overlayColor:
+                                    dBackground?.overlayColor || resolvedPalette.surface,
+                                  overlayOpacity: dBackground?.overlayOpacity ?? 72,
+                                });
+                            }}
+                            className={cn(
+                              'rounded py-1.5 font-medium transition-colors',
+                              active ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink',
+                            )}
+                            data-testid={`template-bg-tab-${tab.id}`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {dBackground?.type === 'color' ? (
+                      <div className="flex flex-wrap items-center gap-3 rounded-input border border-border bg-surface p-2.5">
+                        <input
+                          type="color"
+                          aria-label={t('bgSolid')}
+                          value={(dBackground.color || resolvedPalette.surface).toLowerCase()}
+                          onChange={(ev) =>
+                            setDBackground({
+                              type: 'color',
+                              color: ev.target.value.toUpperCase(),
+                            })
+                          }
+                          className="size-9 cursor-pointer rounded border border-border p-0.5"
+                          data-testid="template-bg-color"
+                        />
+                        <input
+                          type="text"
+                          value={dBackground.color || resolvedPalette.surface}
+                          maxLength={7}
+                          onChange={(ev) => {
+                            const hex = normalizeHex(ev.target.value);
+                            if (hex) setDBackground({ type: 'color', color: hex });
+                          }}
+                          className="h-9 w-28 rounded-input border border-border bg-surface px-2 font-mono text-xs uppercase"
+                        />
+                      </div>
+                    ) : null}
+
+                    {dBackground?.type === 'gradient' ? (
+                      <div className="flex flex-col gap-3 rounded-input border border-border bg-surface p-3">
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="flex items-center justify-between gap-2 rounded-input border border-border px-2.5 py-1.5 text-xs">
+                            <span className="text-muted">{t('bgGradStart')}</span>
+                            <input
+                              type="color"
+                              value={gradFrom.toLowerCase()}
+                              onChange={(ev) => {
+                                const nextFrom = ev.target.value.toUpperCase();
+                                setGradFrom(nextFrom);
+                                setDBackground({
+                                  type: 'gradient',
+                                  gradient: buildLinearGradient(nextFrom, gradTo, gradAngle),
+                                });
+                              }}
+                              className="size-7 cursor-pointer rounded border border-border"
+                            />
+                          </label>
+                          <label className="flex items-center justify-between gap-2 rounded-input border border-border px-2.5 py-1.5 text-xs">
+                            <span className="text-muted">{t('bgGradEnd')}</span>
+                            <input
+                              type="color"
+                              value={gradTo.toLowerCase()}
+                              onChange={(ev) => {
+                                const nextTo = ev.target.value.toUpperCase();
+                                setGradTo(nextTo);
+                                setDBackground({
+                                  type: 'gradient',
+                                  gradient: buildLinearGradient(gradFrom, nextTo, gradAngle),
+                                });
+                              }}
+                              className="size-7 cursor-pointer rounded border border-border"
+                            />
+                          </label>
+                        </div>
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {[135, 160, 180, 90].map((angle) => (
+                            <button
+                              key={angle}
+                              type="button"
+                              onClick={() => {
+                                setGradAngle(angle);
+                                setDBackground({
+                                  type: 'gradient',
+                                  gradient: buildLinearGradient(gradFrom, gradTo, angle),
+                                });
+                              }}
+                              className={cn(
+                                'rounded-input border py-1 text-xs font-medium transition-colors',
+                                gradAngle === angle
+                                  ? 'border-primary bg-primary/10 text-primary'
+                                  : 'border-border text-muted hover:text-ink',
+                              )}
+                            >
+                              {angle}°
+                            </button>
+                          ))}
+                        </div>
+                        <div className="scroll-row -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
+                          {CARD_GRADIENT_PRESETS.map((g) => (
+                            <button
+                              key={g.id}
+                              type="button"
+                              onClick={() => {
+                                setGradFrom(g.from);
+                                setGradTo(g.to);
+                                setGradAngle(g.angle);
+                                setDBackground({ type: 'gradient', gradient: g.value });
+                              }}
+                              className={cn(
+                                'flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+                                dBackground.gradient === g.value
+                                  ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                  : 'border-border bg-surface text-ink hover:border-primary/40',
+                              )}
+                            >
+                              <span
+                                className="size-4 rounded-full border border-black/15"
+                                style={{ background: g.value }}
+                                aria-hidden="true"
+                              />
+                              <span>{uiLocale === 'sw' ? g.nameSw : g.nameEn}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {dBackground?.type === 'image' ? (
+                      <div className="flex flex-col gap-3 rounded-input border border-border bg-surface p-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => bgPhotoInputRef.current?.click()}
+                            data-testid="template-bg-upload"
+                          >
+                            <Upload className="mr-1.5 size-4" />
+                            {t('bgUploadPhoto')}
+                          </Button>
+                          {dBackground.imageUrl ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setDBackground(undefined)}
+                            >
+                              <Trash2 className="mr-1.5 size-4" />
+                              {t('bgRemovePhoto')}
+                            </Button>
+                          ) : null}
+                          <input
+                            ref={bgPhotoInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={handleUploadTemplateBg}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="font-medium text-muted">{t('bgOverlayTint')}</span>
+                          <div className="flex items-center gap-1.5">
+                            {['#FFFFFF', '#FAF7F2', '#0A0A07', resolvedPalette.surface].map(
+                              (hex) => (
+                                <button
+                                  key={hex}
+                                  type="button"
+                                  onClick={() =>
+                                    setDBackground((prev) => ({
+                                      type: 'image',
+                                      imageUrl: prev?.imageUrl || '',
+                                      overlayColor: hex,
+                                      overlayOpacity: prev?.overlayOpacity ?? 72,
+                                    }))
+                                  }
+                                  className="size-6 rounded-full border border-black/20"
+                                  style={{ backgroundColor: hex }}
+                                  title={hex}
+                                />
+                              ),
+                            )}
+                            <input
+                              type="color"
+                              aria-label={t('bgOverlayTint')}
+                              value={(
+                                dBackground.overlayColor || resolvedPalette.surface
+                              ).toLowerCase()}
+                              onChange={(ev) =>
+                                setDBackground((prev) => ({
+                                  type: 'image',
+                                  imageUrl: prev?.imageUrl || '',
+                                  overlayColor: ev.target.value.toUpperCase(),
+                                  overlayOpacity: prev?.overlayOpacity ?? 72,
+                                }))
+                              }
+                              className="size-7 cursor-pointer rounded border border-border"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex justify-between text-xs text-muted">
+                            <span>{t('bgOverlayStrength')}</span>
+                            <span className="font-mono">
+                              {Math.round(dBackground.overlayOpacity ?? 72)}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={90}
+                            step={5}
+                            value={dBackground.overlayOpacity ?? 72}
+                            onChange={(ev) =>
+                              setDBackground((prev) => ({
+                                type: 'image',
+                                imageUrl: prev?.imageUrl || '',
+                                overlayColor: prev?.overlayColor ?? resolvedPalette.surface,
+                                overlayOpacity: Number(ev.target.value),
+                              }))
+                            }
+                            className="h-2 w-full cursor-pointer accent-primary"
+                          />
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {/* Separate Couple-Name, Ornament, Secondary Accent & Frame colours */}
+                    <div className="flex flex-col gap-2 border-t border-border pt-3">
+                      <div>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-ink">
+                          {t('ornamentColorsTitle')}
+                        </span>
+                        <p className="text-xs text-muted">{t('ornamentColorsHint')}</p>
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {ORNAMENT_COLOR_KEYS.map((key) => {
+                          const labelKey =
+                            key === 'names'
+                              ? 'colorNames'
+                              : key === 'ornament'
+                                ? 'colorOrnament'
+                                : key === 'ornamentAccent'
+                                  ? 'colorOrnamentAccent'
+                                  : 'colorFrame';
+                          const fallback =
+                            key === 'names'
+                              ? resolvedPalette.ink
+                              : key === 'ornament'
+                                ? resolvedPalette.primary
+                                : key === 'ornamentAccent'
+                                  ? resolvedPalette.accent
+                                  : resolvedPalette.pattern;
+                          const val = dColors[key] ?? fallback;
+                          return (
+                            <div
+                              key={key}
+                              className="flex items-center justify-between gap-2 rounded-input border border-border bg-surface px-2.5 py-1.5 text-xs"
+                            >
+                              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                                <input
+                                  type="color"
+                                  aria-label={t(labelKey)}
+                                  value={val.toLowerCase()}
+                                  onChange={(ev) =>
+                                    setDColors((prev) => ({
+                                      ...prev,
+                                      [key]: ev.target.value.toUpperCase(),
+                                    }))
+                                  }
+                                  className="size-7 shrink-0 cursor-pointer rounded border border-border p-0.5"
+                                  data-testid={`template-color-${key}`}
+                                />
+                                <span className="truncate font-medium text-ink">{t(labelKey)}</span>
+                              </label>
+                              {dColors[key] ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDColors((prev) => {
+                                      const next = { ...prev };
+                                      delete next[key];
+                                      return next;
+                                    })
+                                  }
+                                  className="text-[11px] font-medium text-muted underline hover:text-ink"
+                                >
+                                  {t('colorAuto')}
+                                </button>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                   {TEXT_TEMPLATES.includes(template) ? (
                     <div className="mt-4 flex flex-col gap-4">

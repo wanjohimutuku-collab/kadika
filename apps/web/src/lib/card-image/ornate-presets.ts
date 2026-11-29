@@ -1,4 +1,4 @@
-import type { CustomCardDesign } from '@harusi/schemas';
+import type { CardTemplateColors, CustomCardDesign } from '@harusi/schemas';
 import { defaultCustomElements } from '@harusi/schemas';
 import { mixHex, type Palette } from '@harusi/ui-tokens/palette';
 
@@ -133,15 +133,27 @@ function marigoldGarlandSvg(p?: Palette): string {
 </svg>`;
 }
 
-export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): CustomCardDesign {
+export function ornateStudioPreset(
+  preset: OrnatePresetId,
+  palette?: Palette,
+  colors?: CardTemplateColors,
+): CustomCardDesign {
+  const effectivePalette: Palette | undefined = palette
+    ? {
+        ...palette,
+        primary: colors?.ornament || palette.primary,
+        accent: colors?.ornamentAccent || palette.accent,
+        pattern: colors?.frame || palette.pattern,
+      }
+    : undefined;
   const baseElements = defaultCustomElements();
   if (preset === 'floralCorner') {
     const ink = palette?.ink ?? '#3D3734';
     const muted = palette?.muted ?? '#6B625D';
-    const primary = palette?.primary ?? '#2B2624';
-    const accent = palette?.accent ?? '#A43242';
+    const primary = colors?.names ?? palette?.primary ?? '#2B2624';
+    const accent = colors?.ornamentAccent ?? palette?.accent ?? '#A43242';
     return {
-      background: { type: 'image', imageUrl: toSvgDataUri(floralCornerSvg(palette)) },
+      background: { type: 'image', imageUrl: toSvgDataUri(floralCornerSvg(effectivePalette)) },
       frame: { show: false, style: 'none' },
       textColor: ink,
       accentColor: accent,
@@ -171,10 +183,10 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
   if (preset === 'wildflowerArch') {
     const ink = palette?.ink ?? '#33312E';
     const muted = palette?.muted ?? '#5E5A52';
-    const primary = palette?.primary ?? '#7E6D41';
-    const accent = palette?.accent ?? '#7E6D41';
+    const primary = colors?.names ?? palette?.primary ?? '#7E6D41';
+    const accent = colors?.ornamentAccent ?? palette?.accent ?? '#7E6D41';
     return {
-      background: { type: 'image', imageUrl: toSvgDataUri(wildflowerArchSvg(palette)) },
+      background: { type: 'image', imageUrl: toSvgDataUri(wildflowerArchSvg(effectivePalette)) },
       frame: { show: false, style: 'none' },
       textColor: ink,
       accentColor: accent,
@@ -215,11 +227,12 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
   if (preset === 'mandalaArch') {
     const ink = palette?.ink ?? '#3D3832';
     const muted = palette?.muted ?? '#6E665A';
-    const primary = palette?.primary ?? '#5E4923';
-    const accent = palette?.accent ?? '#A48642';
-    const eyebrowColor = palette?.accent ?? '#9C8042';
+    const primary = colors?.ornament ?? palette?.primary ?? '#5E4923';
+    const namesColor = colors?.names ?? ink;
+    const accent = colors?.ornamentAccent ?? palette?.accent ?? '#A48642';
+    const eyebrowColor = accent;
     return {
-      background: { type: 'image', imageUrl: toSvgDataUri(mandalaArchSvg(palette)) },
+      background: { type: 'image', imageUrl: toSvgDataUri(mandalaArchSvg(effectivePalette)) },
       frame: { show: false, style: 'none' },
       textColor: ink,
       accentColor: accent,
@@ -243,7 +256,7 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
             fontStyle: 'italic',
             fontSize: 30,
             y: 33,
-            color: ink,
+            color: namesColor,
           };
         if (el.type === 'date')
           return { ...el, fontFamily: 'playfair', fontSize: 18, y: 46, color: ink };
@@ -258,10 +271,11 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
   // marigoldGarland
   const ink = palette?.ink ?? '#2B2118';
   const muted = palette?.muted ?? '#5C4D3C';
-  const primary = palette?.primary ?? '#5E1A22';
-  const accent = palette?.accent ?? '#9E7B30';
+  const primary = colors?.ornament ?? palette?.primary ?? '#5E1A22';
+  const namesColor = colors?.names ?? primary;
+  const accent = colors?.ornamentAccent ?? palette?.accent ?? '#9E7B30';
   return {
-    background: { type: 'image', imageUrl: toSvgDataUri(marigoldGarlandSvg(palette)) },
+    background: { type: 'image', imageUrl: toSvgDataUri(marigoldGarlandSvg(effectivePalette)) },
     frame: { show: false, style: 'none' },
     textColor: ink,
     accentColor: accent,
@@ -277,7 +291,7 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
           color: ink,
         };
       if (el.type === 'names')
-        return { ...el, fontFamily: 'script', fontSize: 48, y: 25, color: primary };
+        return { ...el, fontFamily: 'script', fontSize: 48, y: 25, color: namesColor };
       if (el.type === 'venue')
         return { ...el, fontFamily: 'playfair', fontSize: 14, y: 40, color: primary };
       if (el.type === 'date')

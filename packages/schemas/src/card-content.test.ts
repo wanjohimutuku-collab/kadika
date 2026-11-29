@@ -215,4 +215,33 @@ describe('custom card design schema', () => {
     const parsed = cardContentSchema.safeParse({ design: custom });
     expect(parsed.success).toBe(true);
   });
+
+  it('validates template-level background and separate ornament colours', () => {
+    const ok = cardContentSchema.safeParse({
+      design: {
+        template: 'botanical',
+        background: {
+          type: 'image',
+          imageUrl:
+            'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          overlayColor: '#FAF7F2',
+          overlayOpacity: 70,
+        },
+        colors: {
+          names: '#7A1F3D',
+          ornament: '#0F5C4D',
+          ornamentAccent: '#D4AF37',
+          frame: '#B8893B',
+        },
+      },
+    });
+    expect(ok.success).toBe(true);
+
+    const bad = cardContentSchema.safeParse({
+      design: {
+        colors: { names: 'not-a-hex' },
+      },
+    });
+    expect(bad.success).toBe(false);
+  });
 });

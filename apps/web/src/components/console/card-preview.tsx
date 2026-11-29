@@ -5,7 +5,13 @@ import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { Download, Send } from 'lucide-react';
 import type { Locale } from '@harusi/i18n';
-import { hostNames, type CardTemplate, type CustomCardDesign } from '@harusi/schemas';
+import {
+  hostNames,
+  type CardTemplate,
+  type CardTemplateColors,
+  type CustomCardBackground,
+  type CustomCardDesign,
+} from '@harusi/schemas';
 import type { PaletteOverrides } from '@harusi/ui-tokens/palette';
 import { downloadCardImage, type CardImageOptions } from '@/lib/card-canvas';
 import { useCardImageSrc } from '@/lib/use-card-image';
@@ -35,6 +41,10 @@ export interface CardPreviewData {
   whatsappMessage?: string;
   footer?: string;
   showQr?: boolean;
+  /** Custom card paper background for any template. */
+  background?: CustomCardBackground;
+  /** Separate colour overrides for names, ornaments, secondary accents, and frame lines. */
+  colors?: CardTemplateColors;
   /** Custom drag-and-drop elements, background, frame, and fonts. */
   custom?: CustomCardDesign;
   isContribution?: boolean;
@@ -84,6 +94,8 @@ export function CardPreview({
     whatsappMessage: data.whatsappMessage,
     footer: data.footer,
     showQr: data.showQr,
+    background: data.background,
+    colors: data.colors,
     custom: data.custom,
     seats: data.seats ?? 2,
     locale,

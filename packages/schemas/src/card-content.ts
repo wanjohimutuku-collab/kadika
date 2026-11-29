@@ -379,10 +379,22 @@ export const customCardBackgroundSchema = z
     color: z.string().max(50).optional(),
     gradient: z.string().max(400).optional(),
     imageUrl: z.string().max(2_000_000).optional(),
+    overlayColor: z.string().max(50).optional(),
     overlayOpacity: z.number().min(0).max(100).optional(),
   })
   .strict();
 export type CustomCardBackground = z.infer<typeof customCardBackgroundSchema>;
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const cardTemplateColorsSchema = z
+  .object({
+    names: hexColor.optional(),
+    ornament: hexColor.optional(),
+    ornamentAccent: hexColor.optional(),
+    frame: hexColor.optional(),
+  })
+  .strict();
+export type CardTemplateColors = z.infer<typeof cardTemplateColorsSchema>;
 
 export const customCardFrameSchema = z
   .object({
@@ -647,6 +659,10 @@ export const cardContentSchema = z
         footer: ltext(120),
         /** Show the guest's QR on the image (default true). */
         showQr: z.boolean().optional(),
+        /** Custom card paper background (solid colour, gradient, or uploaded photo) for any template. */
+        background: customCardBackgroundSchema.optional(),
+        /** Separate overrides for couple names, ornaments, secondary accents, and frame lines. */
+        colors: cardTemplateColorsSchema.optional(),
         /** Drag-and-drop customization: custom background, frame, elements & fonts. */
         custom: customCardDesignSchema.optional(),
       })

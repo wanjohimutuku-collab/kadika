@@ -83,7 +83,7 @@ export function CustomCard({ m }: { m: CardImageModel }) {
   const textColor = custom.textColor || p.ink;
   const accentColor = custom.accentColor || p.accent || '#E8B66B';
 
-  const bg = custom.background;
+  const bg = custom.background ?? m.background;
   const bgImage = bg?.type === 'image' ? safeImageSrc(bg.imageUrl) : null;
   let bgStyle: Record<string, string | number> = { backgroundColor: bg?.color || p.surface };
   if (bg?.type === 'gradient' && bg.gradient) bgStyle = { backgroundImage: bg.gradient };
@@ -150,7 +150,7 @@ export function CustomCard({ m }: { m: CardImageModel }) {
             width: CARD_W,
             height: CARD_H,
             display: 'flex',
-            backgroundColor: '#000000',
+            backgroundColor: bg.overlayColor || '#000000',
             opacity: bg.overlayOpacity / 100,
           }}
         />

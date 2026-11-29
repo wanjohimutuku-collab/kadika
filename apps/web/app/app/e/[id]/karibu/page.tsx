@@ -85,6 +85,8 @@ export default function WelcomePage({ params }: { params: Promise<{ id: string }
             message: pick(e.cardContent?.design?.message, locale),
             footer: pick(e.cardContent?.design?.footer, locale),
             showQr: e.cardContent?.design?.showQr,
+            background: e.cardContent?.design?.background,
+            colors: e.cardContent?.design?.colors,
             custom: e.cardContent?.design?.custom,
           };
           return (

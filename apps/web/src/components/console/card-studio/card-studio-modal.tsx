@@ -1241,13 +1241,34 @@ export function CardStudioModal({
                           />
                         </div>
 
-                        {/* Scrim / Overlay opacity */}
-                        <div className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-3">
+                        {/* Scrim / Overlay tint & opacity */}
+                        <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-muted">
+                              {locale === 'sw' ? 'Rangi ya Kivuli (Tint)' : 'Overlay Tint'}
+                            </span>
+                            <input
+                              type="color"
+                              value={design.background?.overlayColor || '#000000'}
+                              onChange={(e) =>
+                                setDesign((prev) => ({
+                                  ...prev,
+                                  background: {
+                                    type: 'image',
+                                    imageUrl: prev.background?.imageUrl || '',
+                                    overlayColor: e.target.value.toUpperCase(),
+                                    overlayOpacity: prev.background?.overlayOpacity ?? 35,
+                                  },
+                                }))
+                              }
+                              className="size-7 cursor-pointer rounded border border-border"
+                            />
+                          </div>
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold text-muted">
                               {locale === 'sw'
                                 ? 'Kivuli cha Picha (Overlay Opacity)'
-                                : 'Dark Scrim Overlay'}
+                                : 'Overlay Opacity'}
                             </span>
                             <span className="text-xs font-mono font-medium">
                               {Math.round(design.background?.overlayOpacity ?? 35)}%
@@ -1256,7 +1277,7 @@ export function CardStudioModal({
                           <p className="text-[11px] text-muted">
                             {locale === 'sw'
                               ? 'Husaidia maandishi yasomeke vizuri juu ya picha yenye mwanga mwingi.'
-                              : 'Ensures white and gold typography remains readable over busy photos.'}
+                              : 'Ensures typography remains readable over busy photos.'}
                           </p>
                           <input
                             type="range"
@@ -1270,11 +1291,12 @@ export function CardStudioModal({
                                 background: {
                                   type: 'image',
                                   imageUrl: prev.background?.imageUrl || '',
+                                  overlayColor: prev.background?.overlayColor || '#000000',
                                   overlayOpacity: Number(e.target.value),
                                 },
                               }))
                             }
-                            className="mt-2 h-2 w-full cursor-pointer accent-primary"
+                            className="mt-1 h-2 w-full cursor-pointer accent-primary"
                           />
                         </div>
                       </div>

@@ -1,5 +1,6 @@
 import { isDarkHex, mixHex, type Palette } from '@harusi/ui-tokens/palette';
 import { SeatTag, type CardImageModel } from './templates';
+import { backgroundContainerStyle, CardBackgroundPhoto, hasCustomBackground } from './background';
 
 /**
  * The two text-led card-image templates (ADR 058): `script` (minimal white card, signature-script
@@ -52,6 +53,9 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
   const ink = p.ink;
   const soft = p.muted;
+  const namesColor = m.colors?.names || p.primary;
+  const eyebrowColor = m.colors?.ornamentAccent || p.accent;
+  const lineColor = m.colors?.frame || p.pattern;
   const caps = {
     display: 'flex',
     fontSize: 15,
@@ -69,21 +73,32 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '64px 56px 48px',
-        backgroundColor: p.surface,
         fontFamily: SANS,
         position: 'relative',
+        overflow: 'hidden',
+        ...backgroundContainerStyle(m.background, p.surface),
       }}
     >
+      <CardBackgroundPhoto
+        bg={m.background}
+        defaultOverlayColor={p.surface}
+        defaultOverlayOpacity={76}
+      />
+
       {/* occasion + names */}
-      <div style={{ display: 'flex', flexDirection: 'column', paddingLeft: 30 }}>
-        <div style={{ ...caps, fontSize: 12, color: p.accent, marginBottom: 30 }}>{m.eyebrow}</div>
+      <div
+        style={{ display: 'flex', flexDirection: 'column', paddingLeft: 30, position: 'relative' }}
+      >
+        <div style={{ ...caps, fontSize: 12, color: eyebrowColor, marginBottom: 30 }}>
+          {m.eyebrow}
+        </div>
         <div
           style={{
             display: 'flex',
             fontFamily: SCRIPT,
             fontSize: 132,
             lineHeight: 1,
-            color: p.primary,
+            color: namesColor,
           }}
         >
           {m.partnerB ? `${m.partnerA} +` : m.partnerA}
@@ -95,7 +110,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
               fontFamily: SCRIPT,
               fontSize: 132,
               lineHeight: 1,
-              color: p.primary,
+              color: namesColor,
               marginTop: -18,
               paddingLeft: 140,
             }}
@@ -106,7 +121,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
       </div>
 
       {/* words */}
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>
         <div
           style={{ ...caps, fontSize: 12, color: soft }}
         >{`${invitedLabel(m)} ${m.guestName}`}</div>
@@ -116,7 +131,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
             display: 'flex',
             width: 70,
             height: 1,
-            backgroundColor: p.pattern,
+            backgroundColor: lineColor,
             margin: '22px 0',
           }}
         />
@@ -134,7 +149,14 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
       </div>
 
       {/* foot: script line + QR */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          position: 'relative',
+        }}
+      >
         <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 380 }}>
           {m.footer ? (
             <div
@@ -142,7 +164,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
                 display: 'flex',
                 fontFamily: SCRIPT,
                 fontSize: 40,
-                color: p.primary,
+                color: namesColor,
                 lineHeight: 1.1,
               }}
             >
@@ -192,14 +214,16 @@ interface BotanicalColors {
   heart: string;
 }
 
-function botanicalColors(p: Palette): BotanicalColors {
+function botanicalColors(p: Palette, ornament?: string, ornamentAccent?: string): BotanicalColors {
   const dark = isDarkHex(p.surface);
+  const leafBase = ornament || p.primary;
+  const flowerBase = ornamentAccent || p.accent;
   return {
-    leafDark: p.primary,
-    leaf: mixHex(p.primary, dark ? '#FFFFFF' : p.surface, 0.28),
-    petal: mixHex(p.accent, '#FFFFFF', 0.22),
-    petalEdge: p.accent,
-    heart: mixHex(p.accent, '#000000', 0.22),
+    leafDark: leafBase,
+    leaf: mixHex(leafBase, dark ? '#FFFFFF' : p.surface, 0.28),
+    petal: mixHex(flowerBase, '#FFFFFF', 0.22),
+    petalEdge: flowerBase,
+    heart: mixHex(flowerBase, '#000000', 0.22),
   };
 }
 
@@ -279,10 +303,14 @@ function Garland({ flip, c }: { flip?: boolean; c: BotanicalColors }) {
 export function BotanicalCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
   const ink = p.ink;
+  const namesColor = m.colors?.names || ink;
+  const ornamentColor = m.colors?.ornament || p.primary;
+  const lineColor = m.colors?.frame || p.pattern;
   const dark = isDarkHex(p.surface);
-  const c = botanicalColors(p);
-  const curveFill = mixHex(p.surface, p.pattern, dark ? 0.18 : 0.14);
-  const curveStroke = mixHex(p.surface, p.pattern, dark ? 0.36 : 0.3);
+  const c = botanicalColors(p, m.colors?.ornament, m.colors?.ornamentAccent);
+  const curveFill = mixHex(p.surface, lineColor, dark ? 0.18 : 0.14);
+  const curveStroke = mixHex(p.surface, lineColor, dark ? 0.36 : 0.3);
+  const hasBg = hasCustomBackground(m.background);
   return (
     <div
       style={{
@@ -290,10 +318,17 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
         height: '100%',
         display: 'flex',
         position: 'relative',
-        backgroundColor: p.surface,
+        overflow: 'hidden',
         fontFamily: SANS,
+        ...backgroundContainerStyle(m.background, p.surface),
       }}
     >
+      <CardBackgroundPhoto
+        bg={m.background}
+        defaultOverlayColor={p.surface}
+        defaultOverlayOpacity={72}
+      />
+
       {/* soft side curves */}
       <svg
         width="640"
@@ -301,15 +336,22 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
         viewBox="0 0 640 940"
         style={{ position: 'absolute', top: 0, left: 0 }}
       >
-        <path d="M0 120 C 70 260, 10 420, 60 560 S 30 820, 0 900 Z" fill={curveFill} />
-        <path d="M640 80 C 560 240, 630 400, 585 560 S 620 800, 640 880 Z" fill={curveFill} />
-        <path d="M0 160 C 40 300, 0 440, 30 580" stroke={curveStroke} strokeWidth="2" fill="none" />
-        <path
-          d="M640 120 C 600 280, 640 420, 610 560"
-          stroke={curveStroke}
-          strokeWidth="2"
-          fill="none"
-        />
+        <g opacity={hasBg ? 0.28 : 1}>
+          <path d="M0 120 C 70 260, 10 420, 60 560 S 30 820, 0 900 Z" fill={curveFill} />
+          <path d="M640 80 C 560 240, 630 400, 585 560 S 620 800, 640 880 Z" fill={curveFill} />
+          <path
+            d="M0 160 C 40 300, 0 440, 30 580"
+            stroke={curveStroke}
+            strokeWidth="2"
+            fill="none"
+          />
+          <path
+            d="M640 120 C 600 280, 640 420, 610 560"
+            stroke={curveStroke}
+            strokeWidth="2"
+            fill="none"
+          />
+        </g>
       </svg>
 
       <div
@@ -343,7 +385,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
               display: 'flex',
               width: 56,
               height: 1,
-              backgroundColor: p.border,
+              backgroundColor: m.colors?.frame || p.border,
               margin: '18px 0',
             }}
           />
@@ -355,7 +397,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
               fontWeight: 700,
               letterSpacing: 3,
               textTransform: 'uppercase',
-              color: p.primary,
+              color: ornamentColor,
             }}
           >
             {m.eyebrow}
@@ -366,7 +408,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
               fontFamily: SERIF,
               fontWeight: 700,
               fontSize: m.partnerB ? 40 : 46,
-              color: ink,
+              color: namesColor,
               marginTop: 8,
               textAlign: 'center',
             }}

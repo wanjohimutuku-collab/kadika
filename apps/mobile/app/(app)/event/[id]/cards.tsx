@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, View } from 'react-native';
 import * as FileSystem from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Sharing from 'expo-sharing';
 import { router, useGlobalSearchParams } from 'expo-router';
-import { cardTemplateOf, pick, type CardTemplate } from '@harusi/schemas';
 import {
+  cardTemplateOf,
+  pick,
+  type CardTemplate,
+  type CardTemplateColors,
+  type CustomCardBackground,
+} from '@harusi/schemas';
+import {
+  CARD_GRADIENT_PRESETS,
   COLOR_PALETTE_PRESETS,
   PALETTE_KEYS,
   autoFixPaletteContrast,
+  buildLinearGradient,
+  generatePaletteFromColor,
   normalizeHex,
   paletteContrastIssues,
   resolvePalette,
@@ -84,6 +95,13 @@ const MOBILE_SWATCH_CHOICES = [
   '#5F6368',
 ] as const;
 
+const ORNAMENT_ROLES = [
+  { key: 'names', labelKey: 'cards.colorNames' },
+  { key: 'ornament', labelKey: 'cards.colorOrnament' },
+  { key: 'ornamentAccent', labelKey: 'cards.colorOrnamentAccent' },
+  { key: 'frame', labelKey: 'cards.colorFrame' },
+] as const;
+
 export default function Cards() {
   const { id } = useGlobalSearchParams<{ id: string }>();
   const t = useT();
@@ -97,6 +115,17 @@ export default function Cards() {
   const [palette, setPalette] = useState<PaletteOverrides>({});
   const [selectedRole, setSelectedRole] = useState<PaletteKey>('primary');
   const [hexDraft, setHexDraft] = useState<string | null>(null);
+  const [seedColor, setSeedColor] = useState('#0F5C4D');
+  const [seedDraft, setSeedDraft] = useState<string | null>(null);
+  const [seedMode, setSeedMode] = useState<'light' | 'dark'>('light');
+  const [dBackground, setDBackground] = useState<CustomCardBackground | undefined>(undefined);
+  const [gradFrom, setGradFrom] = useState('#FFFDF9');
+  const [gradTo, setGradTo] = useState('#F3E7D3');
+  const [gradAngle, setGradAngle] = useState(160);
+  const [dColors, setDColors] = useState<CardTemplateColors>({});
+  const [ornamentRole, setOrnamentRole] = useState<keyof CardTemplateColors>('names');
+  const [ornamentDraft, setOrnamentDraft] = useState<string | null>(null);
+  const [postPreviewUri, setPostPreviewUri] = useState<string | null>(null);
   const [dTitle, setDTitle] = useState('');
   const [dMessage, setDMessage] = useState('');
   const [dFooter, setDFooter] = useState('');
@@ -119,6 +148,9 @@ export default function Cards() {
     setDMessage(pick(d?.message, locale) ?? '');
     setDFooter(pick(d?.footer, locale) ?? '');
     setDShowQr(d?.showQr !== false);
+    setDBackground(d?.background);
+    setDColors(d?.colors ?? {});
+    setOrnamentDraft(null);
   }, [ev, locale]);
 
   const basePalette = themePalette(themeId);
@@ -136,23 +168,60 @@ export default function Cards() {
     }
   };
 
+  const pickBgPhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.9,
+    });
+    if (res.canceled || !res.assets[0]) return;
+    const asset = res.assets[0];
+    try {
+      const manipulated = await ImageManipulator.manipulate(asset.uri)
+        .resize({ width: Math.min(800, asset.width || 800) })
+        .renderAsync();
+      const out = await manipulated.saveAsync({
+        format: SaveFormat.JPEG,
+        compress: 0.72,
+        base64: true,
+      });
+      if (out.base64) {
+        setDBackground((prev) => ({
+          type: 'image',
+          imageUrl: `data:image/jpeg;base64,${out.base64}`,
+          overlayColor: prev?.overlayColor ?? resolvedPalette.surface,
+          overlayOpacity: prev?.overlayOpacity ?? 72,
+        }));
+      }
+    } catch {
+      setMsg({ tone: 'danger', text: t('states.errorBody') });
+    }
+  };
+
   const saveDesign = async () => {
     if (contrastIssues.length > 0) return;
     setSaving(true);
     setMsg(null);
     try {
+      const nextDesign = { ...(ev?.cardContent?.design ?? {}) };
+      delete nextDesign.background;
+      delete nextDesign.colors;
+      const cleanColors = Object.fromEntries(
+        Object.entries(dColors).filter(([, v]) => Boolean(v)),
+      ) as CardTemplateColors;
       await updateEvent.mutateAsync({
         themeId,
         palette,
         cardContent: {
           ...(ev?.cardContent ?? {}),
           design: {
-            ...(ev?.cardContent?.design ?? {}),
+            ...nextDesign,
             template,
             title: { ...ev?.cardContent?.design?.title, [locale]: dTitle.trim() },
             message: { ...ev?.cardContent?.design?.message, [locale]: dMessage.trim() },
             footer: { ...ev?.cardContent?.design?.footer, [locale]: dFooter.trim() },
             showQr: dShowQr,
+            ...(dBackground ? { background: dBackground } : {}),
+            ...(Object.keys(cleanColors).length ? { colors: cleanColors } : {}),
           },
         },
       });
@@ -202,11 +271,18 @@ export default function Cards() {
     { format: 'A6', layout: 'a4-4up', label: t('mobile.cardsA4') },
   ];
 
+  const cleanColorsForPreview = Object.fromEntries(
+    Object.entries(dColors).filter(([, v]) => Boolean(v)),
+  );
   const previewParams = new URLSearchParams({
     preview: '1',
     template,
     theme: themeId,
     ...(Object.keys(palette).length ? { palette: JSON.stringify(palette) } : {}),
+    ...(Object.keys(cleanColorsForPreview).length
+      ? { colors: JSON.stringify(cleanColorsForPreview) }
+      : {}),
+    ...(dBackground && dBackground.type !== 'image' ? { bg: JSON.stringify(dBackground) } : {}),
     partnerA: ev?.partnerA ?? 'Asha',
     ...(ev?.partnerB ? { partnerB: ev.partnerB } : {}),
     eventKind: ev?.eventKind ?? 'Harusi',
@@ -221,6 +297,38 @@ export default function Cards() {
   });
 
   const previewUrl = `${WEB_URL}/api/card-image?${previewParams.toString()}`;
+  const isPhotoBg = dBackground?.type === 'image' && Boolean(dBackground.imageUrl);
+  const postBody = JSON.stringify({
+    background: dBackground,
+    colors: cleanColorsForPreview,
+  });
+
+  useEffect(() => {
+    if (!isPhotoBg) {
+      setPostPreviewUri(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(previewUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: postBody,
+          signal: ctrl.signal,
+        });
+        if (!res.ok) return;
+        const b64 = await blobToBase64(await res.blob());
+        if (!ctrl.signal.aborted && b64) setPostPreviewUri(`data:image/png;base64,${b64}`);
+      } catch {
+        // ignore aborted or transient preview fetches
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [isPhotoBg, previewUrl, postBody]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -255,7 +363,7 @@ export default function Cards() {
               <Skeleton height={352} />
             ) : (
               <Image
-                source={{ uri: previewUrl }}
+                source={{ uri: postPreviewUri ?? previewUrl }}
                 style={{ width: '100%', height: '100%' }}
                 resizeMode="cover"
               />
@@ -360,6 +468,90 @@ export default function Cards() {
         <Txt size={13} color={c.muted}>
           {t('cards.paletteHelp')}
         </Txt>
+
+        {/* 1-Colour Auto-Theme Builder */}
+        <View
+          style={{
+            padding: spacing.md,
+            borderRadius: radius.card,
+            borderWidth: 1,
+            borderColor: c.border,
+            backgroundColor: c.surface,
+            gap: spacing.sm,
+          }}
+        >
+          <Txt size={13} bold>
+            {t('cards.autoThemeTitle')}
+          </Txt>
+          <Txt size={12} color={c.muted}>
+            {t('cards.autoThemeHint')}
+          </Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+            {MOBILE_SWATCH_CHOICES.slice(0, 10).map((hex) => (
+              <Pressable
+                key={hex}
+                onPress={() => {
+                  setSeedColor(hex);
+                  setSeedDraft(null);
+                }}
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  backgroundColor: hex,
+                  borderWidth: seedColor === hex ? 3 : 1,
+                  borderColor: seedColor === hex ? c.primary : 'rgba(0,0,0,0.2)',
+                }}
+              />
+            ))}
+          </View>
+          <Field
+            label={t('cards.paletteHex')}
+            value={seedDraft ?? seedColor}
+            maxLength={7}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            onChangeText={(v) => {
+              setSeedDraft(v);
+              const n = normalizeHex(v);
+              if (n) setSeedColor(n);
+            }}
+            onBlur={() => setSeedDraft(null)}
+          />
+          <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+            {(['light', 'dark'] as const).map((mode) => (
+              <Pressable
+                key={mode}
+                onPress={() => setSeedMode(mode)}
+                style={{
+                  flex: 1,
+                  paddingVertical: spacing.xs,
+                  borderRadius: radius.input,
+                  borderWidth: 2,
+                  borderColor: seedMode === mode ? c.primary : c.border,
+                  backgroundColor: seedMode === mode ? `${c.primary}12` : c.surface,
+                  alignItems: 'center',
+                }}
+              >
+                <Txt
+                  size={12}
+                  bold={seedMode === mode}
+                  color={seedMode === mode ? c.primary : c.ink}
+                >
+                  {t(mode === 'light' ? 'cards.autoThemeLight' : 'cards.autoThemeDark')}
+                </Txt>
+              </Pressable>
+            ))}
+          </View>
+          <Button
+            variant="secondary"
+            label={t('cards.autoThemeApply')}
+            onPress={() => {
+              setHexDraft(null);
+              setPalette(generatePaletteFromColor(seedColor, seedMode));
+            }}
+          />
+        </View>
 
         {/* Quick colour combinations */}
         <Txt size={13} bold>
@@ -571,6 +763,440 @@ export default function Cards() {
             ✔ {t('cards.paletteReadable')}
           </Txt>
         )}
+
+        {/* Section 3c: Custom Background (any template) */}
+        <SectionTitle>{t('cards.templateBgTitle')}</SectionTitle>
+        <Txt size={13} color={c.muted}>
+          {t('cards.templateBgHint')}
+        </Txt>
+        <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+          {(
+            [
+              { id: 'default', label: t('cards.bgDefault') },
+              { id: 'color', label: t('cards.bgSolid') },
+              { id: 'gradient', label: t('cards.bgGradient') },
+              { id: 'image', label: t('cards.bgPhoto') },
+            ] as const
+          ).map((tab) => {
+            const active = tab.id === 'default' ? !dBackground : dBackground?.type === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                onPress={() => {
+                  if (tab.id === 'default') setDBackground(undefined);
+                  else if (tab.id === 'color')
+                    setDBackground({
+                      type: 'color',
+                      color: dBackground?.color || resolvedPalette.surface,
+                    });
+                  else if (tab.id === 'gradient')
+                    setDBackground({
+                      type: 'gradient',
+                      gradient:
+                        dBackground?.gradient || buildLinearGradient(gradFrom, gradTo, gradAngle),
+                    });
+                  else
+                    setDBackground({
+                      type: 'image',
+                      imageUrl: dBackground?.imageUrl || '',
+                      overlayColor: dBackground?.overlayColor || resolvedPalette.surface,
+                      overlayOpacity: dBackground?.overlayOpacity ?? 72,
+                    });
+                }}
+                style={{
+                  flex: 1,
+                  paddingVertical: spacing.sm,
+                  borderRadius: radius.input,
+                  borderWidth: 2,
+                  borderColor: active ? c.primary : c.border,
+                  backgroundColor: active ? `${c.primary}12` : c.surface,
+                  alignItems: 'center',
+                }}
+              >
+                <Txt size={12} bold={active} color={active ? c.primary : c.ink}>
+                  {tab.label}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {dBackground?.type === 'color' ? (
+          <View
+            style={{
+              padding: spacing.md,
+              borderRadius: radius.card,
+              borderWidth: 1,
+              borderColor: c.border,
+              backgroundColor: c.surface,
+              gap: spacing.sm,
+            }}
+          >
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {MOBILE_SWATCH_CHOICES.map((hex) => (
+                <Pressable
+                  key={hex}
+                  onPress={() => setDBackground({ type: 'color', color: hex })}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 15,
+                    backgroundColor: hex,
+                    borderWidth: dBackground.color === hex ? 3 : 1,
+                    borderColor: dBackground.color === hex ? c.primary : 'rgba(0,0,0,0.2)',
+                  }}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {dBackground?.type === 'gradient' ? (
+          <View
+            style={{
+              padding: spacing.md,
+              borderRadius: radius.card,
+              borderWidth: 1,
+              borderColor: c.border,
+              backgroundColor: c.surface,
+              gap: spacing.sm,
+            }}
+          >
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: spacing.xs }}
+            >
+              {CARD_GRADIENT_PRESETS.map((g) => {
+                const active = dBackground.gradient === g.value;
+                return (
+                  <Pressable
+                    key={g.id}
+                    onPress={() => {
+                      setGradFrom(g.from);
+                      setGradTo(g.to);
+                      setGradAngle(g.angle);
+                      setDBackground({ type: 'gradient', gradient: g.value });
+                    }}
+                    style={{
+                      paddingHorizontal: spacing.md,
+                      paddingVertical: spacing.xs,
+                      borderRadius: radius.input,
+                      borderWidth: 2,
+                      borderColor: active ? c.primary : c.border,
+                      backgroundColor: active ? `${c.primary}12` : c.surface,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: 8,
+                        backgroundColor: g.from,
+                        borderWidth: 1,
+                        borderColor: 'rgba(0,0,0,0.2)',
+                      }}
+                    />
+                    <Txt size={12} bold={active} color={active ? c.primary : c.ink}>
+                      {locale === 'sw' ? g.nameSw : g.nameEn}
+                    </Txt>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <Txt size={12} bold>
+              {t('cards.bgGradStart')}
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+              {MOBILE_SWATCH_CHOICES.slice(0, 12).map((hex) => (
+                <Pressable
+                  key={`gf-${hex}`}
+                  onPress={() => {
+                    setGradFrom(hex);
+                    setDBackground({
+                      type: 'gradient',
+                      gradient: buildLinearGradient(hex, gradTo, gradAngle),
+                    });
+                  }}
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: 13,
+                    backgroundColor: hex,
+                    borderWidth: gradFrom === hex ? 3 : 1,
+                    borderColor: gradFrom === hex ? c.primary : 'rgba(0,0,0,0.2)',
+                  }}
+                />
+              ))}
+            </View>
+            <Txt size={12} bold>
+              {t('cards.bgGradEnd')}
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+              {MOBILE_SWATCH_CHOICES.slice(0, 12).map((hex) => (
+                <Pressable
+                  key={`gt-${hex}`}
+                  onPress={() => {
+                    setGradTo(hex);
+                    setDBackground({
+                      type: 'gradient',
+                      gradient: buildLinearGradient(gradFrom, hex, gradAngle),
+                    });
+                  }}
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: 13,
+                    backgroundColor: hex,
+                    borderWidth: gradTo === hex ? 3 : 1,
+                    borderColor: gradTo === hex ? c.primary : 'rgba(0,0,0,0.2)',
+                  }}
+                />
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+              {[135, 160, 180, 90].map((angle) => (
+                <Pressable
+                  key={angle}
+                  onPress={() => {
+                    setGradAngle(angle);
+                    setDBackground({
+                      type: 'gradient',
+                      gradient: buildLinearGradient(gradFrom, gradTo, angle),
+                    });
+                  }}
+                  style={{
+                    flex: 1,
+                    paddingVertical: spacing.xs,
+                    borderRadius: radius.input,
+                    borderWidth: 1,
+                    borderColor: gradAngle === angle ? c.primary : c.border,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Txt size={12} bold={gradAngle === angle}>
+                    {angle}°
+                  </Txt>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {dBackground?.type === 'image' ? (
+          <View
+            style={{
+              padding: spacing.md,
+              borderRadius: radius.card,
+              borderWidth: 1,
+              borderColor: c.border,
+              backgroundColor: c.surface,
+              gap: spacing.sm,
+            }}
+          >
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button variant="secondary" label={t('cards.bgUploadPhoto')} onPress={pickBgPhoto} />
+              {dBackground.imageUrl ? (
+                <Button
+                  variant="ghost"
+                  label={t('cards.bgRemovePhoto')}
+                  onPress={() => setDBackground(undefined)}
+                />
+              ) : null}
+            </View>
+            <Txt size={12} bold>
+              {t('cards.bgOverlayTint')}
+            </Txt>
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              {[
+                '#FFFFFF',
+                '#FAF7F2',
+                '#0A0A07',
+                resolvedPalette.surface,
+                resolvedPalette.primary,
+              ].map((hex) => (
+                <Pressable
+                  key={`ot-${hex}`}
+                  onPress={() =>
+                    setDBackground((prev) => ({
+                      type: 'image',
+                      imageUrl: prev?.imageUrl || '',
+                      overlayColor: hex,
+                      overlayOpacity: prev?.overlayOpacity ?? 72,
+                    }))
+                  }
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    backgroundColor: hex,
+                    borderWidth: dBackground.overlayColor === hex ? 3 : 1,
+                    borderColor: dBackground.overlayColor === hex ? c.primary : 'rgba(0,0,0,0.2)',
+                  }}
+                />
+              ))}
+            </View>
+            <Txt size={12} bold>
+              {t('cards.bgOverlayStrength')}
+            </Txt>
+            <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+              {[25, 45, 65, 80].map((op) => (
+                <Pressable
+                  key={op}
+                  onPress={() =>
+                    setDBackground((prev) => ({
+                      type: 'image',
+                      imageUrl: prev?.imageUrl || '',
+                      overlayColor: prev?.overlayColor ?? resolvedPalette.surface,
+                      overlayOpacity: op,
+                    }))
+                  }
+                  style={{
+                    flex: 1,
+                    paddingVertical: spacing.xs,
+                    borderRadius: radius.input,
+                    borderWidth: 1,
+                    borderColor: (dBackground.overlayOpacity ?? 72) === op ? c.primary : c.border,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Txt size={12} bold={(dBackground.overlayOpacity ?? 72) === op}>
+                    {op}%
+                  </Txt>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {/* Section 3d: Separate Ornament & Couple-Name Colours */}
+        <SectionTitle>{t('cards.ornamentColorsTitle')}</SectionTitle>
+        <Txt size={13} color={c.muted}>
+          {t('cards.ornamentColorsHint')}
+        </Txt>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: spacing.xs }}
+        >
+          {ORNAMENT_ROLES.map((r) => {
+            const active = ornamentRole === r.key;
+            const currentHex =
+              dColors[r.key] ??
+              (r.key === 'names'
+                ? resolvedPalette.ink
+                : r.key === 'ornament'
+                  ? resolvedPalette.primary
+                  : r.key === 'ornamentAccent'
+                    ? resolvedPalette.accent
+                    : resolvedPalette.pattern);
+            return (
+              <Pressable
+                key={r.key}
+                onPress={() => {
+                  setOrnamentRole(r.key);
+                  setOrnamentDraft(null);
+                }}
+                style={{
+                  paddingHorizontal: spacing.sm,
+                  paddingVertical: spacing.xs,
+                  borderRadius: radius.input,
+                  borderWidth: 2,
+                  borderColor: active ? c.primary : c.border,
+                  backgroundColor: active ? `${c.primary}12` : c.surface,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <View
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: 8,
+                    backgroundColor: currentHex,
+                    borderWidth: 1,
+                    borderColor: 'rgba(0,0,0,0.2)',
+                  }}
+                />
+                <Txt size={12} bold={active} color={active ? c.primary : c.ink}>
+                  {t(r.labelKey)}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View
+          style={{
+            padding: spacing.md,
+            borderRadius: radius.card,
+            borderWidth: 1,
+            borderColor: c.border,
+            backgroundColor: c.surface,
+            gap: spacing.sm,
+          }}
+        >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {MOBILE_SWATCH_CHOICES.map((hex) => (
+              <Pressable
+                key={`oc-${hex}`}
+                onPress={() => {
+                  setOrnamentDraft(null);
+                  setDColors((prev) => ({ ...prev, [ornamentRole]: hex }));
+                }}
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  backgroundColor: hex,
+                  borderWidth: dColors[ornamentRole] === hex ? 3 : 1,
+                  borderColor: dColors[ornamentRole] === hex ? c.primary : 'rgba(0,0,0,0.2)',
+                }}
+              />
+            ))}
+          </View>
+          <Field
+            label={`${t(ORNAMENT_ROLES.find((r) => r.key === ornamentRole)!.labelKey)} — ${t('cards.paletteHex')}`}
+            value={
+              ornamentDraft ??
+              dColors[ornamentRole] ??
+              (ornamentRole === 'names'
+                ? resolvedPalette.ink
+                : ornamentRole === 'ornament'
+                  ? resolvedPalette.primary
+                  : ornamentRole === 'ornamentAccent'
+                    ? resolvedPalette.accent
+                    : resolvedPalette.pattern)
+            }
+            maxLength={7}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            onChangeText={(v) => {
+              setOrnamentDraft(v);
+              const n = normalizeHex(v);
+              if (n) setDColors((prev) => ({ ...prev, [ornamentRole]: n }));
+            }}
+            onBlur={() => setOrnamentDraft(null)}
+          />
+          {dColors[ornamentRole] ? (
+            <Button
+              variant="ghost"
+              label={t('cards.colorAuto')}
+              onPress={() => {
+                setOrnamentDraft(null);
+                setDColors((prev) => {
+                  const next = { ...prev };
+                  delete next[ornamentRole];
+                  return next;
+                });
+              }}
+            />
+          ) : null}
+        </View>
 
         {/* Section 4: Card Text Customization */}
         <SectionTitle>{locale === 'sw' ? 'Maandishi ya Kadi' : 'Card Custom Text'}</SectionTitle>

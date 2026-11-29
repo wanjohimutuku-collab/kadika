@@ -101,4 +101,53 @@ describe('/api/card-image by token', () => {
       expect(darkPng.equals(defPng), `${t} should change with dark palette`).toBe(false);
     }
   }, 90_000);
+
+  it('applies custom gradient, photo background, and separate ornament colours to templates', async () => {
+    const base = 'http://localhost/api/card-image?preview=1&locale=en&partnerA=Asha&partnerB=Juma';
+    const grad = encodeURIComponent(
+      JSON.stringify({
+        type: 'gradient',
+        gradient: 'linear-gradient(145deg, #FFF6F8 0%, #F8DDE5 100%)',
+      }),
+    );
+    const sepColors = encodeURIComponent(
+      JSON.stringify({
+        names: '#7A1F3D',
+        ornament: '#0F5C4D',
+        ornamentAccent: '#D4AF37',
+        frame: '#581C87',
+      }),
+    );
+
+    for (const t of ['classic', 'modern', 'script', 'botanical', 'mandala-arch']) {
+      const defPng = await png(`${base}&template=${t}`);
+      const gradPng = await png(`${base}&template=${t}&bg=${grad}&colors=${sepColors}`);
+      expect(gradPng.byteLength, `${t} gradient+colors`).toBeGreaterThan(5000);
+      expect(gradPng.equals(defPng), `${t} gradient+colors should differ from default`).toBe(false);
+    }
+
+    const tinyPngDataUri =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const res = await (
+      await import('./route')
+    ).POST(
+      new Request(`${base}&template=floral-corner`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          background: {
+            type: 'image',
+            imageUrl: tinyPngDataUri,
+            overlayColor: '#FAF7F2',
+            overlayOpacity: 40,
+          },
+          colors: { names: '#7A1F3D', ornamentAccent: '#0F5C4D' },
+        }),
+      }) as unknown as NextRequest,
+    );
+    expect(res.status).toBe(200);
+    const photoPng = Buffer.from(await res.arrayBuffer());
+    expect(photoPng.byteLength).toBeGreaterThan(5000);
+    expect(photoPng.equals(await png(`${base}&template=floral-corner`))).toBe(false);
+  }, 90_000);
 });

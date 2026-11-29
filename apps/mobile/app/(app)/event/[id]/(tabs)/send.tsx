@@ -71,6 +71,10 @@ export default function Send() {
         const v = pick(d?.[k], locale);
         if (v) q.set(k, v);
       }
+      if (d?.colors && Object.keys(d.colors).length) q.set('colors', JSON.stringify(d.colors));
+      if (d?.background && d.background.type !== 'image') q.set('bg', JSON.stringify(d.background));
+      if (d?.colors && Object.keys(d.colors).length) q.set('colors', JSON.stringify(d.colors));
+      if (d?.background && d.background.type !== 'image') q.set('bg', JSON.stringify(d.background));
       if (d?.showQr === false) q.set('qr', '0');
     }
     if (contribution) q.set('kind', 'contribution');

@@ -6,6 +6,7 @@ import { RotateCcw } from 'lucide-react';
 import {
   autoFixPaletteContrast,
   COLOR_PALETTE_PRESETS,
+  generatePaletteFromColor,
   normalizeHex,
   resolvePalette,
   themePalette,
@@ -49,6 +50,8 @@ export function PaletteEditor({
   const locale = useLocale() === 'en' ? 'en' : 'sw';
   const base = themePalette(themeId);
   const resolved = resolvePalette(themeId, overrides);
+  const [seedColor, setSeedColor] = useState(resolved.primary);
+  const [seedMode, setSeedMode] = useState<'light' | 'dark'>('light');
   const custom = ORDER.filter((k) => overrides[k]).length;
   const label = (k: PaletteKey | 'success') => t(`swatch.${k}`);
 
@@ -62,6 +65,59 @@ export function PaletteEditor({
   return (
     <div className="flex flex-col gap-4" data-testid="palette-editor">
       <p className="text-sm text-muted">{t('paletteHelp')}</p>
+
+      <div className="flex flex-col gap-2.5 rounded-card border border-border bg-surface-raised p-3">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink">
+            {t('autoThemeTitle')}
+          </span>
+          <p className="text-xs text-muted">{t('autoThemeHint')}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="color"
+            aria-label={t('autoThemeTitle')}
+            value={seedColor.toLowerCase()}
+            onChange={(e) => setSeedColor(e.target.value.toUpperCase())}
+            className="size-10 shrink-0 cursor-pointer rounded-input border border-border bg-surface p-0.5"
+            data-testid="palette-seed-color"
+          />
+          <div className="flex rounded-input border border-border bg-surface p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setSeedMode('light')}
+              className={cn(
+                'rounded px-2.5 py-1 font-medium transition-colors',
+                seedMode === 'light' ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink',
+              )}
+              data-testid="palette-seed-light"
+            >
+              {t('autoThemeLight')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSeedMode('dark')}
+              className={cn(
+                'rounded px-2.5 py-1 font-medium transition-colors',
+                seedMode === 'dark' ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink',
+              )}
+              data-testid="palette-seed-dark"
+            >
+              {t('autoThemeDark')}
+            </button>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => onChange(generatePaletteFromColor(seedColor, seedMode))}
+            data-testid="palette-seed-apply"
+          >
+            {t('autoThemeApply')}
+          </Button>
+        </div>
+      </div>
+
       <div className="flex flex-col gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted">
           {t('palettePresets')}

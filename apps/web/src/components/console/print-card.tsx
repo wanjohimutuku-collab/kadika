@@ -55,6 +55,8 @@ export function PrintCard({
     whatsappMessage: data.whatsappMessage,
     footer: data.footer,
     showQr: data.showQr,
+    background: data.background,
+    colors: data.colors,
     custom: data.custom,
     seats: data.seats ?? 2,
     locale,

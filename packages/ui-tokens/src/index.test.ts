@@ -6,7 +6,10 @@ import { darkColors, gateColors, lightColors } from './index';
 import { themeContrastIssues, themeIds, themes } from './themes';
 import {
   autoFixPaletteContrast,
+  buildLinearGradient,
+  CARD_GRADIENT_PRESETS,
   COLOR_PALETTE_PRESETS,
+  generatePaletteFromColor,
   isDarkHex,
   mixHex,
   normalizeHex,
@@ -110,5 +113,35 @@ describe('palette customisation', () => {
       const fixed = autoFixPaletteContrast('emerald-gold', bad);
       expect(paletteContrastIssues(resolvePalette('emerald-gold', fixed))).toEqual([]);
     }
+  });
+
+  it('generatePaletteFromColor produces WCAG-passing light and dark palettes from any seed', () => {
+    const seeds = [
+      '#000000',
+      '#FFFFFF',
+      '#FFFF00',
+      '#00FF00',
+      '#FF00FF',
+      '#F9A8D4',
+      '#0F5C4D',
+      '#7A1F3D',
+      '#808080',
+      '#1D4ED8',
+    ];
+    for (const seed of seeds) {
+      const light = resolvePalette('emerald-gold', generatePaletteFromColor(seed, 'light'));
+      const dark = resolvePalette('emerald-gold', generatePaletteFromColor(seed, 'dark'));
+      expect(isDarkHex(light.surface), `${seed} light surface`).toBe(false);
+      expect(isDarkHex(dark.surface), `${seed} dark surface`).toBe(true);
+      expect(paletteContrastIssues(light), `${seed} light`).toEqual([]);
+      expect(paletteContrastIssues(dark), `${seed} dark`).toEqual([]);
+    }
+  });
+
+  it('builds linear gradients and ships curated gradient presets', () => {
+    expect(buildLinearGradient('#112233', '#445566', 160)).toBe(
+      'linear-gradient(160deg, #112233 0%, #445566 100%)',
+    );
+    expect(CARD_GRADIENT_PRESETS.length).toBeGreaterThanOrEqual(8);
   });
 });

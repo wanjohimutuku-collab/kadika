@@ -157,11 +157,14 @@ export function CardCanvasView({
         }}
         data-testid="card-studio-canvas"
       >
-        {/* Background Image Darkening Overlay if configured */}
+        {/* Background Image Tinted Overlay if configured */}
         {bg?.type === 'image' && bg.overlayOpacity ? (
           <div
-            className="pointer-events-none absolute inset-0 bg-black"
-            style={{ opacity: bg.overlayOpacity / 100 }}
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundColor: bg.overlayColor || '#000000',
+              opacity: bg.overlayOpacity / 100,
+            }}
           />
         ) : null}
 

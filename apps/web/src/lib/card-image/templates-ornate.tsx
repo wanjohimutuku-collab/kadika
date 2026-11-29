@@ -1,5 +1,6 @@
 import { isDarkHex, mixHex, type Palette } from '@harusi/ui-tokens/palette';
 import { SeatTag, type CardImageModel } from './templates';
+import { backgroundContainerStyle, CardBackgroundPhoto, hasCustomBackground } from './background';
 
 const SCRIPT = '"Mrs Saint Delafield", "Playfair Display", serif';
 const SERIF = '"Playfair Display", Georgia, serif';
@@ -229,8 +230,16 @@ function FloralCornerBouquet({ flip, p }: { flip?: boolean; p: Palette }) {
 
 export function FloralCornerCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
+  const eff: Palette = {
+    ...p,
+    primary: m.colors?.ornament || p.primary,
+    accent: m.colors?.ornamentAccent || p.accent,
+    pattern: m.colors?.frame || p.pattern,
+  };
   const ink = p.ink;
   const muted = p.muted;
+  const namesColor = m.colors?.names || eff.primary;
+  const lineColor = m.colors?.frame || p.border;
   const msgLines = lines(m.message);
 
   return (
@@ -243,13 +252,18 @@ export function FloralCornerCard({ m }: { m: CardImageModel }) {
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
-        backgroundColor: p.surface,
         fontFamily: SANS,
         overflow: 'hidden',
+        ...backgroundContainerStyle(m.background, p.surface),
       }}
     >
-      <FloralCornerBouquet p={p} />
-      <FloralCornerBouquet flip p={p} />
+      <CardBackgroundPhoto
+        bg={m.background}
+        defaultOverlayColor={p.surface}
+        defaultOverlayOpacity={72}
+      />
+      <FloralCornerBouquet p={eff} />
+      <FloralCornerBouquet flip p={eff} />
 
       <div
         style={{
@@ -268,7 +282,7 @@ export function FloralCornerCard({ m }: { m: CardImageModel }) {
             fontSize: 13,
             letterSpacing: 3.5,
             textTransform: 'uppercase',
-            color: p.accent,
+            color: eff.accent,
           }}
         >
           {m.eyebrow}
@@ -311,7 +325,7 @@ export function FloralCornerCard({ m }: { m: CardImageModel }) {
             fontFamily: SCRIPT,
             fontSize: m.partnerB ? 66 : 78,
             lineHeight: 1.05,
-            color: p.primary,
+            color: namesColor,
             marginTop: 18,
             textAlign: 'center',
             justifyContent: 'center',
@@ -415,7 +429,7 @@ export function FloralCornerCard({ m }: { m: CardImageModel }) {
               marginTop: 22,
               padding: '8px 14px',
               backgroundColor: p.surface,
-              border: `1px solid ${p.border}`,
+              border: `1px solid ${lineColor}`,
               borderRadius: 8,
             }}
           >
@@ -473,8 +487,8 @@ export function FloralCornerCard({ m }: { m: CardImageModel }) {
 /* ------------------------------------------------------------------------------------------------
  * 2. Wildflower Arch — Geometric lattice arch frame with climbing wildflowers and greenery vines.
  * ---------------------------------------------------------------------------------------------- */
-function WildflowerLatticeArt({ p }: { p: Palette }) {
-  const gold = p.accent;
+function WildflowerLatticeArt({ p, archStroke }: { p: Palette; archStroke?: string }) {
+  const gold = archStroke || p.accent;
   const vine = p.primary;
   const leaf = mixHex(p.primary, '#FFFFFF', 0.2);
   const bloomLight = mixHex(p.primary, '#FFFFFF', 0.35);
@@ -675,8 +689,15 @@ function WildflowerLatticeArt({ p }: { p: Palette }) {
 
 export function WildflowerArchCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
+  const eff: Palette = {
+    ...p,
+    primary: m.colors?.ornament || p.primary,
+    accent: m.colors?.ornamentAccent || p.accent,
+    pattern: m.colors?.frame || p.pattern,
+  };
   const ink = p.ink;
   const muted = p.muted;
+  const namesColor = m.colors?.names || eff.primary;
   const msgLines = lines(m.message);
 
   return (
@@ -689,12 +710,17 @@ export function WildflowerArchCard({ m }: { m: CardImageModel }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         position: 'relative',
-        backgroundColor: p.surface,
         fontFamily: SANS,
         overflow: 'hidden',
+        ...backgroundContainerStyle(m.background, p.surface),
       }}
     >
-      <WildflowerLatticeArt p={p} />
+      <CardBackgroundPhoto
+        bg={m.background}
+        defaultOverlayColor={p.surface}
+        defaultOverlayOpacity={72}
+      />
+      <WildflowerLatticeArt p={eff} archStroke={m.colors?.frame || eff.accent} />
 
       {/* Content inside the arch */}
       <div
@@ -742,7 +768,7 @@ export function WildflowerArchCard({ m }: { m: CardImageModel }) {
             fontSize: m.partnerB ? 36 : 42,
             letterSpacing: 3,
             textTransform: 'uppercase',
-            color: p.primary,
+            color: namesColor,
             lineHeight: 1.15,
             marginTop: 18,
             textAlign: 'center',
@@ -921,7 +947,7 @@ export function WildflowerArchCard({ m }: { m: CardImageModel }) {
  * 3. Mandala Arch — Mandala & hanging feathers canopy above a crisp Mughal/ogee arch with double
  *    border, staggered italic names, pipe-separated date, bottom QR.
  * ---------------------------------------------------------------------------------------------- */
-function MandalaFeatherArt({ p }: { p: Palette }) {
+function MandalaFeatherArt({ p, translucent }: { p: Palette; translucent?: boolean }) {
   const gold = p.pattern;
   const featherDark = p.primary;
   const featherLight = p.accent;
@@ -981,6 +1007,7 @@ function MandalaFeatherArt({ p }: { p: Palette }) {
       <path
         d="M 56 940 L 56 268 Q 56 218 112 214 L 166 210 Q 190 156 246 142 Q 290 130 320 92 Q 350 130 394 142 Q 450 156 474 210 L 528 214 Q 584 218 584 268 L 584 940 Z"
         fill={p.surface}
+        fillOpacity={translucent ? 0.88 : 1}
         stroke={p.primary}
         strokeWidth="3"
       />
@@ -1004,10 +1031,18 @@ function MandalaFeatherArt({ p }: { p: Palette }) {
 
 export function MandalaArchCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
+  const eff: Palette = {
+    ...p,
+    primary: m.colors?.ornament || p.primary,
+    accent: m.colors?.ornamentAccent || p.accent,
+    pattern: m.colors?.frame || p.pattern,
+  };
   const ink = p.ink;
   const muted = p.muted;
+  const namesColor = m.colors?.names || ink;
   const watermark = mixHex(p.surface, p.ink, 0.14);
   const msgLines = lines(m.message);
+  const hasBg = hasCustomBackground(m.background);
 
   return (
     <div
@@ -1018,12 +1053,17 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
         flexDirection: 'column',
         alignItems: 'center',
         position: 'relative',
-        backgroundColor: p.bg,
         fontFamily: SERIF,
         overflow: 'hidden',
+        ...backgroundContainerStyle(m.background, p.bg),
       }}
     >
-      <MandalaFeatherArt p={p} />
+      <CardBackgroundPhoto
+        bg={m.background}
+        defaultOverlayColor={p.bg}
+        defaultOverlayOpacity={45}
+      />
+      <MandalaFeatherArt p={eff} translucent={hasBg} />
 
       <div
         style={{
@@ -1047,7 +1087,7 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
               fontFamily: SANS,
               letterSpacing: 3,
               textTransform: 'uppercase',
-              color: p.accent,
+              color: eff.accent,
             }}
           >
             {m.eyebrow}
@@ -1057,7 +1097,7 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
               display: 'flex',
               fontSize: 28,
               fontWeight: 700,
-              color: p.primary,
+              color: eff.primary,
               marginTop: 8,
               maxWidth: 360,
               lineHeight: 1.15,
@@ -1084,7 +1124,7 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
               display: 'flex',
               fontStyle: 'italic',
               fontSize: 34,
-              color: ink,
+              color: namesColor,
               alignSelf: m.partnerB ? 'flex-start' : 'center',
               paddingLeft: m.partnerB ? 24 : 0,
             }}
@@ -1110,7 +1150,7 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
                 display: 'flex',
                 fontStyle: 'italic',
                 fontSize: 34,
-                color: ink,
+                color: namesColor,
                 alignSelf: 'flex-end',
                 paddingRight: 24,
               }}
@@ -1446,8 +1486,15 @@ function MarigoldGarlandArt({ p }: { p: Palette }) {
 
 export function MarigoldGarlandCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
-  const maroon = p.primary;
-  const goldInk = p.accent;
+  const eff: Palette = {
+    ...p,
+    primary: m.colors?.ornament || p.primary,
+    accent: m.colors?.ornamentAccent || p.accent,
+    pattern: m.colors?.frame || p.pattern,
+  };
+  const maroon = eff.primary;
+  const namesColor = m.colors?.names || maroon;
+  const goldInk = eff.accent;
   const ink = p.ink;
   const muted = p.muted;
   const msgLines = lines(m.message);
@@ -1461,12 +1508,17 @@ export function MarigoldGarlandCard({ m }: { m: CardImageModel }) {
         flexDirection: 'column',
         alignItems: 'center',
         position: 'relative',
-        backgroundColor: p.surface,
         fontFamily: SERIF,
         overflow: 'hidden',
+        ...backgroundContainerStyle(m.background, p.surface),
       }}
     >
-      <MarigoldGarlandArt p={p} />
+      <CardBackgroundPhoto
+        bg={m.background}
+        defaultOverlayColor={p.surface}
+        defaultOverlayOpacity={72}
+      />
+      <MarigoldGarlandArt p={eff} />
 
       <div
         style={{
@@ -1508,7 +1560,7 @@ export function MarigoldGarlandCard({ m }: { m: CardImageModel }) {
               fontFamily: SCRIPT,
               fontSize: 58,
               lineHeight: 1,
-              color: maroon,
+              color: namesColor,
             }}
           >
             {m.partnerA}
@@ -1538,7 +1590,7 @@ export function MarigoldGarlandCard({ m }: { m: CardImageModel }) {
                 fontFamily: SCRIPT,
                 fontSize: 58,
                 lineHeight: 1,
-                color: maroon,
+                color: namesColor,
               }}
             >
               {m.partnerB}

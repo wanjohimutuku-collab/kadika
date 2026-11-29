@@ -1,5 +1,11 @@
-import type { CardTemplate, CustomCardDesign } from '@harusi/schemas';
+import type {
+  CardTemplate,
+  CardTemplateColors,
+  CustomCardBackground,
+  CustomCardDesign,
+} from '@harusi/schemas';
 import { readableTextOn, type Palette } from '@harusi/ui-tokens/palette';
+import { backgroundContainerStyle, CardBackgroundPhoto } from './background';
 import { BotanicalCard, ScriptCard } from './templates-text';
 import {
   FloralCornerCard,
@@ -50,6 +56,10 @@ export interface CardImageModel {
   title: string;
   message: string;
   footer: string;
+  /** Custom card paper background (solid, gradient, or photo) for any template. */
+  background?: CustomCardBackground;
+  /** Separate colour overrides for names, ornaments, secondary accents, and frame lines. */
+  colors?: CardTemplateColors;
   /** Free drag-and-drop customization: custom background, frame, elements & fonts. */
   custom?: CustomCardDesign;
 }
@@ -173,7 +183,11 @@ function Names({
 export function ClassicCard({ m }: { m: CardImageModel }) {
   const t = copy(m);
   const p = m.palette;
-  const paper = p.surface;
+  const matColor = m.colors?.ornament || p.primary;
+  const frameColor = m.colors?.frame || p.primary;
+  const innerFrameColor = m.colors?.frame || p.pattern;
+  const ornamentAccent = m.colors?.ornamentAccent || p.accent;
+  const namesColor = m.colors?.names || p.ink;
   return (
     <div
       style={{
@@ -181,7 +195,7 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
         height: '100%',
         display: 'flex',
         padding: 20,
-        backgroundColor: p.primary,
+        backgroundColor: matColor,
         ...(m.cover ? { backgroundImage: m.cover } : {}),
         fontFamily: SANS,
       }}
@@ -191,10 +205,17 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
           flex: 1,
           display: 'flex',
           padding: 10,
-          backgroundColor: paper,
           borderRadius: 6,
+          position: 'relative',
+          overflow: 'hidden',
+          ...backgroundContainerStyle(m.background, p.surface),
         }}
       >
+        <CardBackgroundPhoto
+          bg={m.background}
+          defaultOverlayColor={p.surface}
+          defaultOverlayOpacity={74}
+        />
         <div
           style={{
             flex: 1,
@@ -202,7 +223,7 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'space-between',
-            border: `1.5px solid ${p.primary}`,
+            border: `1.5px solid ${frameColor}`,
             borderRadius: 4,
             padding: '34px 36px 22px',
             position: 'relative',
@@ -216,7 +237,7 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
               left: 5,
               right: 5,
               bottom: 5,
-              border: `0.75px solid ${p.pattern}`,
+              border: `0.75px solid ${innerFrameColor}`,
               borderRadius: 2,
               display: 'flex',
             }}
@@ -229,20 +250,20 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
                 fontSize: 13,
                 letterSpacing: 4,
                 fontWeight: 700,
-                color: p.accent,
+                color: ornamentAccent,
                 textTransform: 'uppercase',
               }}
             >
               {m.eyebrow}
             </div>
             <div style={{ display: 'flex', marginTop: 18, justifyContent: 'center', width: 520 }}>
-              <Names m={m} size={m.partnerB ? 50 : 58} color={p.ink} amp={p.accent} />
+              <Names m={m} size={m.partnerB ? 50 : 58} color={namesColor} amp={ornamentAccent} />
             </div>
             {/* ornament */}
             <svg width="140" height="14" viewBox="0 0 140 14" style={{ marginTop: 16 }}>
-              <path d="M0 7h56M84 7h56" stroke={p.accent} strokeWidth="1" />
-              <path d="m70 1 6 6-6 6-6-6z" fill="none" stroke={p.accent} strokeWidth="1.2" />
-              <circle cx="70" cy="7" r="1.6" fill={p.accent} />
+              <path d="M0 7h56M84 7h56" stroke={ornamentAccent} strokeWidth="1" />
+              <path d="m70 1 6 6-6 6-6-6z" fill="none" stroke={ornamentAccent} strokeWidth="1.2" />
+              <circle cx="70" cy="7" r="1.6" fill={ornamentAccent} />
             </svg>
           </div>
 
@@ -394,6 +415,10 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
 export function ModernCard({ m }: { m: CardImageModel }) {
   const t = copy(m);
   const p = m.palette;
+  const blockColor = m.colors?.ornament || p.primary;
+  const accentColor = m.colors?.ornamentAccent || p.accent;
+  const namesColor = m.colors?.names || p.onPrimary;
+  const lineColor = m.colors?.frame || p.border;
   const Row = ({ label, value }: { label: string; value: string }) => (
     <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 14 }}>
       <div
@@ -425,7 +450,7 @@ export function ModernCard({ m }: { m: CardImageModel }) {
           justifyContent: 'space-between',
           height: 430,
           padding: '40px 44px 36px',
-          backgroundColor: p.primary,
+          backgroundColor: blockColor,
           ...(m.cover ? { backgroundImage: m.cover } : {}),
           color: p.onPrimary,
         }}
@@ -454,7 +479,7 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                 borderRadius: 14,
                 overflow: 'hidden',
                 backgroundColor: p.surface,
-                border: `1px solid ${p.border}`,
+                border: `1px solid ${lineColor}`,
               }}
             >
               <div
@@ -466,8 +491,8 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                   fontWeight: 800,
                   letterSpacing: 2,
                   padding: '4px 0',
-                  backgroundColor: p.accent,
-                  color: readableTextOn(p.accent),
+                  backgroundColor: accentColor,
+                  color: readableTextOn(accentColor),
                 }}
               >
                 {m.month.toUpperCase()}
@@ -494,6 +519,7 @@ export function ModernCard({ m }: { m: CardImageModel }) {
               flexDirection: 'column',
               fontFamily: SERIF,
               lineHeight: 1.02,
+              color: namesColor,
             }}
           >
             <div style={{ display: 'flex', fontSize: m.partnerB ? 56 : 64 }}>{m.partnerA}</div>
@@ -510,133 +536,169 @@ export function ModernCard({ m }: { m: CardImageModel }) {
               width: 64,
               height: 4,
               borderRadius: 2,
-              backgroundColor: p.accent,
+              backgroundColor: accentColor,
               marginTop: 22,
             }}
           />
         </div>
       </div>
 
-      {/* white sheet */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '30px 44px 0' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 20 }}>
-          <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>
-            {m.isContribution ? t.contribLabel : t.invitedLabel}
+      {/* lower sheet + footer */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          overflow: 'hidden',
+          ...backgroundContainerStyle(m.background, p.surface),
+        }}
+      >
+        <CardBackgroundPhoto
+          bg={m.background}
+          defaultOverlayColor={p.surface}
+          defaultOverlayOpacity={76}
+        />
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '30px 44px 0',
+            position: 'relative',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 20 }}>
+            <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>
+              {m.isContribution ? t.contribLabel : t.invitedLabel}
+            </div>
+            <div
+              style={{ display: 'flex', fontSize: 26, fontWeight: 800, color: p.ink, marginTop: 2 }}
+            >
+              {m.guestName}
+            </div>
           </div>
-          <div
-            style={{ display: 'flex', fontSize: 26, fontWeight: 800, color: p.ink, marginTop: 2 }}
-          >
-            {m.guestName}
-          </div>
-        </div>
 
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', width: m.qrPath ? 300 : 552 }}>
-            {m.dateLine ? (
-              <Row label={t.when} value={`${m.dateLine}${m.timeLine ? ` · ${m.timeLine}` : ''}`} />
-            ) : null}
-            <Row label={t.venue} value={m.venue} />
-            {m.dress && !m.isContribution ? <Row label={t.dress} value={m.dress} /> : null}
-            {m.isContribution ? (
+          <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', width: m.qrPath ? 300 : 552 }}>
+              {m.dateLine ? (
+                <Row
+                  label={t.when}
+                  value={`${m.dateLine}${m.timeLine ? ` · ${m.timeLine}` : ''}`}
+                />
+              ) : null}
+              <Row label={t.venue} value={m.venue} />
+              {m.dress && !m.isContribution ? <Row label={t.dress} value={m.dress} /> : null}
+              {m.isContribution ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '14px 16px',
+                    borderRadius: 12,
+                    borderLeft: `4px solid ${accentColor}`,
+                    backgroundColor: p.bg,
+                  }}
+                >
+                  <div style={{ display: 'flex', fontSize: 18, fontWeight: 700, color: p.primary }}>
+                    {t.contribTitle}
+                  </div>
+                  <div style={{ display: 'flex', fontSize: 13, color: p.muted, marginTop: 4 }}>
+                    {t.contribBody}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {m.qrPath ? (
               <div
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  padding: '14px 16px',
-                  borderRadius: 12,
-                  borderLeft: `4px solid ${p.accent}`,
-                  backgroundColor: p.bg,
+                  alignItems: 'center',
+                  alignSelf: 'flex-start',
+                  padding: '14px 14px 12px',
+                  borderRadius: 16,
+                  border: `1.5px dashed ${lineColor}`,
                 }}
               >
-                <div style={{ display: 'flex', fontSize: 18, fontWeight: 700, color: p.primary }}>
-                  {t.contribTitle}
+                <div
+                  style={{
+                    display: 'flex',
+                    padding: 6,
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 10,
+                  }}
+                >
+                  <Qr m={m} size={160} />
                 </div>
-                <div style={{ display: 'flex', fontSize: 13, color: p.muted, marginTop: 4 }}>
-                  {t.contribBody}
+                <div
+                  style={{
+                    display: 'flex',
+                    fontFamily: SANS,
+                    fontSize: 22,
+                    fontWeight: 800,
+                    letterSpacing: 2,
+                    color: p.ink,
+                    marginTop: 8,
+                  }}
+                >
+                  {m.shortCode}
+                </div>
+                <SeatTag m={m} color={p.ink} />
+                <div
+                  style={{
+                    display: 'flex',
+                    fontSize: 10,
+                    color: p.muted,
+                    marginTop: 2,
+                    maxWidth: 170,
+                    textAlign: 'center',
+                  }}
+                >
+                  {t.gate}
                 </div>
               </div>
             ) : null}
           </div>
-
-          {m.qrPath ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                alignSelf: 'flex-start',
-                padding: '14px 14px 12px',
-                borderRadius: 16,
-                border: `1.5px dashed ${p.border}`,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  padding: 6,
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: 10,
-                }}
-              >
-                <Qr m={m} size={160} />
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  fontFamily: SANS,
-                  fontSize: 22,
-                  fontWeight: 800,
-                  letterSpacing: 2,
-                  color: p.ink,
-                  marginTop: 8,
-                }}
-              >
-                {m.shortCode}
-              </div>
-              <SeatTag m={m} color={p.ink} />
-              <div
-                style={{
-                  display: 'flex',
-                  fontSize: 10,
-                  color: p.muted,
-                  marginTop: 2,
-                  maxWidth: 170,
-                  textAlign: 'center',
-                }}
-              >
-                {t.gate}
-              </div>
-            </div>
-          ) : null}
         </div>
-      </div>
 
-      {!m.isContribution ? (
-        <div style={{ display: 'flex', padding: '0 44px 14px', fontSize: 12, color: p.muted }}>
-          {t.linkHint}
-        </div>
-      ) : null}
-
-      {/* footer */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '16px 44px',
-          borderTop: `1px solid ${p.border}`,
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 13, fontWeight: 700, color: p.ink }}>
-            {`${t.from}: ${m.sender}`}
+        {!m.isContribution ? (
+          <div
+            style={{
+              display: 'flex',
+              padding: '0 44px 14px',
+              fontSize: 12,
+              color: p.muted,
+              position: 'relative',
+            }}
+          >
+            {t.linkHint}
           </div>
-          {m.phone ? (
-            <div style={{ display: 'flex', fontSize: 12, color: p.muted }}>{m.phone}</div>
-          ) : null}
-        </div>
-        <div style={{ display: 'flex', fontSize: 12, fontWeight: 700, color: p.primary }}>
-          {m.domain}
+        ) : null}
+
+        {/* footer */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '16px 44px',
+            borderTop: `1px solid ${lineColor}`,
+            position: 'relative',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', fontSize: 13, fontWeight: 700, color: p.ink }}>
+              {`${t.from}: ${m.sender}`}
+            </div>
+            {m.phone ? (
+              <div style={{ display: 'flex', fontSize: 12, color: p.muted }}>{m.phone}</div>
+            ) : null}
+          </div>
+          <div style={{ display: 'flex', fontSize: 12, fontWeight: 700, color: p.primary }}>
+            {m.domain}
+          </div>
         </div>
       </div>
     </div>

@@ -4,6 +4,8 @@ import {
   eventKindOf,
   hostNames,
   type CardTemplate,
+  type CardTemplateColors,
+  type CustomCardBackground,
   type CustomCardDesign,
 } from '@harusi/schemas';
 import type { PaletteOverrides } from '@harusi/ui-tokens/palette';
@@ -40,6 +42,10 @@ export interface CardImageOptions {
   isContribution?: boolean;
   /** Which of the card-image designs to render (ADR 058); default `classic`. */
   template?: CardTemplate;
+  /** Custom card paper background (solid, gradient, or photo) for any template. */
+  background?: CustomCardBackground;
+  /** Separate colour overrides for names, ornaments, secondary accents, and frame lines. */
+  colors?: CardTemplateColors;
   /** Custom drag-and-drop elements, background, frame, and fonts. */
   custom?: CustomCardDesign;
   /** Organiser's own text for the script / botanical / custom templates. */
@@ -530,6 +536,10 @@ export function cardImageUrl(
   set('cover', options.coverGradient ?? undefined);
   if (options.palette && Object.keys(options.palette).length)
     q.set('palette', JSON.stringify(options.palette));
+  if (options.colors && Object.keys(options.colors).length)
+    q.set('colors', JSON.stringify(options.colors));
+  if (options.background && options.background.type !== 'image')
+    q.set('bg', JSON.stringify(options.background));
   set('guest', options.guestName);
   set('code', options.shortCode);
   set('locale', options.locale);
@@ -556,11 +566,30 @@ export function cardImageRequest(
   extra: Record<string, string> = {},
 ): { url: string; body?: string } {
   const url = cardImageUrl(options, extra);
-  if ((options.template ?? 'classic') !== 'custom' || !options.custom) return { url };
+  const hasPhotoBg = options.background?.type === 'image' && Boolean(options.background.imageUrl);
+  const isCustom = (options.template ?? 'classic') === 'custom' && Boolean(options.custom);
+  if (hasPhotoBg) {
+    return {
+      url,
+      body: JSON.stringify({
+        ...(isCustom ? { custom: options.custom } : {}),
+        background: options.background,
+        ...(options.colors && Object.keys(options.colors).length ? { colors: options.colors } : {}),
+      }),
+    };
+  }
+  if (!isCustom || !options.custom) return { url };
   const json = JSON.stringify(options.custom);
   const inline = `${url}&custom=${encodeURIComponent(json)}`;
   if (inline.length <= MAX_GET_URL) return { url: inline };
-  return { url, body: JSON.stringify({ custom: options.custom }) };
+  return {
+    url,
+    body: JSON.stringify({
+      custom: options.custom,
+      ...(options.background ? { background: options.background } : {}),
+      ...(options.colors && Object.keys(options.colors).length ? { colors: options.colors } : {}),
+    }),
+  };
 }
 
 /** Fetches the server-drawn card image (GET or POST, see `cardImageRequest`). */

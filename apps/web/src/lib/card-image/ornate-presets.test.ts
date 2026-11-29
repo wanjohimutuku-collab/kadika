@@ -38,4 +38,18 @@ describe('ornateStudioPreset', () => {
       );
     }
   });
+
+  it('honours separate template colours (names, ornament, ornamentAccent, frame)', () => {
+    const palette = resolvePalette('emerald-gold');
+    const design = ornateStudioPreset('floralCorner', palette, {
+      names: '#881337',
+      ornament: '#1D4ED8',
+      ornamentAccent: '#D97706',
+      frame: '#4338CA',
+    });
+    expect(design.accentColor).toBe('#D97706');
+    expect(design.elements?.find((el) => el.type === 'names')?.color).toBe('#881337');
+    const svg = decodeSvgDataUri(design.background?.imageUrl);
+    expect(svg).toContain('#1D4ED8');
+  });
 });

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
-import { resolvePalette, sanitizeOverrides } from '@harusi/ui-tokens/palette';
+import { normalizeHex, resolvePalette, sanitizeOverrides } from '@harusi/ui-tokens/palette';
 import {
   cardTemplateOf,
   defaultSender,
@@ -10,11 +10,15 @@ import {
 } from '@harusi/schemas';
 import {
   CARD_TEMPLATES,
+  cardTemplateColorsSchema,
+  customCardBackgroundSchema,
   customCardDesignSchema,
   pick,
   renderTemplate,
   type CardContent,
   type CardTemplate,
+  type CardTemplateColors,
+  type CustomCardBackground,
 } from '@harusi/schemas/card-content';
 import { pickMessages } from '@harusi/i18n';
 import { seatType } from '@harusi/schemas';
@@ -67,11 +71,15 @@ export async function POST(req: NextRequest) {
   if (len > MAX_POST_BYTES) return new Response('Payload too large', { status: 413 });
   const text = await req.text();
   if (text.length > MAX_POST_BYTES) return new Response('Payload too large', { status: 413 });
-  const body = safeJson(text) as { custom?: unknown } | undefined;
-  return render(req, { custom: body?.custom });
+  const body = safeJson(text) as
+    { custom?: unknown; background?: unknown; colors?: unknown } | undefined;
+  return render(req, { custom: body?.custom, background: body?.background, colors: body?.colors });
 }
 
-async function render(req: NextRequest, opts: { custom?: unknown } = {}) {
+async function render(
+  req: NextRequest,
+  opts: { custom?: unknown; background?: unknown; colors?: unknown } = {},
+) {
   const url = new URL(req.url);
   const q = url.searchParams;
   const locale = (q.get('locale') === 'en' ? 'en' : 'sw') as 'sw' | 'en';
@@ -150,6 +158,37 @@ async function render(req: NextRequest, opts: { custom?: unknown } = {}) {
       ...custom,
       background: { ...custom.background, type: 'color', gradient: undefined },
     };
+  }
+
+  let background: CustomCardBackground | undefined = design.background;
+  const rawBg = opts.background ?? (q.get('bg') ? safeJson(q.get('bg')!) : undefined);
+  if (rawBg !== undefined) {
+    const parsed = customCardBackgroundSchema.safeParse(rawBg);
+    if (parsed.success) background = parsed.data;
+  }
+  if (background) {
+    const cleanColor = background.color ? (normalizeHex(background.color) ?? undefined) : undefined;
+    const cleanOverlayColor = background.overlayColor
+      ? (normalizeHex(background.overlayColor) ?? undefined)
+      : undefined;
+    const safeGrad =
+      background.gradient && SAFE_GRADIENT.test(background.gradient)
+        ? background.gradient
+        : undefined;
+    background = {
+      ...background,
+      color: cleanColor,
+      overlayColor: cleanOverlayColor,
+      gradient: safeGrad,
+      ...(background.type === 'gradient' && !safeGrad ? { type: 'color' as const } : {}),
+    };
+  }
+
+  let colors: CardTemplateColors | undefined = design.colors;
+  const rawColors = opts.colors ?? (q.get('colors') ? safeJson(q.get('colors')!) : undefined);
+  if (rawColors !== undefined) {
+    const parsed = cardTemplateColorsSchema.safeParse(rawColors);
+    if (parsed.success) colors = parsed.data;
   }
 
   // Same eyebrow wording as the digital card (ADR 041), the organiser's own text first.
@@ -273,6 +312,8 @@ async function render(req: NextRequest, opts: { custom?: unknown } = {}) {
     palette,
     cover,
     domain: cardDomain(req),
+    background,
+    colors,
     custom,
   };
 

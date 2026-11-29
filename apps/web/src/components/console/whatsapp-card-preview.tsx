@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { Check, CheckCheck, Download, Globe, Image as ImageIcon, Send } from 'lucide-react';
 import type { Locale } from '@harusi/i18n';
-import { eventKindLabel, type CardTemplate, type CustomCardDesign } from '@harusi/schemas';
+import {
+  eventKindLabel,
+  type CardTemplate,
+  type CardTemplateColors,
+  type CustomCardBackground,
+  type CustomCardDesign,
+} from '@harusi/schemas';
 import type { PaletteOverrides } from '@harusi/ui-tokens';
 import { cardImageUrl, downloadCardImage, type CardImageOptions } from '@/lib/card-canvas';
 import { useCardImageSrc } from '@/lib/use-card-image';
@@ -35,6 +41,8 @@ export interface WhatsappCardPreviewProps {
     message?: string;
     footer?: string;
     showQr?: boolean;
+    background?: CustomCardBackground;
+    colors?: CardTemplateColors;
     /** Free drag-and-drop customization: custom background, frame, elements & fonts. */
     custom?: CustomCardDesign;
     /** WhatsApp message template the card message falls back to, without its link. */

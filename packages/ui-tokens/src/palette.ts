@@ -299,3 +299,200 @@ export function autoFixPaletteContrast(
   }
   return out;
 }
+
+export function hexToHsl(hex: string): { h: number; s: number; l: number } {
+  const clean = normalizeHex(hex) ?? '#0F5C4D';
+  const r = parseInt(clean.slice(1, 3), 16) / 255;
+  const g = parseInt(clean.slice(3, 5), 16) / 255;
+  const b = parseInt(clean.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: h * 60, s, l };
+}
+
+export function hslToHex(h: number, s: number, l: number): string {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(1, s));
+  const lig = Math.max(0, Math.min(1, l));
+  const c = (1 - Math.abs(2 * lig - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = lig - c / 2;
+  let r1 = 0;
+  let g1 = 0;
+  let b1 = 0;
+  if (hue < 60) [r1, g1, b1] = [c, x, 0];
+  else if (hue < 120) [r1, g1, b1] = [x, c, 0];
+  else if (hue < 180) [r1, g1, b1] = [0, c, x];
+  else if (hue < 240) [r1, g1, b1] = [0, x, c];
+  else if (hue < 300) [r1, g1, b1] = [x, 0, c];
+  else [r1, g1, b1] = [c, 0, x];
+  const ch = (v: number) =>
+    Math.round(Math.max(0, Math.min(255, (v + m) * 255)))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${ch(r1)}${ch(g1)}${ch(b1)}`.toUpperCase();
+}
+
+/**
+ * Generates a full, WCAG-compliant 9-colour card palette from a single seed colour in either light
+ * or dark mode. Neutral seeds pair automatically with warm metallic gold accents.
+ */
+export function generatePaletteFromColor(
+  seedHex: string,
+  mode: 'light' | 'dark' = 'light',
+): PaletteOverrides {
+  const seed = normalizeHex(seedHex) ?? '#0F5C4D';
+  const { h, s, l } = hexToHsl(seed);
+  const neutral = s < 0.08;
+
+  let raw: PaletteOverrides;
+  if (mode === 'dark') {
+    const primary = hslToHex(
+      neutral ? 42 : h,
+      neutral ? 0.65 : Math.min(Math.max(s, 0.45), 0.78),
+      0.74,
+    );
+    raw = {
+      surface: hslToHex(h, Math.min(s * 0.48, 0.45), 0.09),
+      bg: hslToHex(h, Math.min(s * 0.5, 0.45), 0.05),
+      primary,
+      onPrimary: readableTextOn(primary),
+      accent: hslToHex(neutral ? 42 : (h + 36) % 360, 0.62, 0.66),
+      pattern: hslToHex(neutral ? 42 : (h + 20) % 360, 0.46, 0.48),
+      ink: '#FAF8F3',
+      muted: hslToHex(h, Math.min(s * 0.18, 0.16), 0.74),
+      border: hslToHex(h, Math.min(s * 0.28, 0.28), 0.24),
+    };
+  } else {
+    const primary = hslToHex(
+      h,
+      Math.max(s, neutral ? 0.04 : 0.35),
+      Math.min(Math.max(l, 0.18), 0.36),
+    );
+    raw = {
+      surface: '#FFFFFF',
+      bg: hslToHex(h, Math.min(s * 0.28, 0.24), 0.97),
+      primary,
+      onPrimary: readableTextOn(primary),
+      accent: hslToHex(
+        neutral ? 38 : (h + 38) % 360,
+        neutral ? 0.55 : Math.min(Math.max(s, 0.4), 0.72),
+        0.4,
+      ),
+      pattern: hslToHex(
+        neutral ? 38 : (h + 22) % 360,
+        neutral ? 0.45 : Math.min(Math.max(s, 0.3), 0.6),
+        0.5,
+      ),
+      ink: hslToHex(h, Math.min(s * 0.3, 0.24), 0.11),
+      muted: hslToHex(h, Math.min(s * 0.18, 0.16), 0.36),
+      border: hslToHex(h, Math.min(s * 0.24, 0.22), 0.86),
+    };
+  }
+
+  const fixed = autoFixPaletteContrast('emerald-gold', raw);
+  const full = resolvePalette('emerald-gold', fixed);
+  const out: PaletteOverrides = {};
+  for (const k of PALETTE_KEYS) out[k] = full[k];
+  return out;
+}
+
+export interface CardGradientPreset {
+  id: string;
+  nameEn: string;
+  nameSw: string;
+  from: string;
+  to: string;
+  angle: number;
+  value: string;
+}
+
+export function buildLinearGradient(from: string, to: string, angle = 135): string {
+  const f = normalizeHex(from) ?? '#FAF7F2';
+  const t = normalizeHex(to) ?? '#EFE4D2';
+  const a = Math.max(0, Math.min(360, Math.round(angle)));
+  return `linear-gradient(${a}deg, ${f} 0%, ${t} 100%)`;
+}
+
+export const CARD_GRADIENT_PRESETS: readonly CardGradientPreset[] = [
+  {
+    id: 'ivory-champagne',
+    nameEn: 'Ivory Champagne',
+    nameSw: 'Krimu ya Shampeni',
+    from: '#FFFDF9',
+    to: '#F3E7D3',
+    angle: 160,
+    value: 'linear-gradient(160deg, #FFFDF9 0%, #F3E7D3 100%)',
+  },
+  {
+    id: 'blush-silk',
+    nameEn: 'Blush Silk',
+    nameSw: 'Hariri ya Waridi',
+    from: '#FFF6F8',
+    to: '#F8DDE5',
+    angle: 145,
+    value: 'linear-gradient(145deg, #FFF6F8 0%, #F8DDE5 100%)',
+  },
+  {
+    id: 'sage-mist',
+    nameEn: 'Sage Mist',
+    nameSw: 'Ukungu wa Majani',
+    from: '#F6FAF6',
+    to: '#DFECE1',
+    angle: 150,
+    value: 'linear-gradient(150deg, #F6FAF6 0%, #DFECE1 100%)',
+  },
+  {
+    id: 'coastal-pearl',
+    nameEn: 'Coastal Pearl',
+    nameSw: 'Lulu ya Pwani',
+    from: '#F5FBFB',
+    to: '#DCEEEF',
+    angle: 150,
+    value: 'linear-gradient(150deg, #F5FBFB 0%, #DCEEEF 100%)',
+  },
+  {
+    id: 'emerald-forest',
+    nameEn: 'Emerald Forest',
+    nameSw: 'Msitu wa Zumaridi',
+    from: '#0B2E1A',
+    to: '#195E38',
+    angle: 135,
+    value: 'linear-gradient(135deg, #0B2E1A 0%, #195E38 100%)',
+  },
+  {
+    id: 'midnight-navy',
+    nameEn: 'Midnight Navy',
+    nameSw: 'Usiku wa Bahari',
+    from: '#091224',
+    to: '#1A2D4F',
+    angle: 135,
+    value: 'linear-gradient(135deg, #091224 0%, #1A2D4F 100%)',
+  },
+  {
+    id: 'royal-burgundy',
+    nameEn: 'Royal Burgundy',
+    nameSw: 'Divai ya Kifalme',
+    from: '#3E0E20',
+    to: '#7A1F3D',
+    angle: 135,
+    value: 'linear-gradient(135deg, #3E0E20 0%, #7A1F3D 100%)',
+  },
+  {
+    id: 'obsidian-amber',
+    nameEn: 'Obsidian Silk',
+    nameSw: 'Nyeusi ya Kifahari',
+    from: '#121210',
+    to: '#2A251B',
+    angle: 145,
+    value: 'linear-gradient(145deg, #121210 0%, #2A251B 100%)',
+  },
+];

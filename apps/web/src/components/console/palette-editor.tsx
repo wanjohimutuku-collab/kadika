@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { RotateCcw } from 'lucide-react';
 import {
+  autoFixPaletteContrast,
+  COLOR_PALETTE_PRESETS,
   normalizeHex,
+  resolvePalette,
   themePalette,
   type PaletteKey,
   type PaletteOverrides,
@@ -43,7 +46,9 @@ export function PaletteEditor({
   issues: ContrastIssue[];
 }) {
   const t = useTranslations('cards');
+  const locale = useLocale() === 'en' ? 'en' : 'sw';
   const base = themePalette(themeId);
+  const resolved = resolvePalette(themeId, overrides);
   const custom = ORDER.filter((k) => overrides[k]).length;
   const label = (k: PaletteKey | 'success') => t(`swatch.${k}`);
 
@@ -57,7 +62,51 @@ export function PaletteEditor({
   return (
     <div className="flex flex-col gap-4" data-testid="palette-editor">
       <p className="text-sm text-muted">{t('paletteHelp')}</p>
-      <ul className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+          {t('palettePresets')}
+        </span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {COLOR_PALETTE_PRESETS.map((preset) => {
+            const p = resolvePalette(themeId, preset.overrides);
+            const active =
+              p.primary === resolved.primary &&
+              p.surface === resolved.surface &&
+              p.accent === resolved.accent;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onChange({ ...preset.overrides })}
+                className={cn(
+                  'flex items-center gap-2 rounded-card border p-2 text-left text-xs transition-colors hover:border-primary/50',
+                  active ? 'border-primary bg-primary/5 font-semibold' : 'border-border bg-surface',
+                )}
+                data-testid={`palette-preset-${preset.id}`}
+              >
+                <span className="flex shrink-0 -space-x-1" aria-hidden="true">
+                  <span
+                    className="size-4 rounded-full border border-black/15"
+                    style={{ backgroundColor: p.surface }}
+                  />
+                  <span
+                    className="size-4 rounded-full border border-black/15"
+                    style={{ backgroundColor: p.primary }}
+                  />
+                  <span
+                    className="size-4 rounded-full border border-black/15"
+                    style={{ backgroundColor: p.accent }}
+                  />
+                </span>
+                <span className="min-w-0 truncate">
+                  {locale === 'sw' ? preset.nameSw : preset.nameEn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {ORDER.map((k) => (
           <SwatchRow
             key={k}
@@ -98,6 +147,17 @@ export function PaletteEditor({
               );
             })}
           </ul>
+          <div className="mt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => onChange(autoFixPaletteContrast(themeId, overrides))}
+              data-testid="palette-auto-fix"
+            >
+              {t('paletteAutoFix')}
+            </Button>
+          </div>
         </Banner>
       ) : (
         <p className="text-sm font-medium text-success" role="status">

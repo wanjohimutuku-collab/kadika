@@ -4,7 +4,21 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { router, useGlobalSearchParams } from 'expo-router';
 import { cardTemplateOf, pick, type CardTemplate } from '@harusi/schemas';
-import { themeIds, themes, type ThemeId } from '@harusi/ui-tokens';
+import {
+  COLOR_PALETTE_PRESETS,
+  PALETTE_KEYS,
+  autoFixPaletteContrast,
+  normalizeHex,
+  paletteContrastIssues,
+  resolvePalette,
+  sanitizeOverrides,
+  themeIds,
+  themePalette,
+  themes,
+  type PaletteKey,
+  type PaletteOverrides,
+  type ThemeId,
+} from '@harusi/ui-tokens';
 import { WEB_URL, getRepository } from '../../../../src/lib/repo';
 import { useEvent, useUpdateEvent } from '../../../../src/lib/queries';
 import { useLocale, useT } from '../../../../src/lib/i18n';
@@ -51,6 +65,25 @@ const TEMPLATE_INFO: { id: CardTemplate; labelKey: string; hintKey: string }[] =
   { id: 'custom', labelKey: 'cards.templateCustom', hintKey: 'cards.templateCustomHint' },
 ];
 
+const MOBILE_SWATCH_CHOICES = [
+  '#0F5C4D',
+  '#1F3A5F',
+  '#7A1F3D',
+  '#581C87',
+  '#9A3B1F',
+  '#B8893B',
+  '#D4AF37',
+  '#2D5A3D',
+  '#9D174D',
+  '#0F5C66',
+  '#FFFFFF',
+  '#FAF7F2',
+  '#F3EEE6',
+  '#0E1B2E',
+  '#0A0A07',
+  '#5F6368',
+] as const;
+
 export default function Cards() {
   const { id } = useGlobalSearchParams<{ id: string }>();
   const t = useT();
@@ -61,6 +94,9 @@ export default function Cards() {
 
   const [template, setTemplate] = useState<CardTemplate>('classic');
   const [themeId, setThemeId] = useState<ThemeId>('emerald-gold');
+  const [palette, setPalette] = useState<PaletteOverrides>({});
+  const [selectedRole, setSelectedRole] = useState<PaletteKey>('primary');
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
   const [dTitle, setDTitle] = useState('');
   const [dMessage, setDMessage] = useState('');
   const [dFooter, setDFooter] = useState('');
@@ -75,6 +111,8 @@ export default function Cards() {
   useEffect(() => {
     if (!ev) return;
     setThemeId(ev.themeId || 'emerald-gold');
+    setPalette(sanitizeOverrides(ev.palette));
+    setHexDraft(null);
     setTemplate(cardTemplateOf(ev.cardContent));
     const d = ev.cardContent?.design;
     setDTitle(pick(d?.title, locale) ?? '');
@@ -83,12 +121,29 @@ export default function Cards() {
     setDShowQr(d?.showQr !== false);
   }, [ev, locale]);
 
+  const basePalette = themePalette(themeId);
+  const resolvedPalette = resolvePalette(themeId, palette);
+  const contrastIssues = paletteContrastIssues(resolvedPalette);
+  const customColorCount = PALETTE_KEYS.filter((k) => Boolean(palette[k])).length;
+
+  const setPaletteKey = (k: PaletteKey, hex: string) => {
+    if (hex === basePalette[k]) {
+      const next = { ...palette };
+      delete next[k];
+      setPalette(next);
+    } else {
+      setPalette({ ...palette, [k]: hex });
+    }
+  };
+
   const saveDesign = async () => {
+    if (contrastIssues.length > 0) return;
     setSaving(true);
     setMsg(null);
     try {
       await updateEvent.mutateAsync({
         themeId,
+        palette,
         cardContent: {
           ...(ev?.cardContent ?? {}),
           design: {
@@ -151,6 +206,7 @@ export default function Cards() {
     preview: '1',
     template,
     theme: themeId,
+    ...(Object.keys(palette).length ? { palette: JSON.stringify(palette) } : {}),
     partnerA: ev?.partnerA ?? 'Asha',
     ...(ev?.partnerB ? { partnerB: ev.partnerB } : {}),
     eventKind: ev?.eventKind ?? 'Harusi',
@@ -299,6 +355,223 @@ export default function Cards() {
           })}
         </ScrollView>
 
+        {/* Section 3b: Custom Card Colours */}
+        <SectionTitle>{t('cards.palette')}</SectionTitle>
+        <Txt size={13} color={c.muted}>
+          {t('cards.paletteHelp')}
+        </Txt>
+
+        {/* Quick colour combinations */}
+        <Txt size={13} bold>
+          {t('cards.palettePresets')}
+        </Txt>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: spacing.sm }}
+        >
+          {COLOR_PALETTE_PRESETS.map((preset) => {
+            const p = resolvePalette(themeId, preset.overrides);
+            const active =
+              p.primary === resolvedPalette.primary &&
+              p.surface === resolvedPalette.surface &&
+              p.accent === resolvedPalette.accent;
+            return (
+              <Pressable
+                key={preset.id}
+                onPress={() => {
+                  setHexDraft(null);
+                  setPalette({ ...preset.overrides });
+                }}
+                style={{
+                  paddingHorizontal: spacing.md,
+                  paddingVertical: spacing.sm,
+                  borderRadius: radius.card,
+                  borderWidth: 2,
+                  borderColor: active ? c.primary : c.border,
+                  backgroundColor: c.surface,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: spacing.xs,
+                }}
+              >
+                <View style={{ flexDirection: 'row', gap: 3 }}>
+                  <View
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: p.surface,
+                      borderWidth: 1,
+                      borderColor: 'rgba(0,0,0,0.18)',
+                    }}
+                  />
+                  <View
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: p.primary,
+                    }}
+                  />
+                  <View
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: p.accent,
+                    }}
+                  />
+                </View>
+                <Txt size={12} bold={active} color={active ? c.primary : c.ink}>
+                  {locale === 'sw' ? preset.nameSw : preset.nameEn}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Per-role colour customizer */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: spacing.xs }}
+        >
+          {PALETTE_KEYS.map((k) => {
+            const isActive = selectedRole === k;
+            const changed = Boolean(palette[k]);
+            return (
+              <Pressable
+                key={k}
+                onPress={() => {
+                  setSelectedRole(k);
+                  setHexDraft(null);
+                }}
+                style={{
+                  paddingHorizontal: spacing.sm,
+                  paddingVertical: spacing.xs,
+                  borderRadius: radius.input,
+                  borderWidth: 2,
+                  borderColor: isActive ? c.primary : c.border,
+                  backgroundColor: isActive ? `${c.primary}12` : c.surface,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <View
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: 8,
+                    backgroundColor: resolvedPalette[k],
+                    borderWidth: 1,
+                    borderColor: 'rgba(0,0,0,0.2)',
+                  }}
+                />
+                <Txt size={12} bold={isActive} color={isActive ? c.primary : c.ink}>
+                  {t(`cards.swatch.${k}`)}
+                  {changed ? ' ●' : ''}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View
+          style={{
+            padding: spacing.md,
+            borderRadius: radius.card,
+            borderWidth: 1,
+            borderColor: c.border,
+            backgroundColor: c.surface,
+            gap: spacing.sm,
+          }}
+        >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {MOBILE_SWATCH_CHOICES.map((hex) => {
+              const selected = resolvedPalette[selectedRole] === hex;
+              return (
+                <Pressable
+                  key={hex}
+                  onPress={() => {
+                    setHexDraft(null);
+                    setPaletteKey(selectedRole, hex);
+                  }}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                    backgroundColor: hex,
+                    borderWidth: selected ? 3 : 1,
+                    borderColor: selected ? c.primary : 'rgba(0,0,0,0.2)',
+                  }}
+                />
+              );
+            })}
+          </View>
+
+          <Field
+            label={`${t(`cards.swatch.${selectedRole}`)} — ${t('cards.paletteHex')}`}
+            value={hexDraft ?? resolvedPalette[selectedRole]}
+            maxLength={7}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            onChangeText={(v) => {
+              setHexDraft(v);
+              const normalized = normalizeHex(v);
+              if (normalized) setPaletteKey(selectedRole, normalized);
+            }}
+            onBlur={() => setHexDraft(null)}
+            error={
+              hexDraft !== null && normalizeHex(hexDraft) === null
+                ? t('cards.paletteHexInvalid')
+                : null
+            }
+          />
+
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {palette[selectedRole] ? (
+              <Button
+                variant="secondary"
+                label={t('cards.paletteReset')}
+                onPress={() => {
+                  setHexDraft(null);
+                  setPaletteKey(selectedRole, basePalette[selectedRole]);
+                }}
+              />
+            ) : null}
+            {customColorCount > 0 ? (
+              <Button
+                variant="ghost"
+                label={t('cards.paletteResetAll')}
+                onPress={() => {
+                  setHexDraft(null);
+                  setPalette({});
+                }}
+              />
+            ) : null}
+          </View>
+        </View>
+
+        {contrastIssues.length > 0 ? (
+          <View style={{ gap: spacing.xs }}>
+            <Banner tone="danger" text={t('cards.paletteUnreadable')} />
+            <Button
+              variant="secondary"
+              label={t('cards.paletteAutoFix')}
+              onPress={() => {
+                setHexDraft(null);
+                setPalette(autoFixPaletteContrast(themeId, palette));
+              }}
+            />
+          </View>
+        ) : (
+          <Txt size={13} color={c.success}>
+            ✔ {t('cards.paletteReadable')}
+          </Txt>
+        )}
+
         {/* Section 4: Card Text Customization */}
         <SectionTitle>{locale === 'sw' ? 'Maandishi ya Kadi' : 'Card Custom Text'}</SectionTitle>
         <Field
@@ -353,7 +626,7 @@ export default function Cards() {
         <Button
           label={t('common.save')}
           loading={saving}
-          disabled={saving || eventQuery.isLoading}
+          disabled={saving || eventQuery.isLoading || contrastIssues.length > 0}
           onPress={saveDesign}
         />
 

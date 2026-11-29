@@ -1,5 +1,5 @@
 import type { CardTemplate, CustomCardDesign } from '@harusi/schemas';
-import type { Palette } from '@harusi/ui-tokens/palette';
+import { readableTextOn, type Palette } from '@harusi/ui-tokens/palette';
 import { BotanicalCard, ScriptCard } from './templates-text';
 import {
   FloralCornerCard,
@@ -173,7 +173,7 @@ function Names({
 export function ClassicCard({ m }: { m: CardImageModel }) {
   const t = copy(m);
   const p = m.palette;
-  const paper = '#FBF8F2';
+  const paper = p.surface;
   return (
     <div
       style={{
@@ -216,7 +216,7 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
               left: 5,
               right: 5,
               bottom: 5,
-              border: `0.75px solid ${p.accent}`,
+              border: `0.75px solid ${p.pattern}`,
               borderRadius: 2,
               display: 'flex',
             }}
@@ -347,7 +347,7 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
                 padding: '18px 26px',
                 borderRadius: 10,
                 border: `1px solid ${p.border}`,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: p.bg,
               }}
             >
               <div style={{ display: 'flex', fontFamily: SERIF, fontSize: 22, color: p.primary }}>
@@ -413,7 +413,7 @@ export function ModernCard({ m }: { m: CardImageModel }) {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: p.surface,
         fontFamily: SANS,
       }}
     >
@@ -453,7 +453,8 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                 width: 84,
                 borderRadius: 14,
                 overflow: 'hidden',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: p.surface,
+                border: `1px solid ${p.border}`,
               }}
             >
               <div
@@ -466,7 +467,7 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                   letterSpacing: 2,
                   padding: '4px 0',
                   backgroundColor: p.accent,
-                  color: '#FFFFFF',
+                  color: readableTextOn(p.accent),
                 }}
               >
                 {m.month.toUpperCase()}
@@ -544,7 +545,7 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                   padding: '14px 16px',
                   borderRadius: 12,
                   borderLeft: `4px solid ${p.accent}`,
-                  backgroundColor: '#F7F5F0',
+                  backgroundColor: p.bg,
                 }}
               >
                 <div style={{ display: 'flex', fontSize: 18, fontWeight: 700, color: p.primary }}>
@@ -569,7 +570,9 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                 border: `1.5px dashed ${p.border}`,
               }}
             >
-              <Qr m={m} size={160} />
+              <div style={{ display: 'flex', padding: 6, backgroundColor: '#FFFFFF', borderRadius: 10 }}>
+                <Qr m={m} size={160} />
+              </div>
               <div
                 style={{
                   display: 'flex',

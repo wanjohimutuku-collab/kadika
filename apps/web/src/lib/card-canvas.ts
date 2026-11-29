@@ -165,7 +165,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   const venue = options.venueName || (locale === 'sw' ? 'Ukumbi Rasmi' : 'Official Venue');
 
   // Background
-  ctx.fillStyle = '#F7F5F0';
+  ctx.fillStyle = palette.bg || '#F7F5F0';
   ctx.fillRect(0, 0, W, H);
 
   // Card Outer Margins & Geometry
@@ -190,8 +190,8 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   ctx.closePath();
   ctx.clip();
 
-  // White base for card interior
-  ctx.fillStyle = '#FFFFFF';
+  // Card paper base for card interior
+  ctx.fillStyle = palette.surface || '#FFFFFF';
   ctx.fillRect(mx, my, cw, ch);
 
   // Top Cover Header
@@ -292,14 +292,14 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
 
   // Greeting / Invites Guest Line
   if (options.greeting) {
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = palette.muted || '#475569';
     ctx.font = '12px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(options.greeting, W / 2, bodyY + 18);
   }
 
   const inviteOffsetY = options.greeting ? 36 : 22;
-  ctx.fillStyle = '#64748B';
+  ctx.fillStyle = palette.muted || '#64748B';
   ctx.font = '12px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
@@ -308,7 +308,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
     bodyY + inviteOffsetY,
   );
 
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = palette.ink || '#0F172A';
   ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
   ctx.fillText(guest, W / 2, bodyY + inviteOffsetY + 24);
 
@@ -359,7 +359,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   const venueY = trustY + trustH + 18;
   drawMapPin(ctx, trustX + 8, venueY - 4, primary);
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = palette.ink || '#0F172A';
   ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
   ctx.fillText(venue, trustX + 24, venueY);
 
@@ -367,7 +367,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   let curY = venueY + 20;
   if (options.dressCode) {
     drawShirt(ctx, trustX + 8, curY - 4, primary);
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = palette.muted || '#475569';
     ctx.font = '12px system-ui, -apple-system, sans-serif';
     ctx.fillText(
       (locale === 'sw' ? 'Mavazi: ' : 'Dress code: ') + options.dressCode,
@@ -396,7 +396,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
     ctx.fillRect(qBoxX, qBoxY, qBoxW, qBoxH);
     ctx.shadowColor = 'transparent';
 
-    ctx.strokeStyle = '#CBD5E1';
+    ctx.strokeStyle = palette.border || '#CBD5E1';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(qBoxX, qBoxY, qBoxW, qBoxH);
 
@@ -450,13 +450,13 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
     const cBoxX = (W - cBoxW) / 2;
     const cBoxY = rsvpY + pillH + 16;
 
-    ctx.fillStyle = '#F8FAFC';
-    ctx.strokeStyle = '#E2E8F0';
+    ctx.fillStyle = palette.bg || '#F8FAFC';
+    ctx.strokeStyle = palette.border || '#E2E8F0';
     ctx.lineWidth = 1.5;
     ctx.fillRect(cBoxX, cBoxY, cBoxW, cBoxH);
     ctx.strokeRect(cBoxX, cBoxY, cBoxW, cBoxH);
 
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = palette.ink || '#0F172A';
     ctx.font = 'bold 20px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(
@@ -465,7 +465,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
       cBoxY + 54,
     );
 
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = palette.muted || '#475569';
     ctx.font = '13px system-ui, -apple-system, sans-serif';
     ctx.fillText(
       locale === 'sw'
@@ -483,7 +483,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   // Card Outer Border
   ctx.restore(); // restore clipping
 
-  ctx.strokeStyle = '#E2E8F0';
+  ctx.strokeStyle = palette.border || '#E2E8F0';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(mx + cornerR, my);
@@ -499,7 +499,7 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   ctx.stroke();
 
   // Brand Footer
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = palette.muted || '#94A3B8';
   ctx.font = '500 12px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(`Kadi Sasa · ${kindLabel} · kadisasa.com`, W / 2, my + ch - 18);

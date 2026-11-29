@@ -1,3 +1,4 @@
+import { isDarkHex, mixHex, type Palette } from '@harusi/ui-tokens/palette';
 import { SeatTag, type CardImageModel } from './templates';
 
 /**
@@ -48,8 +49,9 @@ const lines = (text: string) =>
  * Script — white card, oversized handwritten names, everything else in small spaced capitals.
  * ---------------------------------------------------------------------------------------------- */
 export function ScriptCard({ m }: { m: CardImageModel }) {
-  const ink = '#1F1F1F';
-  const soft = '#5C5C5C';
+  const p = m.palette;
+  const ink = p.ink;
+  const soft = p.muted;
   const caps = {
     display: 'flex',
     fontSize: 15,
@@ -67,16 +69,22 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '64px 56px 48px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: p.surface,
         fontFamily: SANS,
         position: 'relative',
       }}
     >
       {/* occasion + names */}
       <div style={{ display: 'flex', flexDirection: 'column', paddingLeft: 30 }}>
-        <div style={{ ...caps, fontSize: 12, color: soft, marginBottom: 30 }}>{m.eyebrow}</div>
+        <div style={{ ...caps, fontSize: 12, color: p.accent, marginBottom: 30 }}>{m.eyebrow}</div>
         <div
-          style={{ display: 'flex', fontFamily: SCRIPT, fontSize: 132, lineHeight: 1, color: ink }}
+          style={{
+            display: 'flex',
+            fontFamily: SCRIPT,
+            fontSize: 132,
+            lineHeight: 1,
+            color: p.primary,
+          }}
         >
           {m.partnerB ? `${m.partnerA} +` : m.partnerA}
         </div>
@@ -87,7 +95,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
               fontFamily: SCRIPT,
               fontSize: 132,
               lineHeight: 1,
-              color: ink,
+              color: p.primary,
               marginTop: -18,
               paddingLeft: 140,
             }}
@@ -108,7 +116,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
             display: 'flex',
             width: 70,
             height: 1,
-            backgroundColor: '#9A9A9A',
+            backgroundColor: p.pattern,
             margin: '22px 0',
           }}
         />
@@ -134,7 +142,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
                 display: 'flex',
                 fontFamily: SCRIPT,
                 fontSize: 40,
-                color: ink,
+                color: p.primary,
                 lineHeight: 1.1,
               }}
             >
@@ -145,7 +153,17 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
         </div>
         {m.qrPath ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Qr m={m} size={96} />
+            <div
+              style={{
+                display: 'flex',
+                padding: 6,
+                backgroundColor: '#FFFFFF',
+                borderRadius: 6,
+                border: `1px solid ${p.border}`,
+              }}
+            >
+              <Qr m={m} size={96} />
+            </div>
             <div style={{ ...caps, fontSize: 11, marginTop: 4, letterSpacing: 2 }}>
               {m.shortCode}
             </div>
@@ -166,13 +184,26 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
  * Botanical — cream card, leaf-and-flower garland top and bottom, soft side curves, centred text.
  * The garland is drawn here (no image assets), so it stays sharp at any size.
  * ---------------------------------------------------------------------------------------------- */
-const LEAF = '#4F7A47';
-const LEAF_DARK = '#2F5A34';
-const PETAL = '#F2C45A';
-const PETAL_EDGE = '#E0A33A';
-const HEART = '#C9762B';
+interface BotanicalColors {
+  leaf: string;
+  leafDark: string;
+  petal: string;
+  petalEdge: string;
+  heart: string;
+}
 
-function Flower({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+function botanicalColors(p: Palette): BotanicalColors {
+  const dark = isDarkHex(p.surface);
+  return {
+    leafDark: p.primary,
+    leaf: mixHex(p.primary, dark ? '#FFFFFF' : p.surface, 0.28),
+    petal: mixHex(p.accent, '#FFFFFF', 0.22),
+    petalEdge: p.accent,
+    heart: mixHex(p.accent, '#000000', 0.22),
+  };
+}
+
+function Flower({ cx, cy, r, c }: { cx: number; cy: number; r: number; c: BotanicalColors }) {
   return (
     <g>
       {[0, 60, 120, 180, 240, 300].map((a) => (
@@ -182,19 +213,19 @@ function Flower({ cx, cy, r }: { cx: number; cy: number; r: number }) {
           cy={cy - r * 0.55}
           rx={r * 0.32}
           ry={r * 0.58}
-          fill={PETAL}
-          stroke={PETAL_EDGE}
+          fill={c.petal}
+          stroke={c.petalEdge}
           strokeWidth="1"
           transform={`rotate(${a} ${cx} ${cy})`}
         />
       ))}
-      <circle cx={cx} cy={cy} r={r * 0.2} fill={HEART} />
+      <circle cx={cx} cy={cy} r={r * 0.2} fill={c.heart} />
     </g>
   );
 }
 
 /** Leaves along one side of a sprig; `dir` = 1 grows right, -1 left. */
-function Sprig({ x, y, dir }: { x: number; y: number; dir: 1 | -1 }) {
+function Sprig({ x, y, dir, c }: { x: number; y: number; dir: 1 | -1; c: BotanicalColors }) {
   const leaves = [
     { t: 30, a: -35, s: 1 },
     { t: 62, a: 25, s: 0.95 },
@@ -206,7 +237,7 @@ function Sprig({ x, y, dir }: { x: number; y: number; dir: 1 | -1 }) {
     <g>
       <path
         d={`M${x} ${y} C ${x + dir * 60} ${y - 18}, ${x + dir * 120} ${y + 14}, ${x + dir * 190} ${y - 4}`}
-        stroke={LEAF_DARK}
+        stroke={c.leafDark}
         strokeWidth="2"
         fill="none"
       />
@@ -220,17 +251,17 @@ function Sprig({ x, y, dir }: { x: number; y: number; dir: 1 | -1 }) {
             cy={ly}
             rx={22 * l.s}
             ry={9 * l.s}
-            fill={i % 2 ? LEAF : LEAF_DARK}
+            fill={i % 2 ? c.leaf : c.leafDark}
             transform={`rotate(${dir * l.a} ${lx} ${ly})`}
           />
         );
       })}
-      {Flower({ cx: x + dir * 178, cy: y - 18, r: 12 })}
+      {Flower({ cx: x + dir * 178, cy: y - 18, r: 12, c })}
     </g>
   );
 }
 
-function Garland({ flip }: { flip?: boolean }) {
+function Garland({ flip, c }: { flip?: boolean; c: BotanicalColors }) {
   return (
     <svg
       width="520"
@@ -238,16 +269,20 @@ function Garland({ flip }: { flip?: boolean }) {
       viewBox="0 0 520 96"
       style={flip ? { transform: 'rotate(180deg)' } : {}}
     >
-      {Sprig({ x: 238, y: 52, dir: -1 })}
-      {Sprig({ x: 282, y: 52, dir: 1 })}
-      {Flower({ cx: 260, cy: 46, r: 30 })}
+      {Sprig({ x: 238, y: 52, dir: -1, c })}
+      {Sprig({ x: 282, y: 52, dir: 1, c })}
+      {Flower({ cx: 260, cy: 46, r: 30, c })}
     </svg>
   );
 }
 
 export function BotanicalCard({ m }: { m: CardImageModel }) {
   const p = m.palette;
-  const ink = '#3A2230';
+  const ink = p.ink;
+  const dark = isDarkHex(p.surface);
+  const c = botanicalColors(p);
+  const curveFill = mixHex(p.surface, p.pattern, dark ? 0.18 : 0.14);
+  const curveStroke = mixHex(p.surface, p.pattern, dark ? 0.36 : 0.3);
   return (
     <div
       style={{
@@ -255,7 +290,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
         height: '100%',
         display: 'flex',
         position: 'relative',
-        backgroundColor: '#F3EEE6',
+        backgroundColor: p.surface,
         fontFamily: SANS,
       }}
     >
@@ -266,12 +301,17 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
         viewBox="0 0 640 940"
         style={{ position: 'absolute', top: 0, left: 0 }}
       >
-        <path d="M0 120 C 70 260, 10 420, 60 560 S 30 820, 0 900 Z" fill="#E7DCCF" />
-        <path d="M640 80 C 560 240, 630 400, 585 560 S 620 800, 640 880 Z" fill="#E7DCCF" />
-        <path d="M0 160 C 40 300, 0 440, 30 580" stroke="#D8C8B6" strokeWidth="2" fill="none" />
+        <path d="M0 120 C 70 260, 10 420, 60 560 S 30 820, 0 900 Z" fill={curveFill} />
+        <path d="M640 80 C 560 240, 630 400, 585 560 S 620 800, 640 880 Z" fill={curveFill} />
+        <path
+          d="M0 160 C 40 300, 0 440, 30 580"
+          stroke={curveStroke}
+          strokeWidth="2"
+          fill="none"
+        />
         <path
           d="M640 120 C 600 280, 640 420, 610 560"
-          stroke="#D8C8B6"
+          stroke={curveStroke}
           strokeWidth="2"
           fill="none"
         />
@@ -288,7 +328,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
           position: 'relative',
         }}
       >
-        <Garland />
+        <Garland c={c} />
 
         <div
           style={{
@@ -299,7 +339,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
           }}
         >
           {/* 1. who this card is for */}
-          <div style={{ display: 'flex', fontSize: 14, color: '#6E5A63' }}>{invitedLabel(m)}</div>
+          <div style={{ display: 'flex', fontSize: 14, color: p.muted }}>{invitedLabel(m)}</div>
           <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, color: ink, marginTop: 2 }}>
             {m.guestName}
           </div>
@@ -308,7 +348,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
               display: 'flex',
               width: 56,
               height: 1,
-              backgroundColor: '#C9B8A6',
+              backgroundColor: p.border,
               margin: '18px 0',
             }}
           />
@@ -380,7 +420,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
             </div>
           ))}
           {/* 4. who is inviting */}
-          <div style={{ display: 'flex', fontSize: 14, color: '#6E5A63', marginTop: 14 }}>
+          <div style={{ display: 'flex', fontSize: 14, color: p.muted, marginTop: 14 }}>
             {fromLine(m)}
           </div>
         </div>
@@ -388,7 +428,13 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {m.qrPath ? (
             <div
-              style={{ display: 'flex', padding: 10, backgroundColor: '#FFFFFF', borderRadius: 6 }}
+              style={{
+                display: 'flex',
+                padding: 10,
+                backgroundColor: '#FFFFFF',
+                borderRadius: 6,
+                border: `1px solid ${p.border}`,
+              }}
             >
               <Qr m={m} size={140} />
             </div>
@@ -406,12 +452,12 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
             {m.shortCode}
           </div>
           <SeatTag m={m} color={ink} />
-          <div style={{ display: 'flex', fontSize: 12, color: '#6E5A63', marginTop: 4 }}>
+          <div style={{ display: 'flex', fontSize: 12, color: p.muted, marginTop: 4 }}>
             {m.footer || m.domain}
           </div>
         </div>
 
-        <Garland flip />
+        <Garland flip c={c} />
       </div>
     </div>
   );

@@ -1132,6 +1132,11 @@
     "paletteIssue": "{a} na {b}: uwiano {ratio}:1 ni mdogo mno",
     "paletteQrNote": "QR na namba ya kadi hubaki nyeusi juu ya nyeupe.",
     "palettePrintNote": "Chapisha: rangi nyeusi sana au za ukingoni zinaweza kutoka tofauti kwenye karatasi. Chapisha kadi moja ya majaribio kwanza.",
+    "palettePresets": "Mchanganyiko wa rangi wa haraka",
+    "paletteAutoFix": "Rekebisha uwiano wa rangi kiotomatiki",
+    "templateColors": "Rangi za kiolezo",
+    "templateColorsHint": "Chagua rangi zako mwenyewe — zinatumika kwenye kila kiolezo cha kadi.",
+    "moreColors": "Rangi zote na uwiano",
     "swatch": {
       "primary": "Rangi kuu (juu, vitufe)",
       "onPrimary": "Maandishi juu ya rangi kuu",

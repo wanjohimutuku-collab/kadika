@@ -3,6 +3,7 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Move } from 'lucide-react';
 import type { CustomCardDesign, CustomElement } from '@harusi/schemas';
+import { resolvePalette } from '@harusi/ui-tokens/palette';
 import { QrBlock } from '@/components/ui/qr-block';
 import {
   CARD_H,
@@ -38,10 +39,12 @@ export function CardCanvasView({
   const [_isDragging, setIsDragging] = useState(false);
   const [showCenterGuide, setShowCenterGuide] = useState(false);
 
+  const resolvedPalette = resolvePalette(event.themeId, event.palette);
+
   // Background resolution
   const bg = design.background;
   let bgStyle: React.CSSProperties = {
-    backgroundColor: bg?.color || '#FAF7F2',
+    backgroundColor: bg?.color || resolvedPalette.surface,
   };
   if (bg?.type === 'gradient' && bg.gradient) {
     bgStyle = { background: bg.gradient };
@@ -59,12 +62,12 @@ export function CardCanvasView({
   const frame = design.frame;
   const showFrame = frame?.show !== false;
   const frameStyle = frame?.style ?? 'double';
-  const frameColor = frame?.color || design.accentColor || '#C5A059';
+  const frameColor = frame?.color || design.accentColor || resolvedPalette.accent;
   const frameWidth = frame?.width ?? 2;
   const frameInset = frame?.inset ?? 16;
 
-  const textColor = design.textColor || '#1C1917';
-  const accentColor = design.accentColor || '#C5A059';
+  const textColor = design.textColor || resolvedPalette.ink;
+  const accentColor = design.accentColor || resolvedPalette.accent;
 
   const couple = event.partnerB ? `${event.partnerA} & ${event.partnerB}` : event.partnerA;
   const fullDate = event.dateStart

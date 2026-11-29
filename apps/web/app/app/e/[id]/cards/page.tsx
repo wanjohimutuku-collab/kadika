@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Check, FileDown, Grid2x2, ImagePlus, Ruler, Sparkles } from 'lucide-react';
 import {
+  autoFixPaletteContrast,
+  COLOR_PALETTE_PRESETS,
   contrastRatio,
   paletteContrastIssues,
   resolvePalette,
@@ -13,6 +15,7 @@ import {
   themeContrastIssues,
   themeIds,
   themes,
+  type PaletteKey,
   type PaletteOverrides,
   type ThemeId,
 } from '@harusi/ui-tokens';
@@ -62,6 +65,17 @@ const COVERS = [
   { id: 'sunset', value: 'linear-gradient(160deg,#7A3E2B 0%,#C2703D 45%,#E8B66B 100%)' },
   { id: 'garden', value: 'linear-gradient(160deg,#20402F 0%,#3F6E4E 50%,#A9C48E 100%)' },
 ] as const;
+
+function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(id);
+  }, [value, delayMs]);
+  return debounced;
+}
+
+const QUICK_PALETTE_KEYS: readonly PaletteKey[] = ['primary', 'accent', 'surface', 'ink'];
 
 function TemplateThumb({ options }: { options: CardImageOptions }) {
   const { src } = useCardImageSrc(options);
@@ -131,7 +145,9 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
   const modules = useMemo(() => qrMatrix(SAMPLE_PAYLOAD).size, []);
   const minMm = minPrintSizeMm(modules);
   const issues = printQrIssues(qrMm, modules);
-  const contrastIssues = paletteContrastIssues(resolvePalette(themeId, palette));
+  const resolvedPalette = resolvePalette(themeId, palette);
+  const contrastIssues = paletteContrastIssues(resolvedPalette);
+  const debouncedPalette = useDebouncedValue(palette, 250);
 
   const save = useMutation({
     mutationFn: () =>
@@ -228,6 +244,103 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
               <div className="flex min-w-0 flex-col gap-5">
                 <Card title={t('design')} titleId="tpl-h">
                   <p className="mb-3 text-sm text-muted">{t('designHint')}</p>
+
+                  <div
+                    className="mb-4 flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-3"
+                    data-testid="template-colors-bar"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-semibold text-ink">
+                          {t('templateColors')}
+                        </span>
+                        <p className="text-xs text-muted">{t('templateColorsHint')}</p>
+                      </div>
+                      <a
+                        href="#pal-h"
+                        className="text-xs font-semibold text-primary underline hover:opacity-80"
+                      >
+                        {t('moreColors')}
+                      </a>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {QUICK_PALETTE_KEYS.map((k) => (
+                        <label
+                          key={k}
+                          className="flex cursor-pointer items-center gap-2 rounded-input border border-border bg-surface px-2 py-1.5 text-xs"
+                        >
+                          <input
+                            type="color"
+                            aria-label={t(`swatch.${k}`)}
+                            value={resolvedPalette[k].toLowerCase()}
+                            onChange={(ev) =>
+                              setPalette((prev) => ({
+                                ...prev,
+                                [k]: ev.target.value.toUpperCase(),
+                              }))
+                            }
+                            className="size-7 shrink-0 cursor-pointer rounded border border-border bg-surface p-0.5"
+                            data-testid={`quick-palette-${k}`}
+                          />
+                          <span className="min-w-0 truncate font-medium text-ink">
+                            {t(`swatch.${k}`)}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="scroll-row -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
+                      {COLOR_PALETTE_PRESETS.map((preset) => {
+                        const p = resolvePalette(themeId, preset.overrides);
+                        const active =
+                          p.primary === resolvedPalette.primary &&
+                          p.surface === resolvedPalette.surface &&
+                          p.accent === resolvedPalette.accent;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setPalette({ ...preset.overrides })}
+                            className={cn(
+                              'flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+                              active
+                                ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                : 'border-border bg-surface text-ink hover:border-primary/40',
+                            )}
+                          >
+                            <span className="flex -space-x-1" aria-hidden="true">
+                              <span
+                                className="size-3.5 rounded-full border border-black/15"
+                                style={{ backgroundColor: p.surface }}
+                              />
+                              <span
+                                className="size-3.5 rounded-full border border-black/15"
+                                style={{ backgroundColor: p.primary }}
+                              />
+                              <span
+                                className="size-3.5 rounded-full border border-black/15"
+                                style={{ backgroundColor: p.accent }}
+                              />
+                            </span>
+                            <span>{uiLocale === 'sw' ? preset.nameSw : preset.nameEn}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {contrastIssues.length > 0 ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-input border border-danger/30 bg-danger/5 px-2.5 py-1.5 text-xs text-danger">
+                        <span>{t('paletteUnreadable')}</span>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setPalette(autoFixPaletteContrast(themeId, palette))}
+                        >
+                          {t('paletteAutoFix')}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+
                   <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="tpl-h">
                     {CARD_TEMPLATES.map((tpl) => (
                       <label
@@ -254,7 +367,7 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                             eventKind: e.eventKind,
                             dateStart: e.dateStart,
                             venueName: e.venueName,
-                            palette,
+                            palette: debouncedPalette,
                             coverGradient: cover,
                             ...(TEXT_TEMPLATES.includes(tpl)
                               ? {
@@ -313,7 +426,7 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                         };
                         const presetId = presetMap[template];
                         if (presetId) {
-                          setCustomDesign(ornateStudioPreset(presetId));
+                          setCustomDesign(ornateStudioPreset(presetId, resolvedPalette));
                         }
                         setTemplate('custom');
                         setStudioOpen(true);
@@ -613,6 +726,7 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                   senderName: e.senderName,
                   committeePhone: e.committeePhone,
                   themeId,
+                  palette,
                 }}
                 locale={uiLocale}
               />

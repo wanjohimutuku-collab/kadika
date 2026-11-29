@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { CardFont, CustomCardDesign, CustomCardFrame, CustomElement } from '@harusi/schemas';
 import { defaultCustomElements, pick } from '@harusi/schemas';
+import { resolvePalette, type Palette as EventPalette } from '@harusi/ui-tokens/palette';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { canonicalFont } from '@/lib/card-image/custom-layout';
@@ -78,21 +79,24 @@ async function compressImageFile(file: File, maxDim = 960): Promise<string> {
   });
 }
 
-function createDefaultDesign(): CustomCardDesign {
+function createDefaultDesign(palette?: EventPalette): CustomCardDesign {
+  const surface = palette?.surface ?? '#FAF7F2';
+  const accent = palette?.accent ?? '#E8B66B';
+  const ink = palette?.ink ?? '#1C1917';
   return {
     background: {
       type: 'color',
-      color: '#FAF7F2',
+      color: surface,
     },
     frame: {
       show: true,
       style: 'double',
-      color: '#E8B66B',
+      color: accent,
       width: 2,
       inset: 24,
     },
-    textColor: '#1C1917',
-    accentColor: '#E8B66B',
+    textColor: ink,
+    accentColor: accent,
     elements: defaultCustomElements(),
   };
 }
@@ -107,12 +111,13 @@ export function CardStudioModal({
 }: CardStudioModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bgFileInputRef = useRef<HTMLInputElement>(null);
+  const resolvedPalette = resolvePalette(event.themeId, event.palette);
 
   const [design, setDesign] = useState<CustomCardDesign>(() => {
     if (initialDesign && initialDesign.elements && initialDesign.elements.length > 0) {
       return JSON.parse(JSON.stringify(initialDesign));
     }
-    return createDefaultDesign();
+    return createDefaultDesign(resolvedPalette);
   });
 
   const [activeElementId, setActiveElementId] = useState<string | null>(null);
@@ -122,6 +127,9 @@ export function CardStudioModal({
   const [bgTab, setBgTab] = useState<'color' | 'gradient' | 'image'>(
     design.background?.type || 'color',
   );
+  const [gradFrom, setGradFrom] = useState(resolvedPalette.primary);
+  const [gradTo, setGradTo] = useState(resolvedPalette.accent);
+  const [gradAngle, setGradAngle] = useState(135);
 
   const elements = design.elements ?? [];
   const activeElement = elements.find((el) => el.id === activeElementId) ?? null;
@@ -253,7 +261,7 @@ export function CardStudioModal({
           : 'Are you sure you want to reset the card to the default layout?',
       )
     ) {
-      setDesign(createDefaultDesign());
+      setDesign(createDefaultDesign(resolvedPalette));
       setActiveElementId(null);
     }
   };
@@ -275,7 +283,7 @@ export function CardStudioModal({
       presetName === 'mandalaArch' ||
       presetName === 'marigoldGarland'
     ) {
-      setDesign(ornateStudioPreset(presetName));
+      setDesign(ornateStudioPreset(presetName, resolvedPalette));
       return;
     }
     if (presetName === 'classicGold') {
@@ -1076,7 +1084,83 @@ export function CardStudioModal({
 
                     {/* Gradient Sub-tab */}
                     {bgTab === 'gradient' && (
-                      <div className="flex flex-col gap-3">
+                      <div className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3">
+                          <span className="text-xs font-semibold text-muted">
+                            {locale === 'sw' ? 'Tengeneza Gradient Yako' : 'Custom Gradient Builder'}
+                          </span>
+                          <div className="grid grid-cols-2 gap-2">
+                            <label className="flex items-center justify-between gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs">
+                              <span className="text-muted">
+                                {locale === 'sw' ? 'Rangi ya 1' : 'Start'}
+                              </span>
+                              <input
+                                type="color"
+                                value={gradFrom}
+                                onChange={(e) => {
+                                  const nextFrom = e.target.value.toUpperCase();
+                                  setGradFrom(nextFrom);
+                                  setDesign((prev) => ({
+                                    ...prev,
+                                    background: {
+                                      type: 'gradient',
+                                      gradient: `linear-gradient(${gradAngle}deg, ${nextFrom} 0%, ${gradTo} 100%)`,
+                                    },
+                                  }));
+                                }}
+                                className="size-7 cursor-pointer rounded border border-border"
+                              />
+                            </label>
+                            <label className="flex items-center justify-between gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs">
+                              <span className="text-muted">
+                                {locale === 'sw' ? 'Rangi ya 2' : 'End'}
+                              </span>
+                              <input
+                                type="color"
+                                value={gradTo}
+                                onChange={(e) => {
+                                  const nextTo = e.target.value.toUpperCase();
+                                  setGradTo(nextTo);
+                                  setDesign((prev) => ({
+                                    ...prev,
+                                    background: {
+                                      type: 'gradient',
+                                      gradient: `linear-gradient(${gradAngle}deg, ${gradFrom} 0%, ${nextTo} 100%)`,
+                                    },
+                                  }));
+                                }}
+                                className="size-7 cursor-pointer rounded border border-border"
+                              />
+                            </label>
+                          </div>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {[135, 160, 180, 90].map((angle) => (
+                              <button
+                                key={angle}
+                                type="button"
+                                onClick={() => {
+                                  setGradAngle(angle);
+                                  setDesign((prev) => ({
+                                    ...prev,
+                                    background: {
+                                      type: 'gradient',
+                                      gradient: `linear-gradient(${angle}deg, ${gradFrom} 0%, ${gradTo} 100%)`,
+                                    },
+                                  }));
+                                }}
+                                className={cn(
+                                  'rounded-lg border py-1 text-xs font-medium transition-colors',
+                                  gradAngle === angle
+                                    ? 'border-primary bg-primary/10 text-primary'
+                                    : 'border-border text-muted hover:text-ink',
+                                )}
+                              >
+                                {angle}°
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
                         <span className="text-xs font-semibold text-muted">
                           {locale === 'sw'
                             ? 'Mifumo ya Gradient ya Kifahari'

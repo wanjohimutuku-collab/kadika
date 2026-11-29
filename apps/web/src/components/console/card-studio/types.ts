@@ -1,4 +1,5 @@
 import type { CardFont } from '@harusi/schemas';
+import type { PaletteOverrides } from '@harusi/ui-tokens/palette';
 
 export interface FontOption {
   id: CardFont;
@@ -204,4 +205,5 @@ export interface StudioEventData {
   shortCode?: string;
   domain?: string;
   themeId?: string;
+  palette?: PaletteOverrides;
 }

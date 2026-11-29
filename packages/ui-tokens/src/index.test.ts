@@ -5,9 +5,13 @@ import { tokensCss } from './css';
 import { darkColors, gateColors, lightColors } from './index';
 import { themeContrastIssues, themeIds, themes } from './themes';
 import {
+  autoFixPaletteContrast,
+  COLOR_PALETTE_PRESETS,
+  isDarkHex,
   mixHex,
   normalizeHex,
   paletteContrastIssues,
+  readableTextOn,
   resolvePalette,
   sanitizeOverrides,
 } from './palette';
@@ -79,5 +83,32 @@ describe('palette customisation', () => {
 
   it('mixes tints', () => {
     expect(mixHex('#FFFFFF', '#000000', 0.5)).toBe('#808080');
+  });
+
+  it('detects dark colours and picks readable text', () => {
+    expect(isDarkHex('#0E1B2E')).toBe(true);
+    expect(isDarkHex('#FFFFFF')).toBe(false);
+    expect(readableTextOn('#0E1B2E')).toBe('#FFFFFF');
+    expect(readableTextOn('#FAF7F2')).toBe('#0A0A07');
+  });
+
+  it('all curated colour presets satisfy WCAG contrast rules', () => {
+    expect(COLOR_PALETTE_PRESETS.length).toBeGreaterThanOrEqual(8);
+    for (const preset of COLOR_PALETTE_PRESETS) {
+      const resolved = resolvePalette('emerald-gold', preset.overrides);
+      expect(paletteContrastIssues(resolved), preset.id).toEqual([]);
+    }
+  });
+
+  it('autoFixPaletteContrast repairs unreadable combinations cleanly', () => {
+    const brokenCases = [
+      { surface: '#FFFFFF', ink: '#FFFFFF', muted: '#EEEEEE', primary: '#F5F5F5' },
+      { surface: '#0E1B2E', bg: '#081120', ink: '#141414', muted: '#222222', primary: '#1F3A5F' },
+      { surface: '#606060', bg: '#606060', ink: '#707070', accent: '#686868', pattern: '#626262' },
+    ];
+    for (const bad of brokenCases) {
+      const fixed = autoFixPaletteContrast('emerald-gold', bad);
+      expect(paletteContrastIssues(resolvePalette('emerald-gold', fixed))).toEqual([]);
+    }
   });
 });

@@ -85,7 +85,7 @@ export function CustomCard({ m }: { m: CardImageModel }) {
 
   const bg = custom.background;
   const bgImage = bg?.type === 'image' ? safeImageSrc(bg.imageUrl) : null;
-  let bgStyle: Record<string, string | number> = { backgroundColor: bg?.color || '#FAF7F2' };
+  let bgStyle: Record<string, string | number> = { backgroundColor: bg?.color || p.surface };
   if (bg?.type === 'gradient' && bg.gradient) bgStyle = { backgroundImage: bg.gradient };
   else if (bgImage) bgStyle = { backgroundColor: '#1C1917' };
 

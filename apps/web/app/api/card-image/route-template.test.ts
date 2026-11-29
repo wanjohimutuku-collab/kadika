@@ -52,4 +52,53 @@ describe('/api/card-image by token', () => {
       expect(chosen.equals(dflt), t).toBe(false);
     }
   }, 60_000);
+
+  it('recolours every template when custom palette overrides are supplied', async () => {
+    const base = 'http://localhost/api/card-image?preview=1&locale=en&partnerA=Asha&partnerB=Juma';
+    const customPalette = encodeURIComponent(
+      JSON.stringify({
+        primary: '#7A1F3D',
+        accent: '#1F3A5F',
+        pattern: '#9D174D',
+        surface: '#FFF5F7',
+        bg: '#FCEEF2',
+        ink: '#26141B',
+        muted: '#694D56',
+      }),
+    );
+    const darkPalette = encodeURIComponent(
+      JSON.stringify({
+        primary: '#E5C158',
+        onPrimary: '#0E1B2E',
+        accent: '#D4AF37',
+        pattern: '#A68938',
+        bg: '#081120',
+        surface: '#0E1B2E',
+        ink: '#FAF7F0',
+        muted: '#B8C5D6',
+        border: '#253752',
+      }),
+    );
+
+    for (const t of [
+      'classic',
+      'modern',
+      'script',
+      'botanical',
+      'floral-corner',
+      'wildflower-arch',
+      'mandala-arch',
+      'marigold-garland',
+    ]) {
+      const defPng = await png(`${base}&template=${t}`);
+      const recoloredPng = await png(`${base}&template=${t}&palette=${customPalette}`);
+      const darkPng = await png(`${base}&template=${t}&palette=${darkPalette}`);
+
+      expect(defPng.byteLength, `${t} default`).toBeGreaterThan(5000);
+      expect(recoloredPng.byteLength, `${t} recolored`).toBeGreaterThan(5000);
+      expect(darkPng.byteLength, `${t} dark`).toBeGreaterThan(5000);
+      expect(recoloredPng.equals(defPng), `${t} should change with custom palette`).toBe(false);
+      expect(darkPng.equals(defPng), `${t} should change with dark palette`).toBe(false);
+    }
+  }, 90_000);
 });

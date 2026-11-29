@@ -1128,6 +1128,11 @@
     "paletteIssue": "{a} on {b}: contrast {ratio}:1 is too low",
     "paletteQrNote": "The QR and the card number stay black on white.",
     "palettePrintNote": "Printing: very dark or edge-to-edge colours can come out differently on paper. Print one test card first.",
+    "palettePresets": "Quick colour combinations",
+    "paletteAutoFix": "Fix contrast automatically",
+    "templateColors": "Template colours",
+    "templateColorsHint": "Pick your own colours — they apply to every card template.",
+    "moreColors": "All colours & contrast",
     "swatch": {
       "primary": "Main colour (header, buttons)",
       "onPrimary": "Text on the main colour",

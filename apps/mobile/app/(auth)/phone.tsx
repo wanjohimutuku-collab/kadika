@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { isRepositoryError } from '@harusi/api-client';
-import { countryOfE164, SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
-import { getRepository } from '../../src/lib/repo';
+import { SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
 import { parsePhone } from '../../src/lib/country';
 import {
   FirebasePhoneError,
   hasFirebaseAuth,
   loadAuthConfig,
-  resetAuthConfigCache,
   startPhoneSignIn,
 } from '../../src/lib/firebase-phone';
 import { useLocale, useT } from '../../src/lib/i18n';
@@ -25,11 +22,13 @@ export default function Phone() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    void Promise.all([loadAuthConfig(), hasFirebaseAuth()]).then(([cfg, fbAvailable]) => {
-      if (cfg.otpProvider === 'firebase' && cfg.anyCountry && fbAvailable) {
-        setAnyCountry(true);
-      }
-    });
+    void Promise.all([loadAuthConfig().catch(() => null), hasFirebaseAuth()]).then(
+      ([cfg, fbAvailable]) => {
+        if (cfg?.otpProvider === 'firebase' && cfg.anyCountry && fbAvailable) {
+          setAnyCountry(true);
+        }
+      },
+    );
   }, []);
 
   const submit = async () => {
@@ -40,32 +39,10 @@ export default function Phone() {
     setError(null);
     setBusy(true);
     try {
-      // Firebase Phone Auth or our own SMS code, as the API says (ADR 048).
-      // Firebase may refuse to send; our own SMS code then goes instead and our API checks it.
-      let firebase = false;
-      const cfg = await loadAuthConfig();
-      const country = countryOfE164(p.e164);
-      // Tanzanian numbers (the API's `smsCountries`) get our own SMS code through NextSMS.
-      const ownSms =
-        cfg.otpProvider === 'firebase' && !!country && (cfg.smsCountries ?? []).includes(country);
-      if (cfg.otpProvider === 'firebase' && !ownSms) {
-        firebase = (await startPhoneSignIn(p.e164, locale)) === 'firebase';
-      } else {
-        try {
-          await getRepository().requestOtp(p.e164, { language: locale });
-        } catch (err) {
-          // If auth config was stale/fallback 'sms' while API is on 'firebase', switch automatically.
-          if (isRepositoryError(err) && err.code === 'conflict') {
-            resetAuthConfigCache();
-            firebase = (await startPhoneSignIn(p.e164, locale)) === 'firebase';
-          } else {
-            throw err;
-          }
-        }
-      }
+      await startPhoneSignIn(p.e164, locale);
       router.push({
         pathname: '/otp',
-        params: { phone: p.e164, ...(firebase ? { via: 'firebase' } : {}) },
+        params: { phone: p.e164 },
       });
     } catch (e) {
       const err = e as { code?: string; details?: { retryAfterSeconds?: number } };
@@ -78,11 +55,15 @@ export default function Phone() {
             ? t('validation.phone.invalid_chars')
             : reason === 'too_many'
               ? t('auth.tooManyRequests')
-              : code === 'rate_limited' || code === 'locked'
-                ? t('auth.rateLimited', { seconds: err.details?.retryAfterSeconds ?? 30 })
-                : code === 'offline'
-                  ? t('states.offlineBanner')
-                  : t('states.errorBody'),
+              : reason === 'undeliverable'
+                ? t('auth.smsUndeliverable')
+                : reason === 'blocked'
+                  ? t('auth.signInBlocked')
+                  : code === 'rate_limited' || code === 'locked'
+                    ? t('auth.rateLimited', { seconds: err.details?.retryAfterSeconds ?? 30 })
+                    : code === 'offline'
+                      ? t('states.offlineBanner')
+                      : t('states.errorBody'),
       );
     } finally {
       setBusy(false);

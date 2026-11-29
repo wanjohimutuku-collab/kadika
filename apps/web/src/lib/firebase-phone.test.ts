@@ -115,6 +115,19 @@ describe('Firebase-only phone sign-in for web', () => {
     expect(initializeRecaptchaConfig).toHaveBeenCalledTimes(1);
   });
 
+  it('never falls back to requestOtp even if auth config includes smsCountries', async () => {
+    vi.resetModules();
+    repo.getAuthConfig.mockResolvedValueOnce({
+      otpProvider: 'firebase',
+      firebase: { projectId: 'p' },
+      smsCountries: ['TZ'],
+    });
+    signInWithPhoneNumber.mockResolvedValue({ confirm: vi.fn() });
+    const { startPhoneSignIn } = await import('./firebase-phone');
+    expect(await startPhoneSignIn(PHONE, container, 'sw')).toBe('firebase');
+    expect(repo.requestOtp).not.toHaveBeenCalled();
+  });
+
   it('rejects without calling requestOtp if auth config is not firebase', async () => {
     vi.resetModules();
     repo.getAuthConfig.mockResolvedValueOnce({ otpProvider: 'sms' });

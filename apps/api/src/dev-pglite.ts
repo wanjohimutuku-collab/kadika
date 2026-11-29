@@ -47,10 +47,27 @@ const config = loadConfig({
   DATABASE_URL: 'pglite',
   JWT_SECRET: 'dev-secret-dev-secret',
   KEY_ENC_SECRET: Buffer.alloc(32, 9).toString('base64'),
-  CORS_ORIGINS: process.env.CORS_ORIGINS ?? 'http://localhost:8081,http://localhost:19006',
+  CORS_ORIGINS:
+    process.env.CORS_ORIGINS ??
+    'http://localhost:3000,http://localhost:8081,http://localhost:19006',
   API_PORT: process.env.API_PORT ?? '3001',
   LOG_REQUESTS: process.env.LOG_REQUESTS ?? '0',
   CARD_READ_LIMIT: process.env.CARD_READ_LIMIT ?? '120',
+  ...(process.env.FIREBASE_PROJECT_ID
+    ? { FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID }
+    : {}),
+  ...(process.env.FIREBASE_WEB_API_KEY
+    ? { FIREBASE_WEB_API_KEY: process.env.FIREBASE_WEB_API_KEY }
+    : {}),
+  ...(process.env.FIREBASE_AUTH_DOMAIN
+    ? { FIREBASE_AUTH_DOMAIN: process.env.FIREBASE_AUTH_DOMAIN }
+    : {}),
+  ...(process.env.FIREBASE_WEB_APP_ID
+    ? { FIREBASE_WEB_APP_ID: process.env.FIREBASE_WEB_APP_ID }
+    : {}),
+  ...(process.env.FIREBASE_ANY_COUNTRY
+    ? { FIREBASE_ANY_COUNTRY: process.env.FIREBASE_ANY_COUNTRY }
+    : {}),
 });
 const app = createApp({
   db,

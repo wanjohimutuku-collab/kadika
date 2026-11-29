@@ -17,9 +17,7 @@ import { Banner, Button, Field, Screen, Txt } from '../../src/ui/kit';
 
 export default function Otp() {
   const t = useT();
-  const { phone, via } = useLocalSearchParams<{ phone: string; via?: string }>();
-  /** Firebase sent the code (ADR 048): it checks it, then the API trades the ID token. */
-  const [firebase, setFirebase] = useState(via === 'firebase');
+  const { phone } = useLocalSearchParams<{ phone: string }>();
   const { locale } = useLocale();
   const signingIn = useRef(false);
   const { refresh } = useSession();
@@ -50,7 +48,7 @@ export default function Otp() {
       await refresh();
       router.replace('/events');
     } catch (e) {
-      const err = e as { code?: string; details?: { attemptsLeft?: number } };
+      const err = e as { code?: string };
       const reason = e instanceof FirebasePhoneError ? e.reason : null;
       setError(
         reason === 'wrong_code'
@@ -59,13 +57,19 @@ export default function Otp() {
             ? t('auth.codeExpired')
             : reason === 'too_many'
               ? t('auth.tooManyRequests')
-              : reason
-                ? t('states.errorBody')
-                : err.code === 'locked' || err.code === 'rate_limited'
-                  ? t('auth.rateLimited', { seconds: 60 })
-                  : err.code === 'offline'
-                    ? t('states.offlineBanner')
-                    : t('auth.wrongCode', { attempts: err.details?.attemptsLeft ?? 4 }),
+              : reason === 'update_app'
+                ? t('auth.updateApp')
+                : reason === 'undeliverable'
+                  ? t('auth.smsUndeliverable')
+                  : reason === 'blocked'
+                    ? t('auth.signInBlocked')
+                    : reason
+                      ? t('states.errorBody')
+                      : err.code === 'locked' || err.code === 'rate_limited'
+                        ? t('auth.rateLimited', { seconds: 60 })
+                        : err.code === 'offline'
+                          ? t('states.offlineBanner')
+                          : t('states.errorBody'),
       );
     } finally {
       signingIn.current = false;
@@ -75,17 +79,12 @@ export default function Otp() {
 
   const verify = async (value = code) => {
     if (!/^\d{6}$/.test(value)) return setError(t('validation.otp.invalid'));
-    await complete(async () =>
-      firebase
-        ? getRepository().signInWithFirebase(await confirmPhoneCode(value))
-        : getRepository().verifyOtp(phone!, value),
-    );
+    await complete(async () => getRepository().signInWithFirebase(await confirmPhoneCode(value)));
   };
   verifyRef.current = verify;
 
-  // Android may verify the number without the code being typed (Firebase only).
+  // Android may verify the number without the code being typed (Firebase Phone Auth).
   useEffect(() => {
-    if (!firebase) return;
     let stop: (() => void) | undefined;
     let gone = false;
     void onAutoVerified((idToken) => {
@@ -95,7 +94,7 @@ export default function Otp() {
       gone = true;
       stop?.();
     };
-  }, [firebase]);
+  }, []);
 
   const saveName = async () => {
     if (name.trim().length < 2) return setError(t('validation.name.too_short'));
@@ -189,26 +188,25 @@ export default function Otp() {
         onPress={async () => {
           setError(null);
           try {
-            if (firebase) {
-              const viaRes = await startPhoneSignIn(phone!, locale, true);
-              setFirebase(viaRes === 'firebase');
-            } else {
-              // Our own SMS code: the SMS flow, or Firebase refused earlier (fallback, else the API
-              // answers use_firebase); the flag changes nothing in the SMS flow.
-              await getRepository().requestOtp(phone!, { fallback: true, language: locale });
-            }
+            await startPhoneSignIn(phone!, locale, true);
             setWait(30);
           } catch (e) {
             const err = e as { code?: string; details?: { retryAfterSeconds?: number } };
             const reason = e instanceof FirebasePhoneError ? e.reason : null;
             setError(
-              reason === 'too_many'
-                ? t('auth.tooManyRequests')
-                : err.code === 'rate_limited' || err.code === 'locked'
-                  ? t('auth.rateLimited', { seconds: err.details?.retryAfterSeconds ?? 30 })
-                  : err.code === 'offline'
-                    ? t('states.offlineBanner')
-                    : t('states.errorBody'),
+              reason === 'update_app'
+                ? t('auth.updateApp')
+                : reason === 'too_many'
+                  ? t('auth.tooManyRequests')
+                  : reason === 'undeliverable'
+                    ? t('auth.smsUndeliverable')
+                    : reason === 'blocked'
+                      ? t('auth.signInBlocked')
+                      : err.code === 'rate_limited' || err.code === 'locked'
+                        ? t('auth.rateLimited', { seconds: err.details?.retryAfterSeconds ?? 30 })
+                        : err.code === 'offline'
+                          ? t('states.offlineBanner')
+                          : t('states.errorBody'),
             );
           }
         }}

@@ -8,7 +8,6 @@ import {
   type SignInSettingsView,
   type SignInTestResult,
 } from '@harusi/schemas/signin-settings';
-import { countryOfE164 } from '@harusi/schemas/country';
 import type { Config } from '../config';
 import type { Deps } from '../context';
 import { decryptSecret, encryptSecret } from '../crypto-at-rest';
@@ -35,30 +34,23 @@ interface SavedSignIn {
   fields: Record<string, string>;
 }
 
-/** What the environment says (AUTH_OTP_PROVIDER, FIREBASE_*): the first-start fallback. */
+/** What the environment says (`FIREBASE_*`): the first-start fallback. */
 export function envSignIn(
   config: Pick<Config, 'authOtpProvider' | 'firebase' | 'firebaseAnyCountry'>,
 ): SignInState {
   return {
-    provider: config.authOtpProvider,
+    provider: 'firebase',
     firebase: config.firebase,
     anyCountry: config.firebaseAnyCountry ?? false,
   };
 }
 
 /**
- * The sign-in settings in effect: saved in /ops, else the environment. `AUTH_FORCE_SMS=1` keeps codes
- * on SMS whatever is saved, so a broken Firebase setup can never lock staff out of /ops.
+ * The sign-in settings in effect: saved in /ops, else the environment. Always Firebase Phone Auth.
  */
 export function signInOf(deps: Pick<Deps, 'config' | 'signIn'>): SignInState {
   const s = deps.signIn ?? envSignIn(deps.config);
-  return deps.config.authForceSms ? { ...s, provider: 'sms' } : s;
-}
-
-/** True when `e164` belongs to a country that signs in with our own SMS code (`AUTH_SMS_COUNTRIES`). */
-export function smsSignInCountry(deps: Pick<Deps, 'config'>, e164: string): boolean {
-  const country = countryOfE164(e164);
-  return !!country && (deps.config.authSmsCountries ?? []).includes(country);
+  return { ...s, provider: 'firebase' };
 }
 
 const fieldsOf = (fb: FirebaseWebConfig | null, anyCountry?: boolean): Record<string, string> => {
@@ -97,13 +89,11 @@ export function signInProblem(s: SavedSignIn): { message: string; missing?: stri
     return { message: 'projectId is not a Firebase project id' };
   if (f.authDomain && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(f.authDomain))
     return { message: 'authDomain must be a host name such as kadi-sasa.firebaseapp.com' };
-  if (s.provider === 'firebase') {
-    // The browser needs all three to start Firebase; the API needs the project to check tokens.
-    const missing = FIREBASE_FIELDS.filter((d) => 'required' in d && d.required && !f[d.key]).map(
-      (d) => d.key,
-    );
-    if (missing.length) return { message: `Firebase sign-in needs ${missing.join(', ')}`, missing };
-  }
+  // The browser needs all three to start Firebase; the API needs the project to check tokens.
+  const missing = FIREBASE_FIELDS.filter((d) => 'required' in d && d.required && !f[d.key]).map(
+    (d) => d.key,
+  );
+  if (missing.length) return { message: `Firebase sign-in needs ${missing.join(', ')}`, missing };
   return null;
 }
 
@@ -129,7 +119,7 @@ export class SignInSettingsService {
       await decryptSecret(r.s.configEnc, this.deps.config.keyEncSecret),
     ) as Record<string, string>;
     return {
-      saved: { provider: r.s.provider as SignInProvider, fields },
+      saved: { provider: 'firebase' as SignInProvider, fields },
       updatedAt: r.s.updatedAt,
       updatedBy: r.by,
     };
@@ -143,7 +133,7 @@ export class SignInSettingsService {
     const env = envSignIn(this.deps.config);
     return {
       saved: row?.saved ?? {
-        provider: env.provider,
+        provider: 'firebase',
         fields: fieldsOf(env.firebase, env.anyCountry),
       },
       row,
@@ -157,7 +147,7 @@ export class SignInSettingsService {
       s.fields.anyCountry === 'true' ||
       s.fields.anyCountry === '1' ||
       (this.deps.config.firebaseAnyCountry ?? false);
-    this.deps.signIn = { provider: s.provider, firebase: firebaseOf(s.fields), anyCountry };
+    this.deps.signIn = { provider: 'firebase', firebase: firebaseOf(s.fields), anyCountry };
   }
 
   /**
@@ -172,8 +162,20 @@ export class SignInSettingsService {
     if (!force && stamp === this.appliedStamp) return;
     try {
       const row = await this.row();
-      if (row) this.apply(row.saved);
-      else this.deps.signIn = undefined; // back to the environment
+      if (row) {
+        // Legacy rows saved while SMS was active may still hold valid Firebase fields; apply them
+        // directly when projectId/authDomain are valid so Firebase stays active seamlessly.
+        const f = row.saved.fields;
+        if (f.projectId && !/^[a-z0-9][a-z0-9-]{4,38}[a-z0-9]$/.test(f.projectId))
+          throw new Error('projectId is not a Firebase project id');
+        if (f.authDomain && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(f.authDomain))
+          throw new Error('authDomain must be a host name such as kadi-sasa.firebaseapp.com');
+        const anyCountry =
+          f.anyCountry === 'true' ||
+          f.anyCountry === '1' ||
+          (this.deps.config.firebaseAnyCountry ?? false);
+        this.deps.signIn = { provider: 'firebase', firebase: firebaseOf(f), anyCountry };
+      } else this.deps.signIn = undefined; // back to the environment
     } catch (e) {
       this.opts.log?.({
         level: 'error',
@@ -200,9 +202,9 @@ export class SignInSettingsService {
       saved.fields.anyCountry === '1' ||
       (this.deps.config.firebaseAnyCountry ?? false);
     return {
-      provider: saved.provider,
-      active: signInOf(this.deps).provider,
-      forcedSms: this.deps.config.authForceSms,
+      provider: 'firebase',
+      active: 'firebase',
+      forcedSms: false,
       source: row ? 'database' : 'environment',
       fields,
       secrets,
@@ -227,6 +229,14 @@ export class SignInSettingsService {
     }
     if (input.anyCountry !== undefined) {
       fields.anyCountry = input.anyCountry ? 'true' : 'false';
+    } else if (
+      input.fields.anyCountry === 'true' ||
+      input.fields.anyCountry === 'false' ||
+      input.fields.anyCountry === '1' ||
+      input.fields.anyCountry === '0'
+    ) {
+      fields.anyCountry =
+        input.fields.anyCountry === 'true' || input.fields.anyCountry === '1' ? 'true' : 'false';
     }
     const next: SavedSignIn = { provider: input.provider, fields };
     const problem = signInProblem(next);

@@ -127,16 +127,16 @@ these can be done from the repository.
 - [ ] **Origin firewall.** Allow 80/443 only from Cloudflare's IP ranges, so `cf-connecting-ip` (the
       `CLIENT_IP_HEADER` rate limits key on) cannot be forged. On a stack not behind Cloudflare, set
       `CLIENT_IP_HEADER` empty.
-- [ ] **Firebase sign-in** (only with `AUTH_OTP_PROVIDER=firebase`): SMS region policy limited to +255 (and
-      +254 with Kenya on), App Check on, and a Google Cloud budget alert. Firebase sends these codes, so the
-      API's OTP caps do not apply to them.
+- [ ] **Firebase sign-in** (all login OTPs use Firebase Phone Auth): SMS region policy limited to +255 (and
+      +254 with Kenya on), App Check / reCAPTCHA Enterprise on, and a Google Cloud budget alert.
+      `/v1/auth/firebase/start` still enforces the API's per-IP, per-number, and global hourly OTP budgets.
 - [ ] **Tune the guards** after the first busy week: `OTP_IP_HOURLY_LIMIT` (20), `OTP_GLOBAL_HOURLY_LIMIT` (500),
       `MESSAGE_DAILY_ALERT` (5,000).
 
-## Switching sign-in codes to Firebase (ADR 048, 049)
+## Configuring Firebase sign-in codes (ADR 048, 049)
 
-Optional. Until Firebase is chosen in /ops → Settings → Sign-in, login codes go through the SMS route as
-before. No Coolify variable or redeploy is needed for steps 6–7.
+All sign-in OTPs are sent exclusively via Firebase Phone Auth. No Coolify redeploy is needed once the
+settings are saved in /ops → Settings → Sign-in.
 
 1. **Firebase console:** create a project (or add Firebase to an existing Google Cloud project) and move it
    to the **Blaze** plan (phone sign-in needs billing). Add a Cloud Billing budget alert.
@@ -150,15 +150,11 @@ before. No Coolify variable or redeploy is needed for steps 6–7.
    (and SHA-1 from the same keystore, `keytool -list -v`). Enable the Play Integrity API in the Google Cloud
    project. Download `google-services.json` and store it as an EAS **file** environment variable named
    `GOOGLE_SERVICES_JSON` (never commit it). Build a new APK and upload it in /ops (ADR 047).
-6. **/ops → Settings → Sign-in** (admin staff): enter the project ID, web API key and app ID with "Login
-   codes" still on SMS, save, and press **Test with Firebase**. It reports the project and any of our web
-   hosts missing from the authorized domains. Test sign-in on staging with numbers on each network.
-7. **Switch:** choose Firebase Phone Auth and save. It applies on every API instance within a minute. Apps
-   older than the Firebase APK cannot sign in after this, so switch only once organizers have updated.
-8. **Rollback:** choose our SMS route and save. If nobody can sign in to do that, set `AUTH_FORCE_SMS=1` on
-   the api service and redeploy (break-glass: codes go by SMS whatever is saved), then remove it.
+6. **/ops → Settings → Sign-in** (admin staff): enter the project ID, web API key and app ID, save, and
+   press **Test with Firebase**. It reports the project and any of our web hosts missing from the authorized
+   domains. Test sign-in on staging with numbers on each network. It applies on every API instance within a minute.
 
-The `AUTH_OTP_PROVIDER` and `FIREBASE_*` variables are only the fallback while nothing is saved in /ops.
+The `FIREBASE_*` variables are only the fallback while nothing is saved in /ops.
 
 ## Production hostnames (kadisasa.com)
 

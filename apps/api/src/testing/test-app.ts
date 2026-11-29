@@ -4,18 +4,36 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { inject } from 'vitest';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTPayload } from 'jose';
 import { FakeMessagingProvider } from '@harusi/messaging';
 import { FakePaymentProvider } from '@harusi/payments';
 import * as schema from '@harusi/db/schema';
 import { newId, type Db } from '@harusi/db';
+import type { SignupAttribution } from '@harusi/api-client';
+import { SIGN_IN_COUNTRIES } from '@harusi/schemas/country';
 import { createApp } from '../app';
 import { parsePhone } from '../auth/service';
 import { base32Decode, hotp, totpStep } from '../auth/totp';
 import { loadConfig } from '../config';
 import { MemoryPhotoStore } from '../photos/store';
+import { signInOf } from '../services/signin-settings';
 import type { Deps } from '../context';
 
 export const TEST_KEY = Buffer.alloc(32, 7).toString('base64');
+export const TEST_FIREBASE_PROJECT = 'kadi-sasa-test';
+
+type TestKeys = Awaited<ReturnType<typeof generateKeyPair>>;
+let fbKeysPromise:
+  Promise<{ keys: TestKeys; jwks: ReturnType<typeof createLocalJWKSet> }> | undefined;
+export function testFirebaseKeys() {
+  return (fbKeysPromise ??= (async () => {
+    const keys = await generateKeyPair('RS256');
+    const jwks = createLocalJWKSet({
+      keys: [{ ...(await exportJWK(keys.publicKey)), kid: 'test-fb-1', alg: 'RS256', use: 'sig' }],
+    });
+    return { keys, jwks };
+  })());
+}
 
 /**
  * One migrated database per test file; each context gets a clone of it. Booting PGlite and running every
@@ -75,6 +93,7 @@ export async function createTestContext(
   };
   const clock = { now: new Date('2026-10-14T09:00:00Z').getTime() };
   const photos = new MemoryPhotoStore();
+  const fb = await testFirebaseKeys();
   const deps: Deps = {
     db,
     photos,
@@ -84,13 +103,14 @@ export async function createTestContext(
     payments,
     paymentsByCountry: { KE: paymentsKe },
     sleep: async () => {},
-    firebaseKeys: opts.firebaseKeys,
+    firebaseKeys: opts.firebaseKeys ?? fb.jwks,
     config: loadConfig({
       DATABASE_URL: 'pglite',
       JWT_SECRET: 'test-secret-at-least-16-chars',
       KEY_ENC_SECRET: TEST_KEY,
       WEBHOOK_SECRET: 'hook-secret-for-tests',
       PAYMENT_WEBHOOK_SECRET: 'pay-secret-for-tests',
+      FIREBASE_PROJECT_ID: TEST_FIREBASE_PROJECT,
       LOG_REQUESTS: '0',
       // The pay-from-card tests predate ADR 043; a test passes '0' to see the default (off).
       GUEST_PAYMENTS_ENABLED: '1',
@@ -148,20 +168,42 @@ export async function api(
   };
 }
 
-/** Full phone+OTP login through the real routes; returns tokens and the user. */
-export async function loginAs(ctx: TestContext, phone: string) {
-  const req = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone } });
-  if (req.status !== 200) throw new Error(`otp request failed: ${JSON.stringify(req.body)}`);
-  const e164 = req.body!.phone as string;
-  const route = e164.startsWith('+254') ? ctx.smsKe : ctx.sms;
-  const body =
-    req.body?.channel === 'whatsapp'
-      ? (ctx.whatsapp.lastTo(e164) ?? route.lastTo(e164))
-      : (route.lastTo(e164) ?? ctx.whatsapp.lastTo(e164));
-  const code = /(\d{6})/.exec(body ?? '')?.[1];
-  if (!code) throw new Error('no code sent');
-  const verified = await api(ctx, 'POST', '/v1/auth/otp/verify', { body: { phone, code } });
-  if (verified.status !== 200) throw new Error(`verify failed: ${JSON.stringify(verified.body)}`);
+/** Signs a Firebase ID token for `phone` using the test JWKS and the context's Firebase project. */
+export async function signTestFirebaseToken(
+  ctx: Pick<TestContext, 'deps'>,
+  phone: string,
+  over: { claims?: JWTPayload; project?: string; ageS?: number } = {},
+): Promise<string> {
+  const { keys } = await testFirebaseKeys();
+  const e164 = parsePhone(phone, 'TZ', SIGN_IN_COUNTRIES, true);
+  const nowS = Math.floor(ctx.deps.now().getTime() / 1000);
+  const issuedAt = nowS - (over.ageS ?? 5);
+  const project = over.project ?? signInOf(ctx.deps).firebase?.projectId ?? TEST_FIREBASE_PROJECT;
+  return new SignJWT({
+    auth_time: issuedAt,
+    user_id: `fb-${e164}`,
+    phone_number: e164,
+    firebase: { identities: { phone: [e164] }, sign_in_provider: 'phone' },
+    ...over.claims,
+  })
+    .setProtectedHeader({ alg: 'RS256', kid: 'test-fb-1' })
+    .setIssuer(`https://securetoken.google.com/${project}`)
+    .setAudience(project)
+    .setSubject(`fb-${e164}`)
+    .setIssuedAt(issuedAt)
+    .setExpirationTime(issuedAt + 3600)
+    .sign(keys.privateKey);
+}
+
+/** Full Firebase phone login through `POST /v1/auth/firebase`; returns tokens and the user. */
+export async function loginAs(ctx: TestContext, phone: string, attribution?: SignupAttribution) {
+  const e164 = parsePhone(phone, 'TZ', SIGN_IN_COUNTRIES);
+  const idToken = await signTestFirebaseToken(ctx, e164);
+  const verified = await api(ctx, 'POST', '/v1/auth/firebase', {
+    body: { idToken, ...(attribution ? { attribution } : {}) },
+  });
+  if (verified.status !== 200)
+    throw new Error(`firebase login failed: ${JSON.stringify(verified.body)}`);
   return verified.body as {
     accessToken: string;
     refreshToken: string;

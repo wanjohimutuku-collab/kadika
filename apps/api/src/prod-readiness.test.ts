@@ -62,7 +62,7 @@ describe('client IP for rate limits', () => {
 
 describe('login code limits (SMS pumping)', () => {
   const request = (c: TestContext, phone: string, ip: string) =>
-    c.app.request('/v1/auth/otp/request', {
+    c.app.request('/v1/auth/firebase/start', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
       body: JSON.stringify({ phone }),
@@ -251,20 +251,20 @@ describe('Firebase code go-ahead (finding 23)', () => {
     expect((await start(ctx, '0712345602', '41.2.1.10')).status).toBe(429);
   });
 
-  it('shares the per-IP and hourly budget with SMS codes', async () => {
+  it('enforces the per-IP and hourly budget across Firebase start requests and refuses legacy SMS OTP', async () => {
     const c = await createTestContext({
       env: { OTP_IP_HOURLY_LIMIT: '2', OTP_GLOBAL_HOURLY_LIMIT: '3' },
     });
     const reported: string[] = [];
     c.deps.reportError = (e) => void reported.push(e.message);
     try {
-      const sms = (phone: string, ip: string) =>
-        c.app.request('/v1/auth/otp/request', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
-          body: JSON.stringify({ phone }),
-        });
-      expect((await sms('0712345611', '41.3.0.1')).status).toBe(200);
+      const legacyOtp = await c.app.request('/v1/auth/otp/request', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '41.3.0.1' },
+        body: JSON.stringify({ phone: '0712345611' }),
+      });
+      expect(legacyOtp.status).toBe(409);
+      expect((await start(c, '0712345611', '41.3.0.1')).status).toBe(200);
       expect((await start(c, '0712345612', '41.3.0.1')).status).toBe(200);
       expect((await start(c, '0712345613', '41.3.0.1')).status).toBe(429); // same IP, budget spent
       expect((await start(c, '0712345614', '41.3.0.2')).status).toBe(200);

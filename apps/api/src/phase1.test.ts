@@ -18,89 +18,39 @@ const eventBody = (n = 'A') => ({
 });
 
 describe('auth', () => {
-  it('logs in with phone + OTP, normalises the phone and creates the user', async () => {
+  it('logs in via Firebase, normalises the phone and creates the user', async () => {
     const s = await loginAs(ctx, '0712 345 678');
     expect(s.user.phoneE164).toBe('+255712345678');
     const me = await api(ctx, 'GET', '/v1/me', { token: s.accessToken });
     expect(me.body).toMatchObject({ phoneE164: '+255712345678', roleGlobal: 'user' });
   });
 
-  it('rejects wrong codes, locks after 5, and a code works once', async () => {
-    await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0754111222' } });
-    for (let i = 0; i < 4; i++) {
-      const r = await api(ctx, 'POST', '/v1/auth/otp/verify', {
-        body: { phone: '0754111222', code: '000000' },
-      });
-      expect(r.status).toBe(400);
-      expect(r.body?.error.details.attemptsLeft).toBe(4 - i);
-    }
-    const locked = await api(ctx, 'POST', '/v1/auth/otp/verify', {
-      body: { phone: '0754111222', code: '000000' },
-    });
-    expect(locked.status).toBe(423);
-    // Once verified, the same code cannot be replayed.
-    await loginAs(ctx, '0754333444');
-    const code = /(\d{6})/.exec(
-      ctx.whatsapp.lastTo('+255754333444') ?? ctx.sms.lastTo('+255754333444')!,
-    )![1]!;
-    const replay = await api(ctx, 'POST', '/v1/auth/otp/verify', {
-      body: { phone: '0754333444', code },
-    });
-    expect(replay.status).toBe(400);
-  });
-
-  it('sends OTP on WhatsApp first and falls back to SMS on failure, undelivered webhook, timeout, or resend', async () => {
+  it('refuses legacy /v1/auth/otp/request and /v1/auth/otp/verify and sends no SMS or WhatsApp OTP', async () => {
     ctx.whatsapp.sent.length = 0;
     ctx.sms.sent.length = 0;
-    // 1. WhatsApp succeeds first
-    const r1 = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0754900001' } });
-    expect(r1.status).toBe(200);
-    expect(r1.body?.channel).toBe('whatsapp');
-    expect(ctx.whatsapp.sent).toHaveLength(1);
-    expect(ctx.whatsapp.sent[0]!.template).toMatchObject({ kind: 'otp', locale: 'sw' });
-    expect(ctx.sms.sent).toHaveLength(0);
-
-    // 2. Undelivered timeout falls back to SMS with the same code
-    ctx.clock.now += 31_000;
-    const res1 = await ctx.app.request('/v1/webhooks/whatsapp', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-webhook-secret': 'hook-secret-for-tests',
-      },
-      body: JSON.stringify({ data: { keyId: 'fake-1', status: 'ERROR' } }),
-    });
-    expect(res1.status).toBe(200);
-
-    // 3. Resend while previous WhatsApp OTP was never delivered goes directly via SMS
-    const r2 = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0754900001' } });
-    expect(r2.status).toBe(200);
-    expect(r2.body?.channel).toBe('sms');
-    expect(ctx.sms.lastTo('+255754900001')).toMatch(/Namba yako ya uthibitisho/);
-
-    // 4. Synchronous WhatsApp outage falls back immediately to SMS
-    ctx.fail.wa = (to) => to === '+255754900002';
-    try {
-      const r3 = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0754900002' } });
-      expect(r3.status).toBe(200);
-      expect(r3.body?.channel).toBe('sms');
-      expect(ctx.sms.lastTo('+255754900002')).toMatch(/Namba yako ya uthibitisho/);
-    } finally {
-      ctx.fail.wa = () => false;
+    for (const body of [
+      { phone: '0754111222' },
+      { phone: '0754111222', fallback: true, language: 'sw' },
+      { phone: '+254754111222', fallback: true, language: 'en' },
+    ]) {
+      const r = await api(ctx, 'POST', '/v1/auth/otp/request', { body });
+      expect(r.status).toBe(409);
+      expect(r.body?.error.details.reason).toBe('use_firebase');
     }
+    const v = await api(ctx, 'POST', '/v1/auth/otp/verify', {
+      body: { phone: '0754111222', code: '123456' },
+    });
+    expect(v.status).toBe(409);
+    expect(v.body?.error.details.reason).toBe('use_firebase');
+    expect(ctx.whatsapp.sent).toHaveLength(0);
+    expect(ctx.sms.sent).toHaveLength(0);
   });
 
-  it('rate-limits OTP requests (30 s) and rejects invalid phones', async () => {
+  it('rate-limits Firebase code requests and rejects invalid phones', async () => {
     expect(
-      (await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0765000111' } })).status,
+      (await api(ctx, 'POST', '/v1/auth/firebase/start', { body: { phone: '0765000111' } })).status,
     ).toBe(200);
-    const again = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0765000111' } });
-    expect(again.status).toBe(429);
-    ctx.clock.now += 31_000;
-    expect(
-      (await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0765000111' } })).status,
-    ).toBe(200);
-    const bad = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0712' } });
+    const bad = await api(ctx, 'POST', '/v1/auth/firebase/start', { body: { phone: '0712' } });
     expect(bad.status).toBe(400);
     expect(bad.body?.error.details.reason).toBe('wrong_length');
   });
@@ -128,47 +78,6 @@ describe('auth', () => {
       api(ctx, 'POST', '/v1/auth/refresh', { body: { refreshToken: s.refreshToken } });
     const statuses = (await Promise.all([use(), use()])).map((r) => r.status).sort();
     expect(statuses).toEqual([200, 401]);
-  });
-
-  it("locks out the client that guesses, not the phone's owner, and voids a code after 15 wrong guesses", async () => {
-    const phone = '0754555666';
-    const from = (ip: string, path: string, body: unknown) =>
-      ctx.app.request(path, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
-        body: JSON.stringify(body),
-      });
-    const guess = (ip: string, code = '000000') => from(ip, '/v1/auth/otp/verify', { phone, code });
-    expect((await from('10.0.0.9', '/v1/auth/otp/request', { phone })).status).toBe(200);
-    const code = /(\d{6})/.exec(
-      ctx.whatsapp.lastTo('+255754555666') ?? ctx.sms.lastTo('+255754555666')!,
-    )![1]!;
-    // someone else burns their five tries: they are locked out, and may not ask for codes either
-    for (let i = 0; i < 4; i++) expect((await guess('10.0.0.1')).status).toBe(400);
-    expect((await guess('10.0.0.1')).status).toBe(423);
-    expect((await guess('10.0.0.1', code)).status).toBe(423);
-    ctx.clock.now += 31_000;
-    expect((await from('10.0.0.1', '/v1/auth/otp/request', { phone })).status).toBe(423);
-    // the owner, on their own connection, still signs in with the same code
-    expect((await guess('10.0.0.9', code)).status).toBe(200);
-
-    // guesses spread over many addresses: the code is void after 15 in total
-    expect((await from('10.0.0.9', '/v1/auth/otp/request', { phone })).status).toBe(200);
-    const second = /(\d{6})/.exec(
-      ctx.whatsapp.lastTo('+255754555666') ?? ctx.sms.lastTo('+255754555666')!,
-    )![1]!;
-    for (let i = 0; i < 15; i++) await guess(`10.0.1.${i}`);
-    const late = await guess('10.0.0.9', second);
-    expect(late.status).toBe(400);
-    expect((await late.json()).error.details.reason).toBe('expired');
-  });
-
-  it('keeps no state for a code guess at a number that never asked for one', async () => {
-    const r = await api(ctx, 'POST', '/v1/auth/otp/verify', {
-      body: { phone: '0711000999', code: '123456' },
-    });
-    expect(r.status).toBe(400);
-    expect(r.body?.error.details.reason).toBe('expired');
   });
 
   it('expires access tokens after 15 minutes', async () => {

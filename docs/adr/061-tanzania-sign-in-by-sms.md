@@ -1,6 +1,6 @@
 # 061 — Tanzanian numbers sign in with our own SMS code (NextSMS)
 
-Status: accepted
+Status: superseded (all sign-in OTPs are now forced via Firebase Phone Auth across all countries, web, mobile, and API)
 
 ## Context
 

@@ -205,24 +205,7 @@ describe('Firebase phone sign-in (ADR 048)', () => {
     }
   });
 
-  it('writes the fallback SMS code in the language the visitor uses', async () => {
-    const en = await api(ctx, 'POST', '/v1/auth/otp/request', {
-      body: { phone: '0712480011', fallback: true, language: 'en' },
-    });
-    expect(en.status).toBe(200);
-    expect((ctx.whatsapp.sent.at(-1) ?? ctx.sms.sent.at(-1))!.body).toMatch(
-      /verification code is \d{6}/,
-    );
-    const sw = await api(ctx, 'POST', '/v1/auth/otp/request', {
-      body: { phone: '0712480012', fallback: true, language: 'sw' },
-    });
-    expect(sw.status).toBe(200);
-    expect((ctx.whatsapp.sent.at(-1) ?? ctx.sms.sent.at(-1))!.body).toMatch(
-      /Namba yako ya uthibitisho/,
-    );
-  });
-
-  it('sends no login code through our SMS routes and tells clients to use Firebase', async () => {
+  it('always uses Firebase and refuses SMS/WhatsApp OTP endpoints for every country and fallback', async () => {
     const cfg = await api(ctx, 'GET', '/v1/auth/config');
     expect(cfg.body).toEqual({
       otpProvider: 'firebase',
@@ -234,81 +217,105 @@ describe('Firebase phone sign-in (ADR 048)', () => {
       },
       smsCountries: [],
     });
-    const r = await api(ctx, 'POST', '/v1/auth/otp/request', { body: { phone: '0712480001' } });
-    expect(r.status).toBe(409);
-    expect(r.body!.error.details.reason).toBe('use_firebase');
+    for (const body of [
+      { phone: '0712480001' },
+      { phone: '0712480001', fallback: true, language: 'en' },
+      { phone: '0712480001', fallback: true, language: 'sw' },
+      { phone: '+254712480002' },
+    ]) {
+      const r = await api(ctx, 'POST', '/v1/auth/otp/request', { body });
+      expect(r.status).toBe(409);
+      expect(r.body!.error.details.reason).toBe('use_firebase');
+    }
+    const v = await api(ctx, 'POST', '/v1/auth/otp/verify', {
+      body: { phone: '0712480001', code: '123456' },
+    });
+    expect(v.status).toBe(409);
+    expect(v.body!.error.details.reason).toBe('use_firebase');
     expect(ctx.sms.sent).toHaveLength(0);
+    expect(ctx.smsKe.sent).toHaveLength(0);
+    expect(ctx.whatsapp.sent).toHaveLength(0);
   });
 
-  it('keeps Tanzanian numbers on our own SMS code (NextSMS route) by default, Kenya on Firebase', async () => {
-    const tz = await createTestContext({
-      env: { AUTH_OTP_PROVIDER: 'firebase', FIREBASE_PROJECT_ID: PROJECT },
+  it('ignores legacy AUTH_OTP_PROVIDER=sms, AUTH_FORCE_SMS=1, and AUTH_SMS_COUNTRIES=TZ', async () => {
+    const legacy = await createTestContext({
+      env: {
+        AUTH_OTP_PROVIDER: 'sms',
+        AUTH_FORCE_SMS: '1',
+        AUTH_SMS_COUNTRIES: 'TZ',
+        FIREBASE_PROJECT_ID: PROJECT,
+      },
       firebaseKeys: jwks,
     });
     try {
-      expect((await api(tz, 'GET', '/v1/auth/config')).body).toMatchObject({
+      expect((await api(legacy, 'GET', '/v1/auth/config')).body).toEqual({
         otpProvider: 'firebase',
-        smsCountries: ['TZ'],
+        firebase: {
+          projectId: PROJECT,
+          apiKey: null,
+          authDomain: `${PROJECT}.firebaseapp.com`,
+          appId: null,
+        },
+        smsCountries: [],
       });
-      tz.whatsapp.sent.length = 0;
-      const r = await api(tz, 'POST', '/v1/auth/otp/request', { body: { phone: '0712480002' } });
-      expect(r.status).toBe(200);
-      expect(r.body!.channel).toBe('sms'); // straight to SMS, not WhatsApp first
-      expect(tz.whatsapp.sent).toHaveLength(0);
-      const code = /(\d{6})/.exec(tz.sms.lastTo('+255712480002') ?? '')![1]!;
-      const v = await api(tz, 'POST', '/v1/auth/otp/verify', {
-        body: { phone: '0712480002', code },
+      const tz = await api(legacy, 'POST', '/v1/auth/otp/request', {
+        body: { phone: '0712480002' },
       });
-      expect(v.status).toBe(200);
-      expect(v.body!.user.phoneE164).toBe('+255712480002');
-      // Kenya still signs in with Firebase
-      const ke = await api(tz, 'POST', '/v1/auth/otp/request', {
+      expect(tz.status).toBe(409);
+      expect(tz.body!.error.details.reason).toBe('use_firebase');
+      const ke = await api(legacy, 'POST', '/v1/auth/otp/request', {
         body: { phone: '+254712480002' },
       });
       expect(ke.status).toBe(409);
       expect(ke.body!.error.details.reason).toBe('use_firebase');
+      expect(legacy.sms.sent).toHaveLength(0);
+      expect(legacy.whatsapp.sent).toHaveLength(0);
     } finally {
-      await tz.close();
+      await legacy.close();
     }
-  });
-
-  it('sends our own SMS code when the client says Firebase would not send, and it signs in', async () => {
-    const r = await api(ctx, 'POST', '/v1/auth/otp/request', {
-      body: { phone: '0712480001', fallback: true },
-    });
-    expect(r.status).toBe(200);
-    const code = /(\d{6})/.exec(
-      ctx.whatsapp.lastTo('+255712480001') ?? ctx.sms.lastTo('+255712480001') ?? '',
-    )![1]!;
-    const v = await api(ctx, 'POST', '/v1/auth/otp/verify', {
-      body: { phone: '0712480001', code },
-    });
-    expect(v.status).toBe(200);
-    expect(v.body!.user.phoneE164).toBe('+255712480001');
   });
 });
 
-describe('sign-in provider switch', () => {
-  it('defaults to our own SMS code, with the Firebase endpoint off', async () => {
-    const sms = await createTestContext();
+describe('Firebase-only configuration enforcement', () => {
+  it('returns 503 instead of falling back to SMS when Firebase is not configured', async () => {
+    const unconfigured = await createTestContext({ env: { FIREBASE_PROJECT_ID: '' } });
     try {
-      expect((await api(sms, 'GET', '/v1/auth/config')).body).toEqual({ otpProvider: 'sms' });
-      const r = await api(sms, 'POST', '/v1/auth/firebase', { body: { idToken: 'x'.repeat(40) } });
-      expect(r.status).toBe(503);
+      expect((await api(unconfigured, 'GET', '/v1/auth/config')).status).toBe(503);
       expect(
-        (await api(sms, 'POST', '/v1/auth/otp/request', { body: { phone: '0712480001' } })).status,
-      ).toBe(200);
+        (
+          await api(unconfigured, 'POST', '/v1/auth/firebase/start', {
+            body: { phone: '0712480001' },
+          })
+        ).status,
+      ).toBe(503);
+      expect(
+        (
+          await api(unconfigured, 'POST', '/v1/auth/firebase', {
+            body: { idToken: 'x'.repeat(40) },
+          })
+        ).status,
+      ).toBe(503);
+      const otp = await api(unconfigured, 'POST', '/v1/auth/otp/request', {
+        body: { phone: '0712480001' },
+      });
+      expect(otp.status).toBe(409);
+      expect(otp.body!.error.details.reason).toBe('use_firebase');
     } finally {
-      await sms.close();
+      await unconfigured.close();
     }
   });
 
-  it('will not start as firebase without a project', () => {
+  it('always enforces firebase in loadConfig and allows DB config when env has no project yet', () => {
     const base = { DATABASE_URL: 'x', JWT_SECRET: 'test-secret-at-least-16', KEY_ENC_SECRET: 'k' };
-    expect(() => loadConfig({ ...base, AUTH_OTP_PROVIDER: 'firebase' })).toThrow(
-      /FIREBASE_PROJECT_ID/,
-    );
-    expect(() => loadConfig({ ...base, AUTH_OTP_PROVIDER: 'whatsapp' })).toThrow();
-    expect(loadConfig(base).authOtpProvider).toBe('sms');
+    const cfg = loadConfig({
+      ...base,
+      AUTH_OTP_PROVIDER: 'sms',
+      AUTH_FORCE_SMS: '1',
+      AUTH_SMS_COUNTRIES: 'TZ,KE',
+    });
+    expect(cfg.authOtpProvider).toBe('firebase');
+    expect(cfg.authForceSms).toBe(false);
+    expect(cfg.authSmsCountries).toEqual([]);
+    expect(cfg.firebase).toBeNull();
   });
 });

@@ -2040,7 +2040,7 @@
       "confirmBody": "The download button leaves the App page until you upload again."
     },
     "signInSettings": {
-      "intro": "Who sends the 6-digit login codes to organizers and staff. Changes apply at once on every server, without a restart. Card invitations and other messages always use the SMS and WhatsApp settings.",
+      "intro": "All 6-digit login codes for organizers and staff are sent via Firebase Phone Auth. Changes apply at once on every server, without a restart. Card invitations and other messages always use the SMS and WhatsApp settings.",
       "provider": "Login codes",
       "providers": {
         "sms": "Our SMS route (NextSMS / Africa's Talking)",
@@ -2054,7 +2054,7 @@
       "activeFirebase": "In use now: Firebase Phone Auth.",
       "forced": "AUTH_FORCE_SMS is on at the server, so codes go by SMS whatever is saved here.",
       "firebaseTitle": "Firebase project",
-      "firebaseIntro": "From Firebase console → Project settings → Your apps → Web app. You can save and test these while codes still go by SMS, then switch.",
+      "firebaseIntro": "From Firebase console → Project settings → Your apps → Web app. All sign-in codes use this Firebase project.",
       "anyCountryLabel": "Enable for any country (including Tanzania)",
       "anyCountryDesc": "Allows phone numbers from any country worldwide to sign in via Firebase instead of restricting to specific countries.",
       "field": {
@@ -2077,7 +2077,7 @@
       "saved": "Sign-in settings saved",
       "reset": "Back to the server environment",
       "resetTitle": "Go back to the server environment?",
-      "resetBody": "The saved settings are deleted. The server uses its own variables (AUTH_OTP_PROVIDER, FIREBASE_*) until you save again.",
+      "resetBody": "The saved settings are deleted. The server uses its own FIREBASE_* variables until you save again.",
       "resetDone": "Sign-in settings removed",
       "test": "Test with Firebase",
       "testBody": "Asks Firebase which project the saved key belongs to and which domains may sign in. No SMS is sent.",

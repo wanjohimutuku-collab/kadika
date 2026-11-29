@@ -5,7 +5,7 @@ import {
   memoryTokenStore,
   type Repository,
 } from '@harusi/api-client';
-import { createTestContext, type TestContext } from './testing/test-app';
+import { createTestContext, signTestFirebaseToken, type TestContext } from './testing/test-app';
 
 let ctx: TestContext;
 beforeAll(async () => {
@@ -23,11 +23,7 @@ function repo(tokens = memoryTokenStore()): Repository {
 }
 
 async function login(r: Repository, phone: string) {
-  await r.requestOtp(phone);
-  // OTP goes on WhatsApp first, SMS as the fallback: read whichever outbox got it.
-  const e164 = `+255${phone.replace(/^0/, '').replace(/\s/g, '')}`;
-  const code = /(\d{6})/.exec(ctx.whatsapp.lastTo(e164) ?? ctx.sms.lastTo(e164) ?? '')![1]!;
-  return r.verifyOtp(phone, code);
+  return r.signInWithFirebase(await signTestFirebaseToken(ctx, phone));
 }
 
 describe('HttpRepository against the real API', () => {
@@ -106,10 +102,11 @@ describe('HttpRepository against the real API', () => {
 
   it('maps API errors to RepositoryError codes', async () => {
     const r = repo();
-    await expect(r.requestOtp('0712')).rejects.toMatchObject({ code: 'validation' });
+    await expect(r.requestOtp('0712 100 102')).rejects.toMatchObject({ code: 'conflict' });
     await expect(r.verifyOtp('0712 100 102', '000000')).rejects.toMatchObject({
-      code: 'validation',
+      code: 'conflict',
     });
+    await expect(r.startFirebaseSignIn('0712')).rejects.toMatchObject({ code: 'validation' });
     await expect(r.listEvents()).rejects.toMatchObject({ code: 'unauthorized' });
   });
 

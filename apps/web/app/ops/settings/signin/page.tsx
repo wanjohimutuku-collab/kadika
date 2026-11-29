@@ -6,16 +6,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PlugZap, RotateCcw, Save } from 'lucide-react';
 import { RepositoryError } from '@harusi/api-client';
 import type { Locale } from '@harusi/i18n';
-import {
-  FIREBASE_FIELDS,
-  SIGNIN_PROVIDERS,
-  type SignInProvider,
-  type SignInSettingsView,
-} from '@harusi/schemas/signin-settings';
+import { FIREBASE_FIELDS, type SignInSettingsView } from '@harusi/schemas/signin-settings';
 import { QueryState } from '@/components/console/query-state';
 import { Button } from '@/components/ui/button';
 import { Banner, Card, Skeleton } from '@/components/ui/display';
-import { Select, TextField } from '@/components/ui/form';
+import { TextField } from '@/components/ui/form';
 import { Switch } from '@/components/ui/navigation';
 import { ConfirmSheet } from '@/components/ui/overlay';
 import { useToast } from '@/components/ui/toast';
@@ -23,7 +18,7 @@ import { formatRelative } from '@/lib/format';
 import { getRepository } from '@/lib/repo';
 import { qk } from '@/lib/queries';
 
-/** Login codes: our SMS route or Firebase Phone Auth (ADR 049). Admin staff only; the key is masked. */
+/** Login codes: Firebase Phone Auth (ADR 049). Admin staff only; the key is masked. */
 export default function SignInSettingsPage() {
   const t = useTranslations('ops.signInSettings');
   const q = useQuery({
@@ -46,7 +41,6 @@ function SignInCard({ view }: { view: SignInSettingsView }) {
   const locale = useLocale() as Locale;
   const toast = useToast();
   const queryClient = useQueryClient();
-  const [provider, setProvider] = useState<SignInProvider>(view.provider);
   const [values, setValues] = useState<Record<string, string>>(view.fields);
   const [anyCountry, setAnyCountry] = useState<boolean>(
     view.anyCountry ?? (view.fields.anyCountry === 'true' || view.fields.anyCountry === '1'),
@@ -56,7 +50,6 @@ function SignInCard({ view }: { view: SignInSettingsView }) {
 
   // A save or reset returns fresh values: show them, and never keep a typed key in the form.
   useEffect(() => {
-    setProvider(view.provider);
     setValues(view.fields);
     setAnyCountry(
       view.anyCountry ?? (view.fields.anyCountry === 'true' || view.fields.anyCountry === '1'),
@@ -76,7 +69,7 @@ function SignInCard({ view }: { view: SignInSettingsView }) {
   const save = useMutation({
     mutationFn: () =>
       getRepository().opsSaveSignIn({
-        provider,
+        provider: 'firebase',
         fields: { ...values, anyCountry: anyCountry ? 'true' : 'false' },
         anyCountry,
       }),
@@ -117,8 +110,6 @@ function SignInCard({ view }: { view: SignInSettingsView }) {
       }),
   });
 
-  const switching = provider === 'firebase' && view.provider !== 'firebase';
-
   return (
     <Card title={t('provider')} titleId="signin-settings">
       <form
@@ -137,19 +128,8 @@ function SignInCard({ view }: { view: SignInSettingsView }) {
                 by: view.updatedBy ?? '—',
               })
             : t('source.environment')}{' '}
-          {view.active === 'firebase' ? t('activeFirebase') : t('activeSms')}
+          {t('activeFirebase')}
         </p>
-        {view.forcedSms ? <Banner tone="warning">{t('forced')}</Banner> : null}
-        <Select
-          label={t('provider')}
-          value={provider}
-          onChange={(e) => {
-            setProvider(e.target.value as SignInProvider);
-            setError(null);
-          }}
-          options={SIGNIN_PROVIDERS.map((p) => ({ value: p, label: t(`providers.${p}`) }))}
-        />
-        {switching ? <Banner tone="warning">{t('switchWarning')}</Banner> : null}
 
         <div className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="font-semibold">{t('firebaseTitle')}</h3>
@@ -158,7 +138,7 @@ function SignInCard({ view }: { view: SignInSettingsView }) {
         <div className="grid gap-4 md:grid-cols-2">
           {FIREBASE_FIELDS.filter((f) => f.key !== 'anyCountry').map((f) => {
             const secret = 'secret' in f && f.secret;
-            const required = 'required' in f && f.required && provider === 'firebase';
+            const required = 'required' in f && f.required;
             const saved = secret ? view.secrets[f.key] : undefined;
             const help = t(`fieldHint.${f.key}`);
             return (

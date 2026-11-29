@@ -135,43 +135,16 @@ describe('delivery webhooks and fallback', () => {
     expect(await res.json()).toMatchObject({ ok: true, updates: 1 });
     expect((await stats(ev.id, t)).byStatus).toMatchObject({ delivered: 1 });
 
-    // An OTP sent over WhatsApp that gets a Meta 'failed' status callback immediately falls back to SMS
+    // Legacy OTP endpoint is refused with 409 use_firebase and sends neither WhatsApp nor SMS
     ctx.whatsapp.sent.length = 0;
     ctx.sms.sent.length = 0;
     const otpReq = await api(ctx, 'POST', '/v1/auth/otp/request', {
       body: { phone: '0713999888' },
     });
-    expect(otpReq.body?.channel).toBe('whatsapp');
+    expect(otpReq.status).toBe(409);
+    expect(otpReq.body?.error.details.reason).toBe('use_firebase');
+    expect(ctx.whatsapp.sent).toHaveLength(0);
     expect(ctx.sms.sent).toHaveLength(0);
-    const otpMsgId = `fake-${ctx.whatsapp.sent.length}`;
-    // Find the actual providerMsgId of the last WhatsApp send
-    void otpMsgId;
-    const failRaw = JSON.stringify({
-      entry: [
-        {
-          changes: [
-            {
-              value: {
-                statuses: [
-                  {
-                    id: log!.providerMsgId!.replace(/\d+$/, (n) => String(Number(n) + 1)),
-                    status: 'failed',
-                    errors: [{ code: 131026, title: 'Message undeliverable' }],
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      ],
-    });
-    const failSig =
-      'sha256=' + createHmac('sha256', 'meta-app-secret').update(failRaw).digest('hex');
-    const failRes = await post(failRaw, failSig);
-    expect(failRes.status).toBe(200);
-    expect(ctx.sms.sent).toHaveLength(1);
-    expect(ctx.sms.sent[0]!.to).toBe('+255713999888');
-    expect(ctx.sms.sent[0]!.body).toBe(ctx.whatsapp.sent[0]!.body);
 
     // An async Meta 'failed' webhook for an invitation immediately triggers one SMS fallback
     const g2 = (await add(ev.id, t, { displayName: 'Async Fail', phone: '0713000099' })).body!;

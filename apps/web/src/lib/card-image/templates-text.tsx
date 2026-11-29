@@ -303,12 +303,7 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
       >
         <path d="M0 120 C 70 260, 10 420, 60 560 S 30 820, 0 900 Z" fill={curveFill} />
         <path d="M640 80 C 560 240, 630 400, 585 560 S 620 800, 640 880 Z" fill={curveFill} />
-        <path
-          d="M0 160 C 40 300, 0 440, 30 580"
-          stroke={curveStroke}
-          strokeWidth="2"
-          fill="none"
-        />
+        <path d="M0 160 C 40 300, 0 440, 30 580" stroke={curveStroke} strokeWidth="2" fill="none" />
         <path
           d="M640 120 C 600 280, 640 420, 610 560"
           stroke={curveStroke}

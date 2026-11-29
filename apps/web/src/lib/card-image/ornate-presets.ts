@@ -151,7 +151,14 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
         if (el.type === 'eyebrow')
           return { ...el, fontFamily: 'dmsans', y: 16, color: palette ? accent : ink };
         if (el.type === 'title')
-          return { ...el, fontFamily: 'playfair', fontStyle: 'normal', fontSize: 22, y: 22, color: ink };
+          return {
+            ...el,
+            fontFamily: 'playfair',
+            fontStyle: 'normal',
+            fontSize: 22,
+            y: 22,
+            color: ink,
+          };
         if (el.type === 'guest') return { ...el, y: 29, color: muted };
         if (el.type === 'date') return { ...el, y: 47, color: ink };
         if (el.type === 'venue') return { ...el, y: 53, color: ink };
@@ -186,10 +193,18 @@ export function ornateStudioPreset(preset: OrnatePresetId, palette?: Palette): C
             color: primary,
           };
         if (el.type === 'title')
-          return { ...el, fontFamily: 'dmsans', fontStyle: 'normal', fontSize: 12, y: 40, color: ink };
+          return {
+            ...el,
+            fontFamily: 'dmsans',
+            fontStyle: 'normal',
+            fontSize: 12,
+            y: 40,
+            color: ink,
+          };
         if (el.type === 'date')
           return { ...el, fontFamily: 'playfair', fontSize: 18, y: 47, color: ink };
-        if (el.type === 'venue') return { ...el, fontFamily: 'dmsans', fontSize: 11, y: 54, color: ink };
+        if (el.type === 'venue')
+          return { ...el, fontFamily: 'dmsans', fontSize: 11, y: 54, color: ink };
         if (el.type === 'qr') return { ...el, y: 65 };
         if (el.type === 'sender')
           return { ...el, y: 88, fontFamily: 'playfair', fontStyle: 'italic', color: ink };

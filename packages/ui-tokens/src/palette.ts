@@ -248,7 +248,12 @@ export const COLOR_PALETTE_PRESETS: readonly ColorPalettePreset[] = [
   },
 ];
 
-function adjustToward(hex: string, target: string, minRatio: number, againstList: string[]): string {
+function adjustToward(
+  hex: string,
+  target: string,
+  minRatio: number,
+  againstList: string[],
+): string {
   if (againstList.every((bg) => contrastRatio(hex, bg) >= minRatio)) return hex;
   for (let i = 1; i <= 20; i++) {
     const candidate = mixHex(hex, target, i * 0.05);

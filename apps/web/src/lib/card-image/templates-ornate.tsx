@@ -75,9 +75,30 @@ function FloralCornerBouquet({ flip, p }: { flip?: boolean; p: Palette }) {
       {/* Background sage & mauve foliage sprigs */}
       <g>
         <path d="M 190 12 Q 245 35 285 8" stroke={foliageDark} strokeWidth="1.6" fill="none" />
-        <ellipse cx="220" cy="20" rx="14" ry="5.5" fill={p.pattern} transform="rotate(-22 220 20)" />
-        <ellipse cx="250" cy="18" rx="12" ry="5" fill={foliageLight} transform="rotate(15 250 18)" />
-        <ellipse cx="272" cy="10" rx="10" ry="4" fill={foliageDark} transform="rotate(-10 272 10)" />
+        <ellipse
+          cx="220"
+          cy="20"
+          rx="14"
+          ry="5.5"
+          fill={p.pattern}
+          transform="rotate(-22 220 20)"
+        />
+        <ellipse
+          cx="250"
+          cy="18"
+          rx="12"
+          ry="5"
+          fill={foliageLight}
+          transform="rotate(15 250 18)"
+        />
+        <ellipse
+          cx="272"
+          cy="10"
+          rx="10"
+          ry="4"
+          fill={foliageDark}
+          transform="rotate(-10 272 10)"
+        />
 
         {/* Mauve/plum pointed leaves */}
         <path d="M 165 40 Q 210 68 232 108 Q 190 88 165 40 Z" fill={mauve} opacity="0.88" />
@@ -398,7 +419,9 @@ export function FloralCornerCard({ m }: { m: CardImageModel }) {
               borderRadius: 8,
             }}
           >
-            <div style={{ display: 'flex', padding: 4, backgroundColor: '#FFFFFF', borderRadius: 4 }}>
+            <div
+              style={{ display: 'flex', padding: 4, backgroundColor: '#FFFFFF', borderRadius: 4 }}
+            >
               <Qr m={m} size={76} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>

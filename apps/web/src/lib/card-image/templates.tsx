@@ -570,7 +570,14 @@ export function ModernCard({ m }: { m: CardImageModel }) {
                 border: `1.5px dashed ${p.border}`,
               }}
             >
-              <div style={{ display: 'flex', padding: 6, backgroundColor: '#FFFFFF', borderRadius: 10 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  padding: 6,
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: 10,
+                }}
+              >
                 <Qr m={m} size={160} />
               </div>
               <div

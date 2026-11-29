@@ -1087,7 +1087,9 @@ export function CardStudioModal({
                       <div className="flex flex-col gap-4">
                         <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3">
                           <span className="text-xs font-semibold text-muted">
-                            {locale === 'sw' ? 'Tengeneza Gradient Yako' : 'Custom Gradient Builder'}
+                            {locale === 'sw'
+                              ? 'Tengeneza Gradient Yako'
+                              : 'Custom Gradient Builder'}
                           </span>
                           <div className="grid grid-cols-2 gap-2">
                             <label className="flex items-center justify-between gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs">

@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   renderCardPreviewToCanvas,
   cardPreviewToBlob,
+  cardImageUrl,
+  cardImageRequest,
   shareCardImageViaWhatsApp,
   downloadCardImage,
   type CardImageOptions,
@@ -158,5 +160,65 @@ describe('card-canvas', () => {
     const url = String(mockOpen.mock.calls[0]?.[0] ?? '');
     expect(url).toContain('https://api.whatsapp.com/send?');
     expect(url).toContain('Mwaliko');
+  });
+
+  it('produces canonical URLs and POST bodies regardless of object key order', () => {
+    const a: CardImageOptions = {
+      ...sampleOptions,
+      template: 'custom',
+      palette: { primary: '#7A1F3D', accent: '#E8B66B', surface: '#FFFDF9' },
+      colors: { names: '#7A1F3D', ornament: '#0F5C4D', frame: '#D4AF37' },
+      background: {
+        type: 'gradient',
+        gradient: 'linear-gradient(160deg, #FFFDF9 0%, #F3E7D3 100%)',
+      },
+      custom: {
+        textColor: '#1C1917',
+        accentColor: '#E8B66B',
+        background: { type: 'color', color: '#FAF7F2' },
+        frame: { show: true, style: 'double', color: '#E8B66B' },
+        elements: [{ id: '1', type: 'eyebrow', x: 50, y: 10, visible: true }],
+      },
+    };
+    const b: CardImageOptions = {
+      ...sampleOptions,
+      template: 'custom',
+      palette: { surface: '#FFFDF9', accent: '#E8B66B', primary: '#7A1F3D' },
+      colors: { frame: '#D4AF37', ornament: '#0F5C4D', names: '#7A1F3D' },
+      background: {
+        gradient: 'linear-gradient(160deg, #FFFDF9 0%, #F3E7D3 100%)',
+        type: 'gradient',
+      },
+      custom: {
+        elements: [{ visible: true, y: 10, x: 50, type: 'eyebrow', id: '1' }],
+        frame: { color: '#E8B66B', style: 'double', show: true },
+        background: { color: '#FAF7F2', type: 'color' },
+        accentColor: '#E8B66B',
+        textColor: '#1C1917',
+      },
+    };
+
+    expect(cardImageUrl(a)).toBe(cardImageUrl(b));
+    expect(cardImageRequest(a)).toEqual(cardImageRequest(b));
+
+    const photoA: CardImageOptions = {
+      ...a,
+      background: {
+        type: 'image',
+        imageUrl: 'data:image/jpeg;base64,abc',
+        overlayColor: '#FFFFFF',
+        overlayOpacity: 70,
+      },
+    };
+    const photoB: CardImageOptions = {
+      ...b,
+      background: {
+        overlayOpacity: 70,
+        overlayColor: '#FFFFFF',
+        imageUrl: 'data:image/jpeg;base64,abc',
+        type: 'image',
+      },
+    };
+    expect(cardImageRequest(photoA)).toEqual(cardImageRequest(photoB));
   });
 });

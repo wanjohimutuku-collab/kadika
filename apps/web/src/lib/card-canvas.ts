@@ -513,6 +513,27 @@ export function renderCardPreviewToCanvas(options: CardImageOptions): HTMLCanvas
   return canvas;
 }
 
+/**
+ * Canonical JSON serialization that sorts plain-object keys recursively and drops `undefined`
+ * properties so PostgreSQL `jsonb` key reordering never invalidates client/server cache keys.
+ */
+function normalizeJsonValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalizeJsonValue);
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const v = (value as Record<string, unknown>)[key];
+      if (v !== undefined) out[key] = normalizeJsonValue(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+export function stableJson(value: unknown): string {
+  return JSON.stringify(normalizeJsonValue(value));
+}
+
 /** `/api/card-image` URL for these options: the same PNG guests receive on WhatsApp. */
 export function cardImageUrl(
   options: CardImageOptions,
@@ -535,11 +556,11 @@ export function cardImageUrl(
   set('theme', options.themeId);
   set('cover', options.coverGradient ?? undefined);
   if (options.palette && Object.keys(options.palette).length)
-    q.set('palette', JSON.stringify(options.palette));
+    q.set('palette', stableJson(options.palette));
   if (options.colors && Object.keys(options.colors).length)
-    q.set('colors', JSON.stringify(options.colors));
+    q.set('colors', stableJson(options.colors));
   if (options.background && options.background.type !== 'image')
-    q.set('bg', JSON.stringify(options.background));
+    q.set('bg', stableJson(options.background));
   set('guest', options.guestName);
   set('code', options.shortCode);
   set('locale', options.locale);
@@ -571,7 +592,7 @@ export function cardImageRequest(
   if (hasPhotoBg) {
     return {
       url,
-      body: JSON.stringify({
+      body: stableJson({
         ...(isCustom ? { custom: options.custom } : {}),
         background: options.background,
         ...(options.colors && Object.keys(options.colors).length ? { colors: options.colors } : {}),
@@ -579,12 +600,12 @@ export function cardImageRequest(
     };
   }
   if (!isCustom || !options.custom) return { url };
-  const json = JSON.stringify(options.custom);
+  const json = stableJson(options.custom);
   const inline = `${url}&custom=${encodeURIComponent(json)}`;
   if (inline.length <= MAX_GET_URL) return { url: inline };
   return {
     url,
-    body: JSON.stringify({
+    body: stableJson({
       custom: options.custom,
       ...(options.background ? { background: options.background } : {}),
       ...(options.colors && Object.keys(options.colors).length ? { colors: options.colors } : {}),

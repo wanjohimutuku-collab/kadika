@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { normalizeHex, resolvePalette, sanitizeOverrides } from '@harusi/ui-tokens/palette';
@@ -37,6 +38,7 @@ import {
 import { loadCardFonts } from '@/lib/card-image/fonts';
 import { cardMessageFromWhatsapp } from '@/lib/card-image/message';
 import { cardDomain } from '@/lib/card-image/domain';
+import { cardImageRenderQueue, QueueFullError } from '@/lib/card-image/render-queue';
 
 export const runtime = 'nodejs';
 
@@ -318,15 +320,62 @@ async function render(
   };
 
   const file = `kadi-${shortCode.toLowerCase()}.png`;
-  const fonts = await loadCardFonts();
-  return new ImageResponse(<CardImage m={model} />, {
-    ...(fonts ? { fonts } : {}),
-    width: CARD_IMAGE_WIDTH,
-    height: CARD_IMAGE_HEIGHT,
-    headers: {
-      'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-      'Content-Disposition': `${forceDownload ? 'attachment' : 'inline'}; filename="${file}"`,
-    },
-  });
+  const isThumb = q.get('thumb') === '1';
+  const width = isThumb ? Math.round(CARD_IMAGE_WIDTH / 2) : CARD_IMAGE_WIDTH;
+  const height = isThumb ? Math.round(CARD_IMAGE_HEIGHT / 2) : CARD_IMAGE_HEIGHT;
+  const cacheKey = createHash('sha256')
+    .update(JSON.stringify({ width, height, model }))
+    .digest('hex');
+
+  try {
+    const png = await cardImageRenderQueue.run(
+      cacheKey,
+      async () => {
+        const fonts = await loadCardFonts();
+        const element = isThumb ? (
+          <div style={{ width, height, display: 'flex', overflow: 'hidden' }}>
+            <div
+              style={{
+                width: CARD_IMAGE_WIDTH,
+                height: CARD_IMAGE_HEIGHT,
+                display: 'flex',
+                flexShrink: 0,
+                transform: 'scale(0.5)',
+                transformOrigin: 'top left',
+              }}
+            >
+              <CardImage m={model} />
+            </div>
+          </div>
+        ) : (
+          <CardImage m={model} />
+        );
+        const img = new ImageResponse(element, {
+          ...(fonts ? { fonts } : {}),
+          width,
+          height,
+        });
+        return new Uint8Array(await img.arrayBuffer());
+      },
+      req.signal,
+    );
+
+    return new Response(new Uint8Array(png), {
+      status: 200,
+      headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+        'Content-Disposition': `${forceDownload ? 'attachment' : 'inline'}; filename="${file}"`,
+      },
+    });
+  } catch (err) {
+    if (err instanceof QueueFullError) {
+      return new Response('Card renderer busy', { status: 503, headers: { 'Retry-After': '1' } });
+    }
+    if (err instanceof Error && err.name === 'AbortError') {
+      return new Response(null, { status: 499 });
+    }
+    console.error('[card-image] render failed', err);
+    return new Response('Failed to render card image', { status: 500 });
+  }
 }

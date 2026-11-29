@@ -150,4 +150,44 @@ describe('/api/card-image by token', () => {
     expect(photoPng.byteLength).toBeGreaterThan(5000);
     expect(photoPng.equals(await png(`${base}&template=floral-corner`))).toBe(false);
   }, 90_000);
+
+  it('renders half-size thumbnails (?thumb=1) at 320x470 and handles 10 concurrent GETs', async () => {
+    const base = 'http://localhost/api/card-image?preview=1&locale=en&partnerA=Asha&partnerB=Juma';
+    const thumbRes = await GET(
+      new Request(`${base}&template=classic&thumb=1`) as unknown as NextRequest,
+    );
+    expect(thumbRes.status).toBe(200);
+    const thumbBuf = Buffer.from(await thumbRes.arrayBuffer());
+    expect(thumbBuf.byteLength).toBeGreaterThan(2000);
+    // PNG IHDR width/height live at byte offsets 16 and 20 (big-endian uint32).
+    expect(thumbBuf.readUInt32BE(16)).toBe(320);
+    expect(thumbBuf.readUInt32BE(20)).toBe(470);
+
+    const templates = [
+      'classic',
+      'modern',
+      'script',
+      'botanical',
+      'floral-corner',
+      'wildflower-arch',
+      'mandala-arch',
+      'marigold-garland',
+      'classic',
+      'modern',
+    ];
+    const responses = await Promise.all(
+      templates.map((t, i) =>
+        GET(
+          new Request(
+            `${base}&template=${t}&thumb=1&code=KH-${1000 + i}`,
+          ) as unknown as NextRequest,
+        ),
+      ),
+    );
+    for (const res of responses) {
+      expect(res.status).toBe(200);
+      const buf = Buffer.from(await res.arrayBuffer());
+      expect(buf.byteLength).toBeGreaterThan(2000);
+    }
+  }, 90_000);
 });

@@ -129,7 +129,7 @@ services:
       resources:
         limits:
           cpus: '1.0'
-          memory: 512M
+          memory: 640M
     depends_on:
       api:
         condition: service_healthy

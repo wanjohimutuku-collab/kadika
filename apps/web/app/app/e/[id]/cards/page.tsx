@@ -39,7 +39,7 @@ import { useQuotaToast } from '@/components/console/quota';
 import { minPrintSizeMm, printQrIssues, qrMatrix } from '@/lib/qr';
 import { downloadBlob } from '@/lib/download';
 import { cn } from '@/lib/cn';
-import type { CardImageOptions } from '@/lib/card-canvas';
+import { stableJson, type CardImageOptions } from '@/lib/card-canvas';
 import { ornateStudioPreset, type OrnatePresetId } from '@/lib/card-image/ornate-presets';
 import { useCardImageSrc } from '@/lib/use-card-image';
 import {
@@ -73,17 +73,24 @@ const COVERS = [
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
+  const serialized = useMemo(() => stableJson(value), [value]);
+  const lastSerialized = useRef(serialized);
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
+    if (serialized === lastSerialized.current) return;
+    const id = setTimeout(() => {
+      lastSerialized.current = serialized;
+      setDebounced(value);
+    }, delayMs);
     return () => clearTimeout(id);
-  }, [value, delayMs]);
+    // `serialized` tracks deep equality regardless of object identity/key order.
+  }, [serialized, delayMs]);
   return debounced;
 }
 
 const QUICK_PALETTE_KEYS: readonly PaletteKey[] = ['primary', 'accent', 'surface', 'ink'];
 const ORNAMENT_COLOR_KEYS = ['names', 'ornament', 'ornamentAccent', 'frame'] as const;
 
-async function compressBackgroundPhoto(file: File, maxDim = 800): Promise<string> {
+async function compressBackgroundPhoto(file: File, maxDim = 640): Promise<string> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -102,7 +109,7 @@ async function compressBackgroundPhoto(file: File, maxDim = 800): Promise<string
       const ctx = canvas.getContext('2d');
       if (!ctx) return resolve(dataUrl);
       ctx.drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL('image/jpeg', 0.78));
+      resolve(canvas.toDataURL('image/jpeg', 0.75));
     };
     img.onerror = () => resolve(dataUrl);
     img.src = dataUrl;
@@ -110,21 +117,44 @@ async function compressBackgroundPhoto(file: File, maxDim = 800): Promise<string
 }
 
 function TemplateThumb({ options }: { options: CardImageOptions }) {
-  const { src } = useCardImageSrc(options);
-  if (!src) {
-    return <div className="skeleton aspect-[640/940] w-full rounded-input border border-border" />;
-  }
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    if (visible || typeof IntersectionObserver === 'undefined') return;
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '160px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  const { src } = useCardImageSrc(options, { thumb: '1' }, { delayMs: 500, enabled: visible });
   return (
-    <img
-      src={src}
-      alt=""
-      width={640}
-      height={940}
-      loading="lazy"
-      decoding="async"
-      // Shimmer shows through until the server-rendered PNG arrives (it takes a second or two).
-      className="skeleton aspect-[640/940] h-auto w-full rounded-input border border-border"
-    />
+    <div ref={ref} className="w-full">
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          width={320}
+          height={470}
+          loading="lazy"
+          decoding="async"
+          // Shimmer shows through until the server-rendered PNG arrives (it takes a second or two).
+          className="skeleton aspect-[640/940] h-auto w-full rounded-input border border-border"
+        />
+      ) : (
+        <div className="skeleton aspect-[640/940] w-full rounded-input border border-border" />
+      )}
+    </div>
   );
 }
 
@@ -278,7 +308,7 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
           dressCode,
           themeId,
           coverGradient: cover,
-          palette,
+          palette: debouncedPalette,
           greeting,
           extraNote,
           senderName: e.senderName,
@@ -288,8 +318,8 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
             ? { title: dTitle, message: dMessage, footer: dFooter, whatsappMessage: waTemplate }
             : {}),
           showQr: dShowQr,
-          background: dBackground,
-          colors: dColors,
+          background: debouncedBackground,
+          colors: debouncedColors,
           custom: customDesign,
         };
         return (

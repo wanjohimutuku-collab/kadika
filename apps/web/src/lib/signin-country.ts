@@ -30,3 +30,32 @@ export function countryHintFor(
   if (!other) return undefined;
   return { kind: reason === 'undeliverable' ? 'switch' : 'suggest', country: other };
 }
+
+/**
+ * Switches the country selector automatically when a typed number unambiguously belongs to Kenya or
+ * Tanzania (`079x` / `072x` / `070x` / `010x` / `011x` are Kenyan-only; `06xx` is Tanzanian-only;
+ * explicit `+254` / `+255` dial codes always pick their own country). Shared `071x`/`075x` prefixes
+ * stay on the currently selected country.
+ */
+export function inferSignInCountry(phone: string, current: Country | 'OTHER'): Country | undefined {
+  if (current === 'OTHER') return undefined;
+  const raw = phone.replace(/[\s\-().]+/g, '');
+  if (!raw) return undefined;
+  if (
+    /^(?:\+|00)?254/.test(raw) &&
+    (raw.startsWith('+') || raw.startsWith('00') || raw.length >= 12)
+  ) {
+    return current === 'KE' ? undefined : 'KE';
+  }
+  if (
+    /^(?:\+|00)?255/.test(raw) &&
+    (raw.startsWith('+') || raw.startsWith('00') || raw.length >= 12)
+  ) {
+    return current === 'TZ' ? undefined : 'TZ';
+  }
+  if (raw.startsWith('+') || raw.startsWith('00')) return undefined;
+  const national = raw.startsWith('0') ? raw.slice(1) : raw;
+  if (current === 'TZ' && /^(?:1[01]|70|72|79)/.test(national)) return 'KE';
+  if (current === 'KE' && /^6/.test(national)) return 'TZ';
+  return undefined;
+}

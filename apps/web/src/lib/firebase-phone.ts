@@ -60,7 +60,7 @@ function firebaseAuth(
   cfg: Extract<AuthConfig, { otpProvider: 'firebase' }>['firebase'],
 ): Promise<FirebaseAuth> {
   firebase ??= Promise.all([import('firebase/app'), import('firebase/auth')])
-    .then(([{ getApps, initializeApp }, auth]) => {
+    .then(async ([{ getApps, initializeApp }, auth]) => {
       const app =
         getApps()[0] ??
         initializeApp({
@@ -70,10 +70,20 @@ function firebaseAuth(
           appId: cfg.appId ?? undefined,
         });
       const instance = auth.getAuth(app);
-      // reCAPTCHA Enterprise (ADR 060): loading the project's reCAPTCHA config up front lets the
-      // score-based check run without an image challenge and gives it the page's signals. It fails
-      // harmlessly when Enterprise is not enabled for the project; the SDK then uses invisible v2.
-      void auth.initializeRecaptchaConfig?.(instance).catch(() => undefined);
+      // reCAPTCHA Enterprise (ADR 060): await the project's reCAPTCHA config (bounded so slow/offline
+      // scripts cannot stall sign-in) before calling signInWithPhoneNumber, preventing a race that
+      // fails with auth/invalid-app-credential or auth/missing-recaptcha-token.
+      if (auth.initializeRecaptchaConfig) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          auth.initializeRecaptchaConfig(instance).catch(() => undefined),
+          new Promise<void>((resolve) => {
+            timer = setTimeout(resolve, 5_000);
+          }),
+        ]).finally(() => {
+          if (timer) clearTimeout(timer);
+        });
+      }
       return { auth, instance };
     })
     .catch((err: unknown) => {

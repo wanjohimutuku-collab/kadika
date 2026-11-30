@@ -115,6 +115,24 @@ describe('Firebase-only phone sign-in for web', () => {
     expect(initializeRecaptchaConfig).toHaveBeenCalledTimes(1);
   });
 
+  it('awaits initializeRecaptchaConfig before calling signInWithPhoneNumber', async () => {
+    vi.resetModules();
+    let resolveInit!: () => void;
+    initializeRecaptchaConfig.mockReturnValue(
+      new Promise<void>((resolve) => {
+        resolveInit = resolve;
+      }),
+    );
+    signInWithPhoneNumber.mockResolvedValue({ confirm: vi.fn() });
+    const { startPhoneSignIn } = await import('./firebase-phone');
+    const pendingSend = startPhoneSignIn(PHONE, container, 'sw');
+    await vi.waitFor(() => expect(initializeRecaptchaConfig).toHaveBeenCalledTimes(1));
+    expect(signInWithPhoneNumber).not.toHaveBeenCalled();
+    resolveInit();
+    expect(await pendingSend).toBe('firebase');
+    expect(signInWithPhoneNumber).toHaveBeenCalledTimes(1);
+  });
+
   it('never falls back to requestOtp even if auth config includes smsCountries', async () => {
     vi.resetModules();
     repo.getAuthConfig.mockResolvedValueOnce({

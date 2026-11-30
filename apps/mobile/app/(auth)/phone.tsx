@@ -12,6 +12,29 @@ import {
 import { useLocale, useT } from '../../src/lib/i18n';
 import { Banner, Button, Chip, Field, Screen, Txt } from '../../src/ui/kit';
 
+function inferCountry(phone: string, current: Country | 'OTHER'): Country | undefined {
+  if (current === 'OTHER') return undefined;
+  const raw = phone.replace(/[\s\-().]+/g, '');
+  if (!raw) return undefined;
+  if (
+    /^(?:\+|00)?254/.test(raw) &&
+    (raw.startsWith('+') || raw.startsWith('00') || raw.length >= 12)
+  ) {
+    return current === 'KE' ? undefined : 'KE';
+  }
+  if (
+    /^(?:\+|00)?255/.test(raw) &&
+    (raw.startsWith('+') || raw.startsWith('00') || raw.length >= 12)
+  ) {
+    return current === 'TZ' ? undefined : 'TZ';
+  }
+  if (raw.startsWith('+') || raw.startsWith('00')) return undefined;
+  const national = raw.startsWith('0') ? raw.slice(1) : raw;
+  if (current === 'TZ' && /^(?:1[01]|70|72|79)/.test(national)) return 'KE';
+  if (current === 'KE' && /^6/.test(national)) return 'TZ';
+  return undefined;
+}
+
 export default function Phone() {
   const t = useT();
   const { locale } = useLocale();
@@ -32,9 +55,16 @@ export default function Phone() {
   }, []);
 
   const submit = async () => {
+    const effectiveCountry = inferCountry(raw, country) ?? country;
+    if (effectiveCountry !== country) setCountry(effectiveCountry);
     const p = anyCountry
-      ? parsePhone(raw, country === 'OTHER' ? 'TZ' : country, SIGN_IN_COUNTRIES, true)
-      : parsePhone(raw, country as Country, SIGN_IN_COUNTRIES);
+      ? parsePhone(
+          raw,
+          effectiveCountry === 'OTHER' ? 'TZ' : effectiveCountry,
+          SIGN_IN_COUNTRIES,
+          true,
+        )
+      : parsePhone(raw, effectiveCountry as Country, SIGN_IN_COUNTRIES);
     if (!p.ok) return setError(t(`validation.phone.${p.error}`));
     setError(null);
     setBusy(true);
@@ -101,7 +131,11 @@ export default function Phone() {
         label={t('auth.phone')}
         hint={t('auth.phoneHint')}
         value={raw}
-        onChangeText={setRaw}
+        onChangeText={(text) => {
+          setRaw(text);
+          const inferred = inferCountry(text, country);
+          if (inferred) setCountry(inferred);
+        }}
         keyboardType="phone-pad"
         autoComplete="tel"
         textContentType="telephoneNumber"

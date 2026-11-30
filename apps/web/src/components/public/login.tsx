@@ -30,7 +30,7 @@ import { clearAttribution, readAttribution } from '@/lib/attribution';
 import { USE_MOCKS } from '@/lib/env';
 import { useBrand } from '@/components/brand/brand-provider';
 import { AuthCard, AuthShell } from '@/components/public/auth-shell';
-import { countryHintFor } from '@/lib/signin-country';
+import { countryHintFor, inferSignInCountry } from '@/lib/signin-country';
 import {
   confirmPhoneCode,
   FirebasePhoneError,
@@ -206,9 +206,16 @@ export function LoginPhone() {
           className="mt-6 flex flex-col gap-4"
           onSubmit={async (e) => {
             e.preventDefault();
+            const effectiveCountry = inferSignInCountry(phone, country) ?? country;
+            if (effectiveCountry !== country) setCountry(effectiveCountry);
             const r = anyCountry
-              ? parsePhone(phone, country === 'OTHER' ? 'TZ' : country, SIGN_IN_COUNTRIES, true)
-              : parsePhone(phone, country as Country, SIGN_IN_COUNTRIES);
+              ? parsePhone(
+                  phone,
+                  effectiveCountry === 'OTHER' ? 'TZ' : effectiveCountry,
+                  SIGN_IN_COUNTRIES,
+                  true,
+                )
+              : parsePhone(phone, effectiveCountry as Country, SIGN_IN_COUNTRIES);
             if (!r.ok) {
               setError(tv(`phone.${r.error}`));
               return;
@@ -221,7 +228,7 @@ export function LoginPhone() {
               if (err instanceof FirebasePhoneError) {
                 // A local number read under the wrong country (0797… is Kenyan, not Tanzanian) fails
                 // delivery, and under reCAPTCHA ENFORCE is refused as likely SMS fraud (ADR 060).
-                const hint = countryHintFor(err.reason, phone, country);
+                const hint = countryHintFor(err.reason, phone, effectiveCountry);
                 if (hint?.kind === 'switch') {
                   setCountry(hint.country);
                   setError(t('smsTryCountry', { country: tcm(`countries.${hint.country}`) }));
@@ -342,7 +349,11 @@ export function LoginPhone() {
               label={t('phone')}
               hint={t('phoneHint')}
               value={phone}
-              onChange={setPhone}
+              onChange={(raw) => {
+                setPhone(raw);
+                const inferred = inferSignInCountry(raw, country);
+                if (inferred) setCountry(inferred);
+              }}
               error={error ?? undefined}
               name="phone"
               autoFocus={mode === 'login'}

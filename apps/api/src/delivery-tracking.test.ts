@@ -85,17 +85,18 @@ describe('delivery webhooks and fallback', () => {
     await sendAll(ev.id, t);
     const inv = ctx.whatsapp.sent[0]!;
     expect(inv.template).toMatchObject({ kind: 'invite', locale: 'sw' });
-    expect(inv.template!.params.slice(0, 3)).toEqual([
-      'Asha',
-      'Juma',
+    // universal layout (ADR 063): event title, date, link, card number
+    expect(inv.template!.params).toHaveLength(4);
+    expect(inv.template!.params.slice(0, 2)).toEqual([
+      'Harusi ya Asha & Juma',
       expect.stringMatching(/^\d+ \w+ \d{4}$/),
     ]);
-    expect(inv.template!.params[3]).toMatch(/\/s\//);
-    expect(inv.template!.params[4]).toBe(g.shortCode);
+    expect(inv.template!.params[2]).toMatch(/\/s\//);
+    expect(inv.template!.params[3]).toBe(g.shortCode);
     ctx.whatsapp.sent.length = 0;
     await delivery.sendReminders();
     expect(ctx.whatsapp.sent[0]!.template).toMatchObject({ kind: 'reminder' });
-    expect(ctx.whatsapp.sent[0]!.template!.params[2]).toBe('14');
+    expect(ctx.whatsapp.sent[0]!.template!.params[1]).toBe('14');
   });
 
   it('accepts official WhatsApp Cloud webhooks: handshake, signature and delivery statuses', async () => {

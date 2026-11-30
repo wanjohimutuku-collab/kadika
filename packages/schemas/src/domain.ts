@@ -142,6 +142,13 @@ export const EVENT_KINDS = [
       'company',
     ],
   },
+  { sw: 'Ubarikio', en: 'Confirmation', aliases: ['ubarikio', 'kipaimara', 'confirmation'] },
+  { sw: 'Mahafali', en: 'Graduation', aliases: ['mahafali', 'graduation'] },
+  {
+    sw: 'Siku ya Kuzaliwa',
+    en: 'Birthday',
+    aliases: ['siku ya kuzaliwa', 'birthday', 'bethidei', 'bethdei'],
+  },
 ] as const;
 /** Quick suggestions for the free-text "type of invitation" field; anything else may be typed. */
 export const EVENT_KIND_SUGGESTIONS = [
@@ -149,6 +156,9 @@ export const EVENT_KIND_SUGGESTIONS = [
   'Send-off',
   'Engagement',
   'Corporate Invites',
+  'Confirmation',
+  'Graduation',
+  'Birthday',
 ] as const;
 /**
  * The kind with the "of" that goes with it: "Harusi ya" but "Uchumba wa" in Swahili, because the little word
@@ -162,7 +172,8 @@ export function eventKindOf(kind: string | null | undefined, locale: 'sw' | 'en'
     return `${label} of`;
   }
   const lower = label.toLowerCase();
-  if (lower === 'uchumba') return `${label} wa`;
+  // u-class nouns (uchumba, ubarikio) take "wa"; mahafali and siku ya kuzaliwa take "ya".
+  if (lower === 'uchumba' || lower === 'ubarikio') return `${label} wa`;
   if (lower === 'kampuni') return `Mwaliko wa ${label} wa`;
   return `${label} ya`;
 }

@@ -102,7 +102,7 @@ describe('SMS routing by the number’s country (ADR 026)', () => {
 });
 
 describe('links and WhatsApp templates by event country', () => {
-  it('uses the Kenyan link domain and a one-host-field template for a Kenyan event', async () => {
+  it('uses the Kenyan link domain and the universal template for a Kenyan event', async () => {
     const { ev, t } = await setup('0711500004', 'KE');
     await addGuest(ev.id, t, { displayName: 'Wanjiru Kamau', phone: '0712345678' });
     reset();
@@ -110,19 +110,19 @@ describe('links and WhatsApp templates by event country', () => {
     const wa = ctx.whatsapp.sent[0]!;
     expect(wa.template).toMatchObject({ kind: 'invite', country: 'KE' });
     expect(wa.template!.params).toHaveLength(4);
-    expect(wa.template!.params[0]).toBe('Neema');
+    expect(wa.template!.params[0]).toMatch(/ Neema$/);
     expect(wa.template!.params[2]).toMatch(/^https:\/\/harusi\.example\.ke\/s\//);
   });
 
-  it('keeps the Tanzanian link domain and five-parameter template for a Tanzanian event', async () => {
+  it('keeps the Tanzanian link domain and the same four-parameter template for a Tanzanian event', async () => {
     const { ev, t } = await setup('0711500005', 'TZ');
     await addGuest(ev.id, t, { displayName: 'Baraka Joseph', phone: '0712345679' });
     reset();
     await send(ev.id, t);
     const wa = ctx.whatsapp.sent[0]!;
     expect(wa.template).toMatchObject({ kind: 'invite', country: 'TZ' });
-    expect(wa.template!.params).toHaveLength(5);
-    expect(wa.template!.params[3]).not.toContain('harusi.example.ke');
+    expect(wa.template!.params).toHaveLength(4);
+    expect(wa.template!.params[2]).not.toContain('harusi.example.ke');
   });
 });
 

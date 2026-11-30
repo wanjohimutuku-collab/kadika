@@ -122,6 +122,7 @@ export function LoginPhone() {
   const [busy, setBusy] = useState(false);
   const locale = useLocale();
   const recaptcha = useRef<HTMLDivElement>(null);
+  const countryPicked = useRef(false);
   const firebaseMessage = useFirebaseMessage();
 
   useEffect(() => {
@@ -206,7 +207,10 @@ export function LoginPhone() {
           className="mt-6 flex flex-col gap-4"
           onSubmit={async (e) => {
             e.preventDefault();
-            const effectiveCountry = inferSignInCountry(phone, country) ?? country;
+            const effectiveCountry =
+              !USE_MOCKS && !countryPicked.current
+                ? (inferSignInCountry(phone, country) ?? country)
+                : country;
             if (effectiveCountry !== country) setCountry(effectiveCountry);
             const r = anyCountry
               ? parsePhone(
@@ -320,7 +324,10 @@ export function LoginPhone() {
           <Select
             label={tcm('country')}
             value={country}
-            onChange={(e) => setCountry(e.target.value as Country | 'OTHER')}
+            onChange={(e) => {
+              countryPicked.current = true;
+              setCountry(e.target.value as Country | 'OTHER');
+            }}
             options={[
               ...SIGN_IN_COUNTRIES.map((c) => ({
                 value: c,
@@ -351,8 +358,10 @@ export function LoginPhone() {
               value={phone}
               onChange={(raw) => {
                 setPhone(raw);
-                const inferred = inferSignInCountry(raw, country);
-                if (inferred) setCountry(inferred);
+                if (!USE_MOCKS && !countryPicked.current) {
+                  const inferred = inferSignInCountry(raw, country);
+                  if (inferred) setCountry(inferred);
+                }
               }}
               error={error ?? undefined}
               name="phone"

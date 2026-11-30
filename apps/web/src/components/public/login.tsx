@@ -30,7 +30,7 @@ import { clearAttribution, readAttribution } from '@/lib/attribution';
 import { USE_MOCKS } from '@/lib/env';
 import { useBrand } from '@/components/brand/brand-provider';
 import { AuthCard, AuthShell } from '@/components/public/auth-shell';
-import { countryHintFor, inferSignInCountry } from '@/lib/signin-country';
+import { countryHintFor } from '@/lib/signin-country';
 import {
   confirmPhoneCode,
   FirebasePhoneError,
@@ -122,7 +122,6 @@ export function LoginPhone() {
   const [busy, setBusy] = useState(false);
   const locale = useLocale();
   const recaptcha = useRef<HTMLDivElement>(null);
-  const countryPicked = useRef(false);
   const firebaseMessage = useFirebaseMessage();
 
   useEffect(() => {
@@ -207,19 +206,22 @@ export function LoginPhone() {
           className="mt-6 flex flex-col gap-4"
           onSubmit={async (e) => {
             e.preventDefault();
-            const effectiveCountry =
-              !USE_MOCKS && !countryPicked.current
-                ? (inferSignInCountry(phone, country) ?? country)
-                : country;
-            if (effectiveCountry !== country) setCountry(effectiveCountry);
+            const trimmedPhone = phone.trim();
+            const rawForOther =
+              country === 'OTHER' &&
+              trimmedPhone &&
+              !trimmedPhone.startsWith('+') &&
+              !trimmedPhone.startsWith('00')
+                ? `+${trimmedPhone}`
+                : phone;
             const r = anyCountry
               ? parsePhone(
-                  phone,
-                  effectiveCountry === 'OTHER' ? 'TZ' : effectiveCountry,
+                  rawForOther,
+                  country === 'OTHER' ? 'TZ' : country,
                   SIGN_IN_COUNTRIES,
                   true,
                 )
-              : parsePhone(phone, effectiveCountry as Country, SIGN_IN_COUNTRIES);
+              : parsePhone(phone, country as Country, SIGN_IN_COUNTRIES);
             if (!r.ok) {
               setError(tv(`phone.${r.error}`));
               return;
@@ -230,13 +232,8 @@ export function LoginPhone() {
               await sendCode(r.e164, recaptcha.current, locale);
             } catch (err) {
               if (err instanceof FirebasePhoneError) {
-                // A local number read under the wrong country (0797… is Kenyan, not Tanzanian) fails
-                // delivery, and under reCAPTCHA ENFORCE is refused as likely SMS fraud (ADR 060).
-                const hint = countryHintFor(err.reason, phone, effectiveCountry);
-                if (hint?.kind === 'switch') {
-                  setCountry(hint.country);
-                  setError(t('smsTryCountry', { country: tcm(`countries.${hint.country}`) }));
-                } else if (hint?.kind === 'suggest') {
+                const hint = countryHintFor(err.reason, phone, country);
+                if (hint && err.reason === 'blocked') {
                   setError(
                     t('signInBlockedTryCountry', { country: tcm(`countries.${hint.country}`) }),
                   );
@@ -324,10 +321,7 @@ export function LoginPhone() {
           <Select
             label={tcm('country')}
             value={country}
-            onChange={(e) => {
-              countryPicked.current = true;
-              setCountry(e.target.value as Country | 'OTHER');
-            }}
+            onChange={(e) => setCountry(e.target.value as Country | 'OTHER')}
             options={[
               ...SIGN_IN_COUNTRIES.map((c) => ({
                 value: c,
@@ -356,13 +350,7 @@ export function LoginPhone() {
               label={t('phone')}
               hint={t('phoneHint')}
               value={phone}
-              onChange={(raw) => {
-                setPhone(raw);
-                if (!USE_MOCKS && !countryPicked.current) {
-                  const inferred = inferSignInCountry(raw, country);
-                  if (inferred) setCountry(inferred);
-                }
-              }}
+              onChange={setPhone}
               error={error ?? undefined}
               name="phone"
               autoFocus={mode === 'login'}

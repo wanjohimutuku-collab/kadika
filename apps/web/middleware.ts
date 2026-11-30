@@ -29,7 +29,9 @@ function redirect(req: NextRequest, host: string, path?: string) {
  * proxy can carry the server's listen address, so the origin comes from the forwarded or Host header.
  */
 function publicUrl(req: NextRequest, pathAndQuery: string): URL {
-  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? req.nextUrl.host;
+  const rawHost =
+    req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? req.nextUrl.host;
+  const host = rawHost.split(',')[0]!.trim();
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
   const proto = req.headers.get('x-forwarded-proto') ?? (local ? 'http' : 'https');
   return new URL(pathAndQuery, `${proto.split(',')[0]!.trim()}://${host}`);
@@ -67,8 +69,10 @@ function strictCsp(nonce: string): string {
  */
 export function middleware(req: NextRequest) {
   const p = req.nextUrl.pathname;
+  const requestHost =
+    (req.headers.get('x-forwarded-host') ?? req.headers.get('host'))?.split(',')[0]?.trim() ?? null;
 
-  const surface = surfaceOf(req.headers.get('host'), ROOT_DOMAIN);
+  const surface = surfaceOf(requestHost, ROOT_DOMAIN);
   if (surface && ROOT_DOMAIN) {
     const d = decide(surface, p);
     if (d.action === 'redirect-path') return redirect(req, hostFor(surface, ROOT_DOMAIN), d.path);
@@ -83,13 +87,13 @@ export function middleware(req: NextRequest) {
     }
     // One public host for search: www gets a permanent redirect to the bare domain, path and query kept.
     // After the surface rules, so a www request for another surface goes there in one hop.
-    const apex = canonicalHostFor(req.headers.get('host'), ROOT_DOMAIN);
+    const apex = canonicalHostFor(requestHost, ROOT_DOMAIN);
     if (apex) {
       const url = req.nextUrl.clone();
       url.protocol = 'https:';
       url.port = '';
       url.host = apex;
-      return NextResponse.redirect(url, 308);
+      return NextResponse.redirect(url, 301);
     }
   }
 

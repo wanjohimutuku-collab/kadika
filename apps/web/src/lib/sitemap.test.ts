@@ -16,9 +16,9 @@ describe('sitemaps', () => {
     expect(new Set(entries.map((e) => e.loc)).size).toBe(entries.length);
     expect(xml).toContain('<urlset ');
     expect(xml).not.toContain('<sitemapindex');
-    expect(xml).toContain('<loc>https://kadisasa.com</loc>');
+    expect(xml).toContain('<loc>https://kadisasa.com/</loc>');
     expect(xml).toContain(
-      '<xhtml:link rel="alternate" hreflang="en-TZ" href="https://kadisasa.com"/>',
+      '<xhtml:link rel="alternate" hreflang="en-TZ" href="https://kadisasa.com/"/>',
     );
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="sw-TZ" href="https://kadisasa.com/sw"/>',
@@ -30,7 +30,7 @@ describe('sitemaps', () => {
       '<xhtml:link rel="alternate" hreflang="en-UG" href="https://kadisasa.com/ug"/>',
     );
     expect(xml).toContain(
-      '<xhtml:link rel="alternate" hreflang="x-default" href="https://kadisasa.com"/>',
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://kadisasa.com/"/>',
     );
     for (const e of entries) {
       expect(new URL(e.loc).pathname, e.loc).not.toMatch(PRIVATE);

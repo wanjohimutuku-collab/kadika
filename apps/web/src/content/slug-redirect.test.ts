@@ -31,8 +31,10 @@ describe('pageBySlug', () => {
 });
 
 describe('routeSlugRedirect', () => {
-  it('301s an unprefixed SW-only slug to the EN canonical', () => {
-    expect(routeSlugRedirect('/kadi-ya-harusi-mtandaoni')).toBe('/online-wedding-invitation');
+  it('301s an unprefixed SW-only slug to /sw/<same-slug>', () => {
+    expect(routeSlugRedirect('/kadi-ya-harusi-mtandaoni')).toBe('/sw/kadi-ya-harusi-mtandaoni');
+    expect(routeSlugRedirect('/kuhusu')).toBe('/sw/kuhusu');
+    expect(routeSlugRedirect('/kadi-za-mwaliko-biashara')).toBe('/sw/kadi-za-mwaliko-biashara');
   });
 
   it('301s /sw/<EN-only slug> to the SW canonical', () => {

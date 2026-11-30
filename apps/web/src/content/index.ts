@@ -93,10 +93,10 @@ export function pageBySlug(
 }
 
 /**
- * Permanent-redirect target for a TZ path whose slug is the wrong locale's variant:
- *   - `/<slug-sw>` where the page's EN slug differs → `/<slug-en>` (EN is the default edition)
+ * Permanent-redirect target for a TZ path whose slug is missing `/sw/` or uses the wrong locale's variant:
+ *   - `/<slug-sw>` where the page's EN slug differs → `/sw/<slug-sw>` (old Swahili root address)
  *   - `/sw/<slug-en>` where the page's SW slug differs → `/sw/<slug-sw>`
- * Returns `null` when the path is already canonical, the home, a `/ke` path, or unknown.
+ * Returns `null` when the path is already canonical, the home, a `/ke` or `/ug` path, or unknown.
  */
 export function routeSlugRedirect(path: string): string | null {
   if (path === '/' || path === '/sw' || path.startsWith('/ke') || path.startsWith('/ug'))
@@ -108,7 +108,7 @@ export function routeSlugRedirect(path: string): string | null {
   if (!match) return null;
   if (match.page.slug === match.page.slugEn) return null;
   if (sw && match.matchedLocale === 'en') return `/sw/${match.page.slug}`;
-  if (!sw && match.matchedLocale === 'sw') return `/${match.page.slugEn}`;
+  if (!sw && match.matchedLocale === 'sw') return `/sw/${match.page.slug}`;
   return null;
 }
 

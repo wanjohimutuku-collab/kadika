@@ -11,16 +11,16 @@ created in Swahili (`sw`) and English (`en`) under the same name; the API picks 
 
 ## The 8 templates (16 with both languages)
 
-| Name                    | Kind         | Category       | Image header | Env var(s)                                                    |
-| ----------------------- | ------------ | -------------- | ------------ | ------------------------------------------------------------- |
-| `kadisasa_card`         | invite       | Utility        | yes          | `WHATSAPP_TEMPLATE_INVITE`                                    |
-| `kadisasa_reminder`     | reminder     | Utility        | yes          | `WHATSAPP_TEMPLATE_REMINDER`                                  |
-| `kadisasa_card_ke`      | invite       | Utility        | yes          | `WHATSAPP_TEMPLATE_INVITE_KE`                                 |
-| `kadisasa_reminder_ke`  | reminder     | Utility        | yes          | `WHATSAPP_TEMPLATE_REMINDER_KE`                               |
-| `kadisasa_pledge`       | pledge       | Utility        | no           | `WHATSAPP_TEMPLATE_PLEDGE`, `WHATSAPP_TEMPLATE_PLEDGE_KE`     |
-| `kadisasa_contribution` | contribution | Utility        | yes          | `WHATSAPP_TEMPLATE_CONTRIBUTION`, `..._CONTRIBUTION_KE`       |
-| `kadisasa_memories`     | memories     | Utility        | no           | `WHATSAPP_TEMPLATE_MEMORIES`, `WHATSAPP_TEMPLATE_MEMORIES_KE` |
-| `kadisasa_otp`          | otp          | Authentication | no           | `WHATSAPP_TEMPLATE_OTP`, `WHATSAPP_TEMPLATE_OTP_KE`           |
+| Name                          | Kind         | Category       | Image header | Env var(s)                                                    |
+| ----------------------------- | ------------ | -------------- | ------------ | ------------------------------------------------------------- |
+| `kadisasa_card_image`         | invite       | Utility        | yes          | `WHATSAPP_TEMPLATE_INVITE`                                    |
+| `kadisasa_reminder_image`     | reminder     | Utility        | yes          | `WHATSAPP_TEMPLATE_REMINDER`                                  |
+| `kadisasa_card_ke`            | invite       | Utility        | yes          | `WHATSAPP_TEMPLATE_INVITE_KE`                                 |
+| `kadisasa_reminder_ke`        | reminder     | Utility        | yes          | `WHATSAPP_TEMPLATE_REMINDER_KE`                               |
+| `kadisasa_pledge`             | pledge       | Utility        | no           | `WHATSAPP_TEMPLATE_PLEDGE`, `WHATSAPP_TEMPLATE_PLEDGE_KE`     |
+| `kadisasa_contribution_image` | contribution | Utility        | yes          | `WHATSAPP_TEMPLATE_CONTRIBUTION`, `..._CONTRIBUTION_KE`       |
+| `kadisasa_memories`           | memories     | Marketing      | no           | `WHATSAPP_TEMPLATE_MEMORIES`, `WHATSAPP_TEMPLATE_MEMORIES_KE` |
+| `kadisasa_otp`                | otp          | Authentication | no           | `WHATSAPP_TEMPLATE_OTP`, `WHATSAPP_TEMPLATE_OTP_KE`           |
 
 Only invite and reminder differ by country: Tanzania sends two host names, Kenya one `hosts` field
 (ADR 026). Pledge, contribution, memories and OTP have the same parameters in both countries, so one
@@ -31,15 +31,15 @@ uses only its own list, and an empty entry there means plain text, then SMS.
 
 Order must match `apps/api/src/services/delivery.ts` and `auth/otp.ts`.
 
-**invite** (TZ, `kadisasa_card`): {{1}} host A, {{2}} host B, {{3}} date, {{4}} card link, {{5}} card number
+**invite** (TZ, `kadisasa_card_image`): {{1}} host A, {{2}} host B, {{3}} date, {{4}} card link, {{5}} card number
 
-- sw: Kadi yako ya mwaliko wa sherehe ya {{1}} na {{2}} tarehe {{3}} iko tayari. Ifungue hapa: {{4}} Namba ya kadi yako ni {{5}}. Ionyeshe getini siku ya sherehe.
-- en: Your invitation card for the celebration of {{1}} and {{2}} on {{3}} is ready. Open it here: {{4}} Your card number is {{5}}. Show it at the entrance on the day.
+- sw: Taarifa ya kadi yako: kadi yako ya mwaliko wa sherehe ya {{1}} na {{2}} ya tarehe {{3}} imetolewa. Iangalie hapa: {{4}} Kumbukumbu ya kadi: {{5}}. Asante.
+- en: Your card update: your invitation card for the celebration of {{1}} and {{2}} on {{3}} has been issued. View it here: {{4}} Card reference: {{5}}. Thank you.
 
-**reminder** (TZ): {{1}} host A, {{2}} host B, {{3}} days left, {{4}} card link, {{5}} card number
+**reminder** (TZ, `kadisasa_reminder_image`): {{1}} host A, {{2}} host B, {{3}} days left, {{4}} card link, {{5}} card number
 
-- sw: Ukumbusho: sherehe ya {{1}} na {{2}} imebaki siku {{3}}. Kadi yako ya mwaliko: {{4}} Namba ya kadi: {{5}}. Tunakusubiri.
-- en: Reminder: the celebration of {{1}} and {{2}} is in {{3}} days. Your invitation card: {{4}} Card number: {{5}}. We look forward to seeing you.
+- sw: Taarifa ya kadi yako: kadi yako ya mwaliko wa sherehe ya {{1}} na {{2}} itatumika baada ya siku {{3}}. Iangalie hapa: {{4}} Kumbukumbu ya kadi: {{5}}. Asante.
+- en: Your card update: your invitation card for the celebration of {{1}} and {{2}} will be used in {{3}} days. View it here: {{4}} Card reference: {{5}}. Thank you.
 
 **invite_ke** (`kadisasa_card_ke`): {{1}} hosts, {{2}} date, {{3}} card link, {{4}} card number
 
@@ -56,15 +56,15 @@ Order must match `apps/api/src/services/delivery.ts` and `auth/otp.ts`.
 - sw: Habari {{1}}, huu ni ukumbusho wa ahadi yako ya mchango kwa sherehe ya {{2}}. Ahadi: {{3}}. Salio: {{4}}. Angalia kadi yako hapa: {{5}} Asante kwa mchango wako.
 - en: Hello {{1}}, this is a reminder of your pledge to the celebration of {{2}}. Pledged: {{3}}. Balance: {{4}}. View your card here: {{5}} Thank you for your support.
 
-**contribution**: {{1}} hosts, {{2}} sender or committee, {{3}} card link
+**contribution** (`kadisasa_contribution_image`): {{1}} hosts, {{2}} sender or committee, {{3}} card link
 
-- sw: Habari! Unakaribishwa kuchangia sherehe ya {{1}}. Mwaliko huu umetumwa na {{2}}. Fungua kadi yako ya mchango hapa: {{3}} Asante.
-- en: Hello! You are invited to contribute to the celebration of {{1}}. This invitation is sent by {{2}}. Open your contribution card here: {{3}} Thank you.
+- sw: Taarifa ya kadi yako: kadi yako ya mchango kwa sherehe ya {{1}} imetumwa na {{2}}. Iangalie hapa: {{3}} Asante.
+- en: Your card update: your contribution card for the celebration of {{1}} has been sent by {{2}}. View it here: {{3}} Thank you.
 
 **memories** (ADR 050): {{1}} hosts, {{2}} link
 
-- sw: Habari! {{1}} wameshiriki nawe kumbukumbu za sherehe yao. Ziangalie hapa: {{2}} Asante kwa kuwa sehemu ya siku yao.
-- en: Hello! {{1}} have shared memories of their celebration with you. See them here: {{2}} Thank you for being part of their day.
+- sw: Taarifa ya kadi yako: picha za sherehe ya {{1}} uliyoalikwa zimewekwa. Ziangalie hapa: {{2}} Asante.
+- en: Your card update: photos from the celebration of {{1}} you were invited to have been posted. View them here: {{2}} Thank you.
 
 **otp**: {{1}} 6-digit code. Authentication templates use Meta's fixed wording ("{{1}} is your
 verification code", security note, "expires in 5 minutes" to match `CODE_TTL_MS`) and a copy-code

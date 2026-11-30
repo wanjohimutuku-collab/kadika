@@ -10,7 +10,7 @@ import { USE_MOCKS } from '@/lib/env';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('pay');
-  return { title: t('title') };
+  return { title: t('title'), robots: { index: false, follow: false } };
 }
 
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {

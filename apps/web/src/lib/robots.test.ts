@@ -71,26 +71,36 @@ describe('robots.txt', () => {
     '/app',
     '/app/events',
     '/ops',
-    '/c/abc',
-    '/s/KH4826',
-    '/k',
-    '/en/k',
-    '/sw/k',
+    '/dev',
     '/login',
     '/sw/login',
-    '/sw/jaribu',
     '/gate-join',
     '/gate-join/1234',
     '/api/x',
+    '/jaribu?names=Asha',
+    '/en/jaribu?names=Asha',
+    '/sw/jaribu?names=Asha',
   ])('keeps %s out', (path) => {
     expect(allowed(rulesFor('Googlebot'), path)).toBe(false);
     expect(allowed(rulesFor('*'), path)).toBe(false);
   });
 
-  it.each(['/ke', '/ke/privacy', '/kuhusu', '/kadi-ya-harusi-mtandaoni', '/en/kuhusu'])(
-    'does not block %s by prefix',
-    (path) => {
-      expect(allowed(rulesFor('*'), path)).toBe(true);
-    },
-  );
+  it.each([
+    '/ke',
+    '/ke/privacy',
+    '/kuhusu',
+    '/kadi-ya-harusi-mtandaoni',
+    '/en/kuhusu',
+    '/jaribu',
+    '/en/jaribu',
+    '/sw/jaribu',
+    '/c/abc',
+    '/s/KH4826',
+    '/k',
+    '/en/k',
+    '/sw/k',
+  ])('does not block %s', (path) => {
+    expect(allowed(rulesFor('Googlebot'), path)).toBe(true);
+    expect(allowed(rulesFor('*'), path)).toBe(true);
+  });
 });

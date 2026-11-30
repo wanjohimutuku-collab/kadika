@@ -1,11 +1,11 @@
 /**
- * Sign-in code settings that admin staff edit in /ops/settings (ADR 049):
+ * Sign-in code settings that admin staff edit in /ops/settings (ADR 049): who sends login codes, and
  * the Firebase project for Firebase Phone Auth (ADR 048). Same shape as the payment settings (ADR 036).
  */
 import type { ProviderField } from './messaging-settings';
 
-/** `firebase`: Firebase Phone Auth is the only login OTP provider. */
-export const SIGNIN_PROVIDERS = ['firebase'] as const;
+/** `sms`: our own code through the SMS route. `firebase`: Firebase Phone Auth. */
+export const SIGNIN_PROVIDERS = ['sms', 'firebase'] as const;
 export type SignInProvider = (typeof SIGNIN_PROVIDERS)[number];
 
 /**
@@ -23,11 +23,11 @@ export const FIREBASE_FIELDS = [
 ] as const satisfies readonly ProviderField[];
 
 export interface SignInSettingsView {
-  /** The provider in use (`firebase`). */
+  /** The provider saved (or from the environment). */
   provider: SignInProvider;
-  /** The active provider (`firebase`). */
+  /** The provider in use right now: `sms` when `AUTH_FORCE_SMS` overrides a saved `firebase`. */
   active: SignInProvider;
-  /** Deprecated wire field retained for compatibility; always `false` (Firebase is always enforced). */
+  /** `AUTH_FORCE_SMS=1` on the API: the break-glass that keeps codes on SMS whatever is saved. */
   forcedSms: boolean;
   /** `database`: saved in /ops. `environment`: nothing saved yet, the env variables are in use. */
   source: 'database' | 'environment';

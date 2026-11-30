@@ -41,15 +41,15 @@ beforeEach(async () => {
   repo.getAuthConfig.mockResolvedValue({
     otpProvider: 'firebase',
     firebase: { projectId: 'p', apiKey: 'k', authDomain: 'p.firebaseapp.com', appId: 'a' },
-    smsCountries: [],
+    smsCountries: ['TZ'],
   });
   repo.startFirebaseSignIn.mockResolvedValue({ phone: PHONE });
   repo.requestOtp.mockResolvedValue({ resendAfterSeconds: 30 });
   (await loadMod()).resetAuthConfigCache();
 });
 
-describe('Firebase-only phone sign-in for mobile', () => {
-  it('uses Firebase Phone Auth and never calls requestOtp', async () => {
+describe('mobile phone sign-in with NextSMS fallback (ADR 048 / 061)', () => {
+  it('uses Firebase Phone Auth when native Firebase succeeds', async () => {
     const { startPhoneSignIn } = await loadMod();
     signInWithPhoneNumber.mockResolvedValue({ confirm: vi.fn() });
     expect(await startPhoneSignIn(PHONE, 'sw')).toBe('firebase');
@@ -63,37 +63,30 @@ describe('Firebase-only phone sign-in for mobile', () => {
     expect(repo.requestOtp).not.toHaveBeenCalled();
   });
 
-  it('throws update_app without falling back to SMS when native Firebase is missing', async () => {
+  it('falls back to our own SMS code when native Firebase is unavailable', async () => {
     getAuth.mockImplementation(() => {
       throw new Error('No Firebase App');
     });
+    const { startPhoneSignIn } = await loadMod();
+    expect(await startPhoneSignIn(PHONE, 'sw')).toBe('sms');
+    expect(repo.requestOtp).toHaveBeenCalledWith(PHONE, { fallback: true, language: 'sw' });
+  });
+
+  it('falls back to our own SMS code when Firebase refuses, except on invalid_phone', async () => {
     const { startPhoneSignIn, FirebasePhoneError } = await loadMod();
+    signInWithPhoneNumber.mockRejectedValueOnce({ code: 'auth/error-code:-39' });
+    expect(await startPhoneSignIn(PHONE, 'en')).toBe('sms');
+    expect(repo.requestOtp).toHaveBeenCalledWith(PHONE, { fallback: true, language: 'en' });
+
+    signInWithPhoneNumber.mockRejectedValueOnce({ code: 'auth/invalid-phone-number' });
     const err = await startPhoneSignIn(PHONE, 'sw').catch((e) => e);
     expect(err).toBeInstanceOf(FirebasePhoneError);
-    expect(err).toMatchObject({ reason: 'update_app' });
-    expect(repo.requestOtp).not.toHaveBeenCalled();
+    expect(err).toMatchObject({ reason: 'invalid_phone' });
   });
 
-  it('maps Firebase errors without falling back to SMS', async () => {
-    const { startPhoneSignIn, FirebasePhoneError } = await loadMod();
-    for (const [code, reason] of [
-      ['auth/error-code:-39', 'undeliverable'],
-      ['auth/too-many-requests', 'too_many'],
-      ['auth/invalid-phone-number', 'invalid_phone'],
-      ['auth/invalid-app-credential', 'blocked'],
-      ['auth/unknown', 'failed'],
-    ] as const) {
-      signInWithPhoneNumber.mockRejectedValueOnce({ code });
-      const err = await startPhoneSignIn(PHONE, 'sw').catch((e) => e);
-      expect(err).toBeInstanceOf(FirebasePhoneError);
-      expect(err).toMatchObject({ reason });
-      expect(repo.requestOtp).not.toHaveBeenCalled();
-    }
-  });
-
-  it('rejects loadAuthConfig on error instead of falling back to sms', async () => {
+  it('falls back to sms auth config when getAuthConfig fails', async () => {
     repo.getAuthConfig.mockRejectedValueOnce(new Error('network error'));
     const { loadAuthConfig } = await loadMod();
-    await expect(loadAuthConfig()).rejects.toThrow('network error');
+    expect(await loadAuthConfig()).toEqual({ otpProvider: 'sms' });
   });
 });

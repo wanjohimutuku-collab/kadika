@@ -87,15 +87,30 @@ describe('host referral loop & attribution (Prompt 8 & 9)', () => {
     expect(refCode).toMatch(/^KS[A-Z0-9]{6}$/);
 
     // New account signing up with guest_card UTMs + valid referral code
-    const verified = await loginAs(ctx, '+255712000102', {
-      utmSource: 'guest_card',
-      utmMedium: 'referral',
-      utmCampaign: 'harusi',
-      referrerHost: 'https://www.google.com/search?q=kadi+sasa',
-      referralCode: refCode,
+    const req = await api(ctx, 'POST', '/v1/auth/otp/request', {
+      body: { phone: '+255712000102' },
     });
+    const smsBody = ctx.whatsapp.lastTo('+255712000102') ?? ctx.sms.lastTo('+255712000102');
+    const code = /(\d{6})/.exec(smsBody ?? '')![1]!;
+    const verified = await api(ctx, 'POST', '/v1/auth/otp/verify', {
+      body: {
+        phone: req.body!.phone,
+        code,
+        attribution: {
+          utmSource: 'guest_card',
+          utmMedium: 'referral',
+          utmCampaign: 'harusi',
+          referrerHost: 'https://www.google.com/search?q=kadi+sasa',
+          referralCode: refCode,
+        },
+      },
+    });
+    expect(verified.status).toBe(200);
 
-    const [referredUser] = await ctx.db.select().from(users).where(eq(users.id, verified.user.id));
+    const [referredUser] = await ctx.db
+      .select()
+      .from(users)
+      .where(eq(users.id, verified.body!.user.id));
     expect(referredUser!.referredByUserId).toBe(referrer.user.id);
     expect(referredUser!.signupUtmSource).toBe('guest_card');
     expect(referredUser!.signupUtmMedium).toBe('referral');
@@ -123,11 +138,19 @@ describe('host referral loop & attribution (Prompt 8 & 9)', () => {
     const referrerEvent = await createEvent(ctx, referrer.accessToken, { status: 'active' });
 
     // Referred host signs up using refCode
-    const v = await loginAs(ctx, '+255712000202', {
-      utmSource: 'guest_card',
-      referralCode: refCode,
+    const req = await api(ctx, 'POST', '/v1/auth/otp/request', {
+      body: { phone: '+255712000202' },
     });
-    const referredToken = v.accessToken;
+    const msg = ctx.whatsapp.lastTo('+255712000202') ?? ctx.sms.lastTo('+255712000202');
+    const code = /(\d{6})/.exec(msg ?? '')![1]!;
+    const v = await api(ctx, 'POST', '/v1/auth/otp/verify', {
+      body: {
+        phone: req.body!.phone,
+        code,
+        attribution: { utmSource: 'guest_card', referralCode: refCode },
+      },
+    });
+    const referredToken = v.body!.accessToken as string;
     const referredEvent = await createEvent(ctx, referredToken);
 
     // 19 paid cards is below threshold -> no reward
@@ -175,7 +198,7 @@ describe('host referral loop & attribution (Prompt 8 & 9)', () => {
     const rewardsAfter = await ctx.db.select().from(referralRewards);
     expect(rewardsAfter).toHaveLength(1);
     expect(rewardsAfter[0]!.referrerUserId).toBe(referrer.user.id);
-    expect(rewardsAfter[0]!.referredUserId).toBe(v.user.id);
+    expect(rewardsAfter[0]!.referredUserId).toBe(v.body!.user.id);
     expect(rewardsAfter[0]!.cardsAwarded).toBe(12);
     expect(rewardsAfter[0]!.status).toBe('credited');
     expect(rewardsAfter[0]!.creditedEventId).toBe(referrerEvent.id);
@@ -215,8 +238,19 @@ describe('host referral loop & attribution (Prompt 8 & 9)', () => {
     const meReferrer = await api(ctx, 'GET', '/v1/me', { token: referrer.accessToken });
     const refCode = meReferrer.body!.referralCode as string;
 
-    const v = await loginAs(ctx, '+255712000302', { referralCode: refCode });
-    const referredToken = v.accessToken;
+    const req = await api(ctx, 'POST', '/v1/auth/otp/request', {
+      body: { phone: '+255712000302' },
+    });
+    const msg = ctx.whatsapp.lastTo('+255712000302') ?? ctx.sms.lastTo('+255712000302');
+    const code = /(\d{6})/.exec(msg ?? '')![1]!;
+    const v = await api(ctx, 'POST', '/v1/auth/otp/verify', {
+      body: {
+        phone: req.body!.phone,
+        code,
+        attribution: { referralCode: refCode },
+      },
+    });
+    const referredToken = v.body!.accessToken as string;
     const referredEvent = await createEvent(ctx, referredToken);
     await seedPaidAndGeneratedCards(ctx, referredEvent.id, 20, false);
 

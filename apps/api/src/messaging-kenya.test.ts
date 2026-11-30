@@ -43,23 +43,35 @@ const reset = () => {
 };
 
 describe('SMS routing by the number’s country (ADR 026)', () => {
-  it('refuses legacy OTP SMS routes for both Kenya and Tanzania and signs both in via Firebase', async () => {
+  it('sends the sign-in code through the route of the number’s own country when WhatsApp falls back to SMS', async () => {
     reset();
-    const keOtp = await api(ctx, 'POST', '/v1/auth/otp/request', {
-      body: { phone: '+254733000222' },
-    });
-    const tzOtp = await api(ctx, 'POST', '/v1/auth/otp/request', {
-      body: { phone: '0711500001' },
-    });
-    expect(keOtp.status).toBe(409);
-    expect(tzOtp.status).toBe(409);
-    expect(ctx.smsKe.sent).toHaveLength(0);
-    expect(ctx.sms.sent).toHaveLength(0);
+    ctx.fail.wa = () => true;
+    try {
+      await loginAs(ctx, '+254733000222');
+      await loginAs(ctx, '0711500001');
+    } finally {
+      ctx.fail.wa = () => false;
+    }
+    expect(ctx.smsKe.sent.map((m) => m.to)).toEqual(['+254733000222']);
+    expect(ctx.smsKe.sent[0]!.body).toMatch(/Your Kadi Sasa verification code is \d{6}/);
+    expect(ctx.sms.sent.map((m) => m.to)).toEqual(['+255711500001']);
+    expect(ctx.sms.sent[0]!.body).toMatch(/Namba yako ya uthibitisho/);
+  });
 
-    const keSession = await loginAs(ctx, '+254733000222');
-    const tzSession = await loginAs(ctx, '0711500001');
-    expect(keSession.user.phoneE164).toBe('+254733000222');
-    expect(tzSession.user.phoneE164).toBe('+255711500001');
+  it('refuses a sign-in code for a country with no SMS route instead of using another one', async () => {
+    const saved = ctx.deps.smsByCountry!.KE;
+    delete ctx.deps.smsByCountry!.KE;
+    try {
+      reset();
+      const r = await api(ctx, 'POST', '/v1/auth/otp/request', {
+        body: { phone: '+254733000333' },
+      });
+      expect(r.status).toBe(503);
+      expect(r.body?.error.details.reason).toBe('sms_route_missing');
+      expect(ctx.sms.sent).toHaveLength(0);
+    } finally {
+      ctx.deps.smsByCountry!.KE = saved;
+    }
   });
 
   it('routes each invitation by the guest’s number, whatever the event country', async () => {

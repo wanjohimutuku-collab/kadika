@@ -87,9 +87,8 @@ export interface User {
 }
 
 /**
- * Which sign-in flow to use (GET /v1/auth/config, ADR 048). The real API always returns `firebase`
- * (with `smsCountries: []`) so clients get the code from Firebase Phone Auth and trade the Firebase
- * ID token for a session. `sms` is returned only by `MockRepository` when `USE_MOCKS` is enabled.
+ * Which sign-in flow to use (GET /v1/auth/config, ADR 048). `firebase`: the client gets the code from
+ * Firebase Phone Auth and trades the Firebase ID token for a session. The web values are public.
  */
 export type AuthConfig =
   | { otpProvider: 'sms' }
@@ -102,7 +101,7 @@ export type AuthConfig =
         appId: string | null;
       };
       anyCountry?: boolean;
-      /** Legacy field; always `[]` from the real API because all countries use Firebase. */
+      /** Numbers from these countries get our own SMS code (`requestOtp`), not Firebase's. */
       smsCountries?: string[];
     };
 

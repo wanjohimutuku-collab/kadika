@@ -1,4 +1,4 @@
-import type { Country } from '@harusi/schemas/country';
+import { SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
 
 export interface Config {
   databaseUrl: string;
@@ -128,12 +128,12 @@ export interface Config {
   /** SMS + WhatsApp messages in 24 hours above which an alert is reported (spend guard; 0 = off). */
   messageDailyAlert: number;
   /**
-   * Who sends sign-in codes (ADR 048): always Firebase Phone Auth. Our SMS routes carry only
-   * transactional messages (invitations, reminders, pledge/contribution messages, and test messages).
+   * Who sends sign-in codes (ADR 048): `sms` is our own code through the SMS route; `firebase` is
+   * Firebase Phone Auth, and our SMS routes then carry only transactional messages.
    */
-  authOtpProvider: 'firebase';
-  /** Legacy flag retained on Config for shape compatibility; always `false` (Firebase is enforced). */
-  authForceSms: false;
+  authOtpProvider: 'sms' | 'firebase';
+  /** Break-glass (ADR 049): codes go by SMS whatever is saved in /ops, e.g. while Firebase is broken. */
+  authForceSms: boolean;
   /**
    * Firebase projects staff may save in /ops (`FIREBASE_ALLOWED_PROJECT_IDS`, comma-separated). The
    * project vouches for phone numbers, so whoever picks it can sign in as anyone; with a list here a
@@ -149,8 +149,21 @@ export interface Config {
   } | null;
   /** Whether Firebase Phone Auth accepts phone numbers from any country worldwide. */
   firebaseAnyCountry: boolean;
-  /** Legacy field; always `[]` because all countries sign in via Firebase. */
-  authSmsCountries: Country[];
+  /**
+   * Countries whose numbers sign in with our own SMS code (their SMS route, NextSMS for Tanzania) even
+   * while Firebase is the provider (`AUTH_SMS_COUNTRIES`, comma-separated, default `TZ`; `none` for
+   * Firebase everywhere). Firebase refuses or throttles many Tanzanian numbers (error 39).
+   */
+  authSmsCountries?: Country[];
+}
+
+/** `AUTH_SMS_COUNTRIES`: unset means Tanzania; `none` (or empty) means Firebase for every country. */
+function smsCountriesOf(raw: string | undefined): Country[] {
+  if (raw === undefined) return ['TZ'];
+  return raw
+    .split(',')
+    .map((c) => c.trim().toUpperCase())
+    .filter((c): c is Country => (SIGN_IN_COUNTRIES as readonly string[]).includes(c));
 }
 
 function boolFlag(raw: string | undefined): boolean {
@@ -191,10 +204,11 @@ export function loadConfig(input: Record<string, string | undefined> = process.e
     throw new Error('JWT_SECRET and KEY_ENC_SECRET must be set to real secrets in production');
   }
   if (jwtSecret.length < 16) throw new Error('JWT_SECRET must be at least 16 characters');
-  // All sign-in OTPs are sent exclusively via Firebase Phone Auth. Legacy AUTH_OTP_PROVIDER,
-  // AUTH_FORCE_SMS, and AUTH_SMS_COUNTRIES env vars are ignored; Firebase config may live in env
-  // or in the database (signin_settings, loaded after loadConfig() in index.ts).
-  const authOtpProvider = 'firebase' as const;
+  const authOtpProvider = env.AUTH_OTP_PROVIDER ?? 'sms';
+  if (authOtpProvider !== 'sms' && authOtpProvider !== 'firebase')
+    throw new Error('AUTH_OTP_PROVIDER must be sms or firebase');
+  if (authOtpProvider === 'firebase' && !env.FIREBASE_PROJECT_ID)
+    throw new Error('AUTH_OTP_PROVIDER=firebase needs FIREBASE_PROJECT_ID');
   const africasTalking =
     env.AT_USERNAME && env.AT_API_KEY
       ? {
@@ -329,12 +343,12 @@ export function loadConfig(input: Record<string, string | undefined> = process.e
     otpGlobalHourlyLimit: num(env, 'OTP_GLOBAL_HOURLY_LIMIT', 500, 1),
     messageDailyAlert: num(env, 'MESSAGE_DAILY_ALERT', 5000),
     authOtpProvider,
-    authForceSms: false,
+    authForceSms: env.AUTH_FORCE_SMS === '1' || env.AUTH_FORCE_SMS === 'true',
     firebaseAllowedProjectIds: (env.FIREBASE_ALLOWED_PROJECT_IDS ?? '')
       .split(',')
       .map((p) => p.trim())
       .filter(Boolean),
-    authSmsCountries: [],
+    authSmsCountries: smsCountriesOf(env.AUTH_SMS_COUNTRIES),
     firebaseAnyCountry:
       env.FIREBASE_ANY_COUNTRY === '1' ||
       env.FIREBASE_ANY_COUNTRY === 'true' ||

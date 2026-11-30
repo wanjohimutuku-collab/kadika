@@ -7,6 +7,7 @@ import type { SignupAttribution } from '@harusi/api-client';
 import type { Deps } from '../context';
 import { ApiError } from '../errors';
 import { ensureUserReferralCode, ReferralService } from '../services/referrals';
+import { signInOf, smsSignInCountry } from '../services/signin-settings';
 import { verifyFirebaseIdToken } from './firebase';
 import { OtpService } from './otp';
 import { StaffTotpService } from './staff-totp';
@@ -67,29 +68,36 @@ export class AuthService {
   }
 
   /**
-   * Legacy SMS/WhatsApp OTP endpoints are disabled: all sign-in OTPs are sent exclusively via
-   * Firebase Phone Auth.
+   * `fallback`: the client tried Firebase and Firebase would not send (e.g. its 503 "error 39"
+   * anti-abuse refusal for Tanzanian numbers), so our own SMS code is sent instead. It spends the
+   * same login-code budget, so it opens no cheaper path than the SMS flow itself.
+   * `language`: the language the visitor has the site or app in; the SMS is written in it.
    */
-  async requestOtp(
-    _phoneInput: string,
-    _fallback = false,
-    _language?: 'sw' | 'en',
-    _client?: string,
-  ): Promise<{ phone: string; resendAfterSeconds: number; channel: 'sms' | 'whatsapp' }> {
-    throw new ApiError('conflict', 'Sign-in codes are sent by Firebase', {
-      reason: 'use_firebase',
-    });
+  async requestOtp(phoneInput: string, fallback = false, language?: 'sw' | 'en', client?: string) {
+    const phone = parsePhone(phoneInput, 'TZ', SIGN_IN_COUNTRIES);
+    // With Firebase Phone Auth the code comes from Firebase; our SMS routes carry login codes only for
+    // the countries that sign in by SMS (`AUTH_SMS_COUNTRIES`, Tanzania by default).
+    if (
+      signInOf(this.deps).provider === 'firebase' &&
+      !fallback &&
+      !smsSignInCountry(this.deps, phone)
+    )
+      throw new ApiError('conflict', 'Sign-in codes are sent by Firebase', {
+        reason: 'use_firebase',
+      });
+    const res = await this.otp.request(phone, language, client);
+    return { phone, ...res };
   }
 
   async verifyOtp(
-    _phoneInput: string,
-    _code: string,
-    _client?: string,
-    _attribution?: SignupAttribution,
+    phoneInput: string,
+    code: string,
+    client?: string,
+    attribution?: SignupAttribution,
   ): Promise<AuthResult | StaffChallengeResult> {
-    throw new ApiError('conflict', 'Sign-in codes are sent by Firebase', {
-      reason: 'use_firebase',
-    });
+    const phone = parsePhone(phoneInput, 'TZ', SIGN_IN_COUNTRIES);
+    this.otp.verify(phone, code, client);
+    return this.signIn(phone, attribution);
   }
 
   /** Firebase Phone Auth (ADR 048): the verified number from the ID token signs in like an SMS code. */

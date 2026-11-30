@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { isRepositoryError } from '@harusi/api-client';
-import { SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
+import { countryOfE164, SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
 import { parsePhone } from '@/lib/country';
 import type { Locale } from '@harusi/i18n';
 import { SiteLink as Link } from '@/components/site/site-link';
@@ -42,6 +42,8 @@ import {
 } from '@/lib/firebase-phone';
 
 const PHONE_KEY = 'harusi.login.phone';
+/** How the pending code was sent (`sms` or `firebase`), so the code page checks it the same way. */
+const CHANNEL_KEY = 'harusi.login.channel';
 const DRAFT_NAME_KEY = 'harusi.login.draftName';
 const OCCASION_KEY = 'harusi.login.occasion';
 const MODE_KEY = 'harusi.login.mode';
@@ -59,21 +61,42 @@ const OCCASIONS: ReadonlyArray<{
   { id: 'corporate', labelKey: 'occasionCorporate', icon: Briefcase },
 ];
 
+/** True when `phone` gets our own SMS code: SMS sign-in, or a country the API keeps on SMS (Tanzania). */
+async function usesOwnSms(phone: string): Promise<boolean> {
+  if (USE_MOCKS) return true;
+  const cfg = await loadAuthConfig().catch(() => null);
+  if (!cfg) return false;
+  if (cfg.otpProvider === 'sms') return true;
+  const country = countryOfE164(phone);
+  return !!country && (cfg.smsCountries ?? []).includes(country);
+}
+
 /**
- * Sends the sign-in code exclusively via Firebase Phone Auth (ADR 048). Mock mode (`USE_MOCKS`)
- * still uses the mock repository's SMS flow so E2E and Storybook work without Firebase.
+ * Sends the sign-in code. Tanzanian numbers (the API's `smsCountries`) and `otpProvider === 'sms'`
+ * get our own SMS code through NextSMS; other numbers go through Firebase Phone Auth (ADR 048).
+ * Mock mode always uses the mock SMS flow so E2E and Storybook work without Firebase.
  */
 async function sendCode(
   phone: string,
   recaptcha: HTMLElement | null,
   locale: string,
 ): Promise<'firebase' | 'sms'> {
-  if (USE_MOCKS) {
-    await getRepository().requestOtp(phone, { language: locale === 'en' ? 'en' : 'sw' });
+  if (await usesOwnSms(phone)) {
+    try {
+      await getRepository().requestOtp(phone, { language: locale === 'en' ? 'en' : 'sw' });
+    } catch (err) {
+      // A code already on its way still counts as sent: the code page takes it from here.
+      if (isRepositoryError(err) && err.code === 'rate_limited')
+        sessionStorage.setItem(CHANNEL_KEY, 'sms');
+      throw err;
+    }
+    sessionStorage.setItem(CHANNEL_KEY, 'sms');
     return 'sms';
   }
   if (!recaptcha) throw new FirebasePhoneError('failed');
-  return startPhoneSignIn(phone, recaptcha, locale);
+  const via = await startPhoneSignIn(phone, recaptcha, locale);
+  sessionStorage.setItem(CHANNEL_KEY, via);
+  return via;
 }
 
 function useFirebaseMessage() {
@@ -443,7 +466,7 @@ export function LoginOtp() {
     ) {
       setOccasion(storedOccasion);
     }
-    if (USE_MOCKS) return;
+    if (USE_MOCKS || sessionStorage.getItem(CHANNEL_KEY) === 'sms') return;
     // The Firebase code lives in this tab only: after a reload the visitor asks for a new one.
     if (!hasPendingCode(p)) router.replace('/login');
     else setFirebase(true);
@@ -468,6 +491,7 @@ export function LoginOtp() {
         ? await getRepository().signInWithFirebase(await confirmPhoneCode(value), attribution)
         : await getRepository().verifyOtp(phone, value, attribution);
       sessionStorage.removeItem(PHONE_KEY);
+      sessionStorage.removeItem(CHANNEL_KEY);
       sessionStorage.removeItem(DRAFT_NAME_KEY);
       sessionStorage.removeItem(OCCASION_KEY);
       sessionStorage.removeItem(MODE_KEY);

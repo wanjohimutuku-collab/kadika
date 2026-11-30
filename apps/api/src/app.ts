@@ -480,9 +480,21 @@ export function createApp(deps: Deps) {
       }),
       await body(c),
     );
-    return c.json(await auth.requestOtp(p, fallback, language, client(c)));
+    await codeBudget(c);
+    const res = await auth.requestOtp(p, fallback, language, client(c));
+    const country = res.phone.startsWith('+254')
+      ? 'KE'
+      : res.phone.startsWith('+256')
+        ? 'UG'
+        : 'TZ';
+    emitAnalytics(c, 'signup_started', {
+      country,
+      properties: { channel: fallback ? 'sms' : 'whatsapp' },
+    });
+    return c.json(res);
   });
   app.post('/v1/auth/otp/verify', async (c) => {
+    await authAttempts.check(`ip:${client(c)}`);
     const {
       phone: p,
       code,
@@ -495,31 +507,64 @@ export function createApp(deps: Deps) {
       }),
       await body(c),
     );
-    return c.json(await auth.verifyOtp(p, code, client(c), attribution));
+    const web = webSession(c);
+    const { isNewUser, referred, ...res } = await auth.verifyOtp(p, code, client(c), attribution);
+    if (isNewUser) {
+      const country = res.user.phoneE164.startsWith('+254')
+        ? 'KE'
+        : res.user.phoneE164.startsWith('+256')
+          ? 'UG'
+          : 'TZ';
+      emitAnalytics(c, 'signup_completed', {
+        country,
+        properties: {
+          ...(attribution?.utmSource ? { utm_source: attribution.utmSource.slice(0, 64) } : {}),
+          ...(attribution?.utmMedium ? { utm_medium: attribution.utmMedium.slice(0, 64) } : {}),
+          ...(attribution?.utmCampaign
+            ? { utm_campaign: attribution.utmCampaign.slice(0, 64) }
+            : {}),
+        },
+      });
+      if (referred) {
+        emitAnalytics(c, 'referral_signup', {
+          country,
+          properties: {
+            ...(attribution?.referralCode
+              ? { referral_code: attribution.referralCode.slice(0, 64) }
+              : {}),
+            ...(attribution?.utmSource ? { utm_source: attribution.utmSource.slice(0, 64) } : {}),
+          },
+        });
+      }
+    }
+    return c.json(toCookieSession(c, web, res));
   });
-  // Which sign-in flow clients use (ADR 048); always Firebase Phone Auth, public web values by design.
+  // Which sign-in flow clients use (ADR 048); the Firebase web values are public by design.
   app.get('/v1/auth/config', (c) => {
-    const { firebase: fb, anyCountry } = signInOf(deps);
-    if (!fb) throw new ApiError('unavailable', 'Firebase sign-in is not configured');
-    return c.json({
-      otpProvider: 'firebase' as const,
-      firebase: {
-        projectId: fb.projectId,
-        apiKey: fb.apiKey,
-        authDomain: fb.authDomain,
-        appId: fb.appId,
-      },
-      ...(anyCountry ? { anyCountry: true } : {}),
-      smsCountries: [] as string[],
-    });
+    const { provider, firebase: fb, anyCountry } = signInOf(deps);
+    return c.json(
+      provider === 'firebase' && fb
+        ? {
+            otpProvider: 'firebase' as const,
+            firebase: {
+              projectId: fb.projectId,
+              apiKey: fb.apiKey,
+              authDomain: fb.authDomain,
+              appId: fb.appId,
+            },
+            ...(anyCountry ? { anyCountry: true } : {}),
+            // These countries sign in with our own SMS code instead (NextSMS for Tanzania).
+            smsCountries: deps.config.authSmsCountries ?? [],
+          }
+        : { otpProvider: 'sms' as const },
+    );
   });
   // Our apps ask here before asking Firebase to text a code, so Firebase codes spend the same per-IP and
   // hourly budget as our own SMS codes, plus a per-number cap. A caller that skips our apps and talks
   // to Firebase directly is stopped by Firebase's own settings (SMS region policy, App Check).
   app.post('/v1/auth/firebase/start', async (c) => {
     const { phone: p } = parse(z.object({ phone }), await body(c));
-    const { firebase: fb, anyCountry } = signInOf(deps);
-    if (!fb) throw new ApiError('unavailable', 'Firebase sign-in is not configured');
+    const { anyCountry } = signInOf(deps);
     const e164 = parsePhone(p, 'TZ', SIGN_IN_COUNTRIES, anyCountry);
     await codeBudget(c);
     await firebaseCodes.check(`p:${e164}`);
@@ -770,6 +815,7 @@ export function createApp(deps: Deps) {
     const updates = parseEvolutionUpdate(await body(c));
     for (const u of updates) {
       await deliverySvc.recordDelivery(u.providerMsgId, u.state);
+      await auth.otp.recordDelivery(u.providerMsgId, u.state);
     }
     return c.json({ ok: true, updates: updates.length });
   });
@@ -811,6 +857,7 @@ export function createApp(deps: Deps) {
         u.state,
         u.failureReason ? { failureReason: u.failureReason } : undefined,
       );
+      await auth.otp.recordDelivery(u.providerMsgId, u.state);
     }
     return c.json({ ok: true, updates: updates.length });
   });
@@ -1560,7 +1607,7 @@ export function createApp(deps: Deps) {
 
   // ---- staff: payment gateway settings (ADR 036, admin staff only)
   const paymentRouteParam = (c: Context) => parse(z.enum(PAYMENT_ROUTES), c.req.param('route'));
-  // Sign-in codes (ADR 049): Firebase Phone Auth project settings. Admin staff only.
+  // Sign-in codes (ADR 049): SMS or Firebase Phone Auth, and the Firebase project. Admin staff only.
   app.get('/v1/ops/signin-settings', async (c) => c.json(await signInSettingsSvc.view(staff(c))));
   app.put('/v1/ops/signin-settings', async (c) => {
     const input = parse(

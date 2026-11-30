@@ -20,7 +20,7 @@ import {
   MessagingSettingsService,
 } from './services/messaging-settings';
 import { PaymentSettingsService } from './services/payment-settings';
-import { signInOf, SignInSettingsService } from './services/signin-settings';
+import { SignInSettingsService } from './services/signin-settings';
 import { ContributionRecords } from './services/contribution-records';
 
 const config = loadConfig();
@@ -157,19 +157,13 @@ await deps.paymentSettings
     log({ level: 'error', msg: 'payment settings not loaded', error: safeErrorMessage(e) }),
   );
 setInterval(() => void deps.paymentSettings?.refresh().catch(() => undefined), 60_000).unref();
-// Sign-in code settings (ADR 049): Firebase Phone Auth only (saved in /ops, FIREBASE_* env otherwise).
+// Sign-in code settings (ADR 049): saved in /ops, the AUTH_OTP_PROVIDER / FIREBASE_* variables otherwise.
 deps.signInSettings = new SignInSettingsService(deps, { log });
 await deps.signInSettings
   .refresh(true)
   .catch((e: Error) =>
     log({ level: 'error', msg: 'sign-in settings not loaded', error: safeErrorMessage(e) }),
   );
-if (!signInOf(deps).firebase) {
-  log({
-    level: 'warn',
-    msg: 'Firebase sign-in is not configured: set FIREBASE_PROJECT_ID (and web config) or save settings in /ops/settings/signin',
-  });
-}
 setInterval(() => void deps.signInSettings?.refresh().catch(() => undefined), 60_000).unref();
 let worker: ReturnType<typeof startWorker> | undefined;
 if (config.redisUrl) {

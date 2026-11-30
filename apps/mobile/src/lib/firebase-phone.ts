@@ -10,14 +10,7 @@ import { getRepository } from './repo';
  */
 
 export type PhoneSignInError =
-  | 'invalid_phone'
-  | 'wrong_code'
-  | 'expired'
-  | 'too_many'
-  | 'undeliverable'
-  | 'blocked'
-  | 'update_app'
-  | 'failed';
+  'invalid_phone' | 'wrong_code' | 'expired' | 'too_many' | 'update_app' | 'failed';
 
 export class FirebasePhoneError extends Error {
   constructor(readonly reason: PhoneSignInError) {
@@ -32,13 +25,13 @@ let pending: { phone: string; confirmation: FirebaseAuthTypes.ConfirmationResult
 /** One exchange per code, whether the typed code or Android's own verification gets there first. */
 let trade: Promise<string> | null = null;
 
-/** Asks the API for the Firebase config; clears the cached promise on error so callers can retry. */
+/** A failed lookup means our own SMS code, which keeps working while the API is set to it. */
 export function loadAuthConfig(): Promise<AuthConfig> {
   config ??= getRepository()
     .getAuthConfig()
-    .catch((err) => {
+    .catch((): AuthConfig => {
       config = null;
-      throw err;
+      return { otpProvider: 'sms' };
     });
   return config;
 }
@@ -70,14 +63,6 @@ function reasonOf(err: unknown): PhoneSignInError {
     return 'wrong_code';
   if (code === 'auth/code-expired' || code === 'auth/session-expired') return 'expired';
   if (code === 'auth/too-many-requests' || code === 'auth/quota-exceeded') return 'too_many';
-  if (code === 'auth/error-code:-39') return 'undeliverable';
-  if (
-    code === 'auth/invalid-app-credential' ||
-    code === 'auth/missing-recaptcha-token' ||
-    code === 'auth/invalid-recaptcha-token' ||
-    code === 'auth/captcha-check-failed'
-  )
-    return 'blocked';
   return 'failed';
 }
 
@@ -101,18 +86,29 @@ async function allowCode(phone: string): Promise<void> {
   }
 }
 
+/** Our own SMS code instead of Firebase's; errors are the API's, as in the SMS flow. */
+async function smsFallback(phone: string, locale: string): Promise<'sms'> {
+  await getRepository().requestOtp(phone, {
+    fallback: true,
+    language: locale === 'en' ? 'en' : 'sw',
+  });
+  pending = null;
+  return 'sms';
+}
+
 /**
- * Asks Firebase to text a code to `phone` (E.164), in the app's language. Firebase is the only OTP
- * sender: if this build has no Firebase app configured, or Firebase refuses to send, this throws
- * `FirebasePhoneError` rather than falling back to our own SMS endpoint.
+ * Asks Firebase to text a code to `phone` (E.164), in the app's language. Says who checks the code:
+ * Firebase, or our API when Firebase would not send (its 503 "error code 39" anti-abuse refusal,
+ * Play Integrity failing on a sideloaded APK) or this build has no Firebase, and our own SMS code
+ * went instead.
  */
 export async function startPhoneSignIn(
   phone: string,
   locale: string,
   resend = false,
-): Promise<'firebase'> {
+): Promise<'firebase' | 'sms'> {
   const mod = await firebaseAuth();
-  if (!mod) throw new FirebasePhoneError('update_app');
+  if (!mod) return smsFallback(phone, locale);
   await allowCode(phone);
   try {
     const auth = mod.getAuth();
@@ -122,8 +118,9 @@ export async function startPhoneSignIn(
     trade = null;
     return 'firebase';
   } catch (err) {
-    pending = null;
-    throw err instanceof FirebasePhoneError ? err : new FirebasePhoneError(reasonOf(err));
+    const reason = reasonOf(err);
+    if (reason === 'invalid_phone') throw new FirebasePhoneError(reason);
+    return smsFallback(phone, locale);
   }
 }
 

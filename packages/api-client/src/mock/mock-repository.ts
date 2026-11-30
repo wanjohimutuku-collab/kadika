@@ -3855,7 +3855,7 @@ export class MockRepository implements Repository {
     });
   }
 
-  // ---- Sign-in code settings (ADR 049). Mock: kept in state; the mock itself always signs in with mock OTP.
+  // ---- Sign-in code settings (ADR 049). Mock: kept in state; the mock itself always signs in by SMS.
   private signInView(): SignInSettingsView {
     const row = this.state.signInSettings;
     const fields: Record<string, string> = {};
@@ -3866,7 +3866,7 @@ export class MockRepository implements Repository {
       if ('secret' in f && f.secret) secrets[f.key] = `…${v.slice(-4)}`;
       else fields[f.key] = v;
     }
-    const provider = 'firebase' as const;
+    const provider = row?.provider ?? 'sms';
     return {
       provider,
       active: provider,
@@ -3874,7 +3874,6 @@ export class MockRepository implements Repository {
       source: row ? 'database' : 'environment',
       fields,
       secrets,
-      anyCountry: fields.anyCountry === 'true' || fields.anyCountry === '1',
       updatedAt: row?.updatedAt ?? null,
       updatedBy: row?.updatedBy ?? null,
     };
@@ -3902,19 +3901,19 @@ export class MockRepository implements Repository {
         }
         if (v) fields[f.key] = v;
       }
-      if (input.anyCountry !== undefined) {
-        fields.anyCountry = input.anyCountry ? 'true' : 'false';
-      }
-      const missing = FIREBASE_FIELDS.filter(
-        (f) => 'required' in f && f.required && !fields[f.key],
-      ).map((f) => f.key);
+      const missing =
+        input.provider === 'firebase'
+          ? FIREBASE_FIELDS.filter((f) => 'required' in f && f.required && !fields[f.key]).map(
+              (f) => f.key,
+            )
+          : [];
       if (missing.length)
         throw new RepositoryError('validation', `Missing ${missing.join(', ')}`, {
           field: 'fields',
           missing,
         });
       this.state.signInSettings = {
-        provider: 'firebase',
+        provider: input.provider,
         fields,
         updatedAt: iso(this.now()),
         updatedBy: u.name,

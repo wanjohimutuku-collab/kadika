@@ -2044,7 +2044,7 @@
       "confirmBody": "Kitufe cha kupakua kitaondoka kwenye ukurasa wa Programu hadi upakie tena."
     },
     "signInSettings": {
-      "intro": "Namba zote za tarakimu 6 za kuingia kwa waandaaji na wafanyakazi zinatumwa kupitia Firebase Phone Auth. Mabadiliko yanaanza kutumika mara moja kwenye kila seva, bila kuwasha upya. Kadi za mwaliko na jumbe nyingine hutumia mipangilio ya SMS na WhatsApp kila wakati.",
+      "intro": "Nani anatuma namba za tarakimu 6 za kuingia kwa waandaaji na wafanyakazi. Mabadiliko yanaanza kutumika mara moja kwenye kila seva, bila kuwasha upya. Kadi za mwaliko na jumbe nyingine hutumia mipangilio ya SMS na WhatsApp kila wakati.",
       "provider": "Namba za kuingia",
       "providers": {
         "sms": "Njia yetu ya SMS (NextSMS / Africa's Talking)",
@@ -2058,7 +2058,7 @@
       "activeFirebase": "Inayotumika sasa: Firebase Phone Auth.",
       "forced": "AUTH_FORCE_SMS imewashwa kwenye seva, kwa hivyo namba zinatumwa kwa SMS bila kujali kilichohifadhiwa hapa.",
       "firebaseTitle": "Mradi wa Firebase",
-      "firebaseIntro": "Kutoka Firebase console → Project settings → Your apps → Web app. Namba zote za kuingia zinatumia mradi huu wa Firebase.",
+      "firebaseIntro": "Kutoka Firebase console → Project settings → Your apps → Web app. Unaweza kuhifadhi na kujaribu haya namba zikiendelea kutumwa kwa SMS, kisha ubadilishe.",
       "anyCountryLabel": "Wezesha kwa nchi yoyote (pamoja na Tanzania)",
       "anyCountryDesc": "Inaruhusu namba za simu kutoka nchi yoyote duniani kuingia kupitia Firebase badala ya kuzuia nchi fulani pekee.",
       "field": {
@@ -2081,7 +2081,7 @@
       "saved": "Mipangilio ya kuingia imehifadhiwa",
       "reset": "Rudi kwenye mazingira ya seva",
       "resetTitle": "Rudi kwenye mazingira ya seva?",
-      "resetBody": "Mipangilio iliyohifadhiwa itafutwa. Seva itatumia vigezo vyake vya FIREBASE_* hadi uhifadhi tena.",
+      "resetBody": "Mipangilio iliyohifadhiwa itafutwa. Seva itatumia vigezo vyake (AUTH_OTP_PROVIDER, FIREBASE_*) hadi uhifadhi tena.",
       "resetDone": "Mipangilio ya kuingia imeondolewa",
       "test": "Jaribu na Firebase",
       "testBody": "Huuliza Firebase ufunguo uliohifadhiwa ni wa mradi gani na vikoa vipi vinaruhusiwa kuingia. Hakuna SMS inayotumwa.",

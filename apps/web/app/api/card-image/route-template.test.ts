@@ -45,6 +45,8 @@ describe('/api/card-image by token', () => {
       'wildflower-arch',
       'mandala-arch',
       'marigold-garland',
+      'baroque-cross',
+      'baroque-monogram',
     ]) {
       saved = t;
       const chosen = await png(byToken);
@@ -89,6 +91,8 @@ describe('/api/card-image by token', () => {
       'wildflower-arch',
       'mandala-arch',
       'marigold-garland',
+      'baroque-cross',
+      'baroque-monogram',
     ]) {
       const defPng = await png(`${base}&template=${t}`);
       const recoloredPng = await png(`${base}&template=${t}&palette=${customPalette}`);
@@ -172,6 +176,8 @@ describe('/api/card-image by token', () => {
       'wildflower-arch',
       'mandala-arch',
       'marigold-garland',
+      'baroque-cross',
+      'baroque-monogram',
       'classic',
       'modern',
     ];

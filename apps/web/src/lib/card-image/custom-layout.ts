@@ -121,6 +121,23 @@ export function elementBox(el: Pick<CustomElement, 'x' | 'y' | 'textAlign'>): El
   return { left: Math.round(ax - width / 2), top, width, justify: 'center' };
 }
 
+/**
+ * QR width as a % of the card width. The organiser resizes it freely in the studio; the floor keeps it
+ * scannable at the gate (64px of a 640px card), the ceiling keeps it inside the card.
+ */
+export const QR_DEFAULT_PCT = Math.round((QR_SIZE / CARD_W) * 1000) / 10;
+export const QR_MIN_PCT = 10;
+export const QR_MAX_PCT = 60;
+
+export function clampQrPct(pct: number): number {
+  return Math.round(Math.max(QR_MIN_PCT, Math.min(QR_MAX_PCT, pct)) * 10) / 10;
+}
+
+/** The QR's side in card pixels for a `qr` element (its `width` is a % of the card width). */
+export function qrSizeOf(el: Pick<CustomElement, 'width'>): number {
+  return Math.round((clampQrPct(el.width ?? QR_DEFAULT_PCT) / 100) * CARD_W);
+}
+
 export function imageSizeOf(el: CustomElement): { width: number; height: number } {
   return {
     width: Math.round(((el.width ?? 25) / 100) * CARD_W),
@@ -166,7 +183,7 @@ export function elementText(el: CustomElement, ctx: CardTextContext): string {
     case 'footer':
       return own(el, ctx.locale) || ctx.footer;
     case 'guest':
-      return `${sw ? 'Mwaliko kwa:' : 'Invitation for:'} ${ctx.guestName}`;
+      return ctx.guestName;
     case 'date':
       return ctx.dateLine;
     case 'venue':

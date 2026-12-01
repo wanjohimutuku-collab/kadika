@@ -169,7 +169,7 @@ export const CLIENT_SCRIPT = String.raw`
     // Guest line
     x.fillStyle = S.inkColor || '#1A202C';
     x.font = 'bold 18px system-ui,sans-serif';
-    x.fillText(T.invitesYou ? fmt(T.invitesYou, { guest: S.guestName || '' }) : ('Mwaliko kwa: ' + (S.guestName || '')), 320, cy + 325);
+    x.fillText(T.invitesYou ? fmt(T.invitesYou, { guest: S.guestName || '' }) : (S.guestName || ''), 320, cy + 325);
     if (S.senderName) {
       x.font = '13px system-ui,sans-serif'; x.fillStyle = '#4A5568';
       x.fillText('Kutoka: ' + S.senderName, 320, cy + 355);

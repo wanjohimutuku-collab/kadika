@@ -14,6 +14,7 @@ import {
   WildflowerArchCard,
 } from './templates-ornate';
 import { CustomCard } from './templates-custom';
+import { BaroqueCard } from './templates-baroque';
 
 /**
  * The two shareable card-image designs (ADR 058), rendered by `next/og` (satori) at 640×940.
@@ -73,7 +74,6 @@ const SANS = '"DM Sans", sans-serif';
 function copy(m: CardImageModel) {
   const sw = m.locale === 'sw';
   return {
-    invitedLabel: sw ? 'Mwaliko maalum kwa' : 'A special invitation for',
     contribLabel: sw ? 'Ombi la mchango kwa' : 'A contribution request for',
     venue: sw ? 'Mahali' : 'Venue',
     when: sw ? 'Lini' : 'When',
@@ -268,9 +268,9 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>
-              {m.isContribution ? t.contribLabel : t.invitedLabel}
-            </div>
+            {m.isContribution ? (
+              <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>{t.contribLabel}</div>
+            ) : null}
             <div
               style={{
                 display: 'flex',
@@ -569,9 +569,9 @@ export function ModernCard({ m }: { m: CardImageModel }) {
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 20 }}>
-            <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>
-              {m.isContribution ? t.contribLabel : t.invitedLabel}
-            </div>
+            {m.isContribution ? (
+              <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>{t.contribLabel}</div>
+            ) : null}
             <div
               style={{ display: 'flex', fontSize: 26, fontWeight: 800, color: p.ink, marginTop: 2 }}
             >
@@ -721,6 +721,10 @@ export function CardImage({ m }: { m: CardImageModel }) {
       return <MandalaArchCard m={m} />;
     case 'marigold-garland':
       return <MarigoldGarlandCard m={m} />;
+    case 'baroque-cross':
+      return <BaroqueCard m={m} crest="cross" />;
+    case 'baroque-monogram':
+      return <BaroqueCard m={m} crest="monogram" />;
     case 'custom':
       return <CustomCard m={m} />;
     default:

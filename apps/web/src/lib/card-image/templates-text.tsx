@@ -28,14 +28,9 @@ function Qr({ m, size }: { m: CardImageModel; size: number }) {
   );
 }
 
-const invitedLabel = (m: CardImageModel) =>
-  m.locale === 'sw'
-    ? m.isContribution
-      ? 'Ombi la mchango kwa'
-      : 'Mwaliko maalum kwa'
-    : m.isContribution
-      ? 'A contribution request for'
-      : 'A special invitation for';
+/** Only contribution cards label the guest line; an invitation shows the name alone. */
+const contribLabel = (m: CardImageModel) =>
+  m.isContribution ? (m.locale === 'sw' ? 'Ombi la mchango kwa' : 'A contribution request for') : '';
 
 const fromLine = (m: CardImageModel) =>
   `${m.locale === 'sw' ? 'Kutoka' : 'From'}: ${m.sender}${m.phone ? ` · ${m.phone}` : ''}`;
@@ -124,7 +119,7 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
       <div style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>
         <div
           style={{ ...caps, fontSize: 12, color: soft }}
-        >{`${invitedLabel(m)} ${m.guestName}`}</div>
+        >{[contribLabel(m), m.guestName].filter(Boolean).join(' ')}</div>
         <div style={{ ...caps, marginTop: 14, maxWidth: 420 }}>{m.title}</div>
         <div
           style={{
@@ -376,7 +371,9 @@ export function BotanicalCard({ m }: { m: CardImageModel }) {
           }}
         >
           {/* 1. who this card is for */}
-          <div style={{ display: 'flex', fontSize: 14, color: p.muted }}>{invitedLabel(m)}</div>
+          {m.isContribution ? (
+            <div style={{ display: 'flex', fontSize: 14, color: p.muted }}>{contribLabel(m)}</div>
+          ) : null}
           <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, color: ink, marginTop: 2 }}>
             {m.guestName}
           </div>

@@ -2,7 +2,98 @@ import type { CardTemplateColors, CustomCardDesign } from '@harusi/schemas';
 import { defaultCustomElements } from '@harusi/schemas';
 import { mixHex, type Palette } from '@harusi/ui-tokens/palette';
 
-export type OrnatePresetId = 'floralCorner' | 'wildflowerArch' | 'mandalaArch' | 'marigoldGarland';
+import { baroqueArtSvg, baroqueTones, svgDataUri } from './baroque-art';
+
+export type OrnatePresetId =
+  | 'floralCorner'
+  | 'wildflowerArch'
+  | 'mandalaArch'
+  | 'marigoldGarland'
+  | 'baroqueCross'
+  | 'baroqueMonogram';
+
+export const ORNATE_PRESET_IDS: readonly OrnatePresetId[] = [
+  'floralCorner',
+  'wildflowerArch',
+  'mandalaArch',
+  'marigoldGarland',
+  'baroqueCross',
+  'baroqueMonogram',
+];
+
+/** Velvet & gold: light-gold lettering on a dark card, QR at the bottom where the seal was. */
+function baroquePreset(
+  crest: 'cross' | 'monogram',
+  palette: Palette | undefined,
+  colors: CardTemplateColors | undefined,
+): CustomCardDesign {
+  const p: Palette = palette ?? {
+    primary: '#0F5C4D',
+    onPrimary: '#FFFFFF',
+    accent: '#B8893B',
+    pattern: '#B8893B',
+    bg: '#FBF8F3',
+    surface: '#FFFFFF',
+    ink: '#0A0A07',
+    muted: '#5F6368',
+    border: '#E6DFD3',
+  };
+  const t = baroqueTones(p, colors);
+  return {
+    background: { type: 'image', imageUrl: svgDataUri(baroqueArtSvg(t, crest)) },
+    frame: { show: false, style: 'none' },
+    textColor: t.text,
+    accentColor: t.gold,
+    elements: defaultCustomElements().map((el) => {
+      if (el.type === 'eyebrow')
+        return {
+          ...el,
+          fontFamily: 'dmsans',
+          fontSize: 12,
+          letterSpacing: 4,
+          y: 20,
+          color: t.text,
+        };
+      if (el.type === 'guest')
+        return {
+          ...el,
+          fontFamily: 'dmsans',
+          textTransform: 'uppercase',
+          letterSpacing: 2,
+          y: 25,
+          color: t.text,
+        };
+      if (el.type === 'divider') return { ...el, y: 30, color: t.gold };
+      if (el.type === 'title')
+        return {
+          ...el,
+          fontFamily: 'dmsans',
+          fontStyle: 'normal',
+          fontSize: 15,
+          y: 34,
+          color: t.text,
+        };
+      if (el.type === 'names')
+        return {
+          ...el,
+          fontFamily: 'script',
+          fontSize: 52,
+          fontWeight: 'normal',
+          y: 40,
+          color: t.names,
+        };
+      if (el.type === 'date')
+        return { ...el, fontFamily: 'dmsans', fontSize: 15, y: 50, color: t.text };
+      if (el.type === 'venue')
+        return { ...el, fontFamily: 'dmsans', fontWeight: 'bold', y: 55, color: t.text };
+      if (el.type === 'message') return { ...el, y: 61, color: t.text };
+      if (el.type === 'dress') return { ...el, y: 67, color: t.text };
+      if (el.type === 'qr') return { ...el, y: 76, width: 17 };
+      if (el.type === 'sender') return { ...el, y: 95, color: t.text };
+      return { ...el, color: t.text };
+    }),
+  };
+}
 
 function toSvgDataUri(svg: string): string {
   // Works in both browser (btoa) and Node (Buffer) without escaping issues in CSS url(...)
@@ -146,6 +237,8 @@ export function ornateStudioPreset(
         pattern: colors?.frame || palette.pattern,
       }
     : undefined;
+  if (preset === 'baroqueCross') return baroquePreset('cross', palette, colors);
+  if (preset === 'baroqueMonogram') return baroquePreset('monogram', palette, colors);
   const baseElements = defaultCustomElements();
   if (preset === 'floralCorner') {
     const ink = palette?.ink ?? '#3D3734';

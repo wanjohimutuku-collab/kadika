@@ -126,15 +126,11 @@ export default async function OgImage({ params }: { params: Promise<{ token: str
               alignSelf: 'flex-start',
             }}
           >
-            <span style={{ fontSize: 20, color: '#4A5568' }}>
-              {locale === 'sw' ? 'Mwaliko kwa: ' : 'Invitation for: '}
-            </span>
             <span
               style={{
                 fontSize: 22,
                 fontWeight: 700,
                 color: palette.primary,
-                marginLeft: 8,
               }}
             >
               {guestName}
@@ -245,7 +241,7 @@ export default async function OgImage({ params }: { params: Promise<{ token: str
             }}
           >
             <div style={{ fontSize: 15, fontWeight: 700, color: '#1A202C' }}>
-              {locale === 'sw' ? `Anakualika: ${guestName}` : `Invites: ${guestName}`}
+              {guestName}
             </div>
 
             {/* QR Code Box */}

@@ -12,8 +12,14 @@ import {
   elementText,
   elementTextStyle,
   imageSizeOf,
+  clampQrPct,
+  qrSizeOf,
+  QR_DEFAULT_PCT,
   type CardTextContext,
 } from '@/lib/card-image/custom-layout';
+
+/** Editor canvas pixels per card pixel (the canvas shows the 640px card at roughly this scale). */
+const VIEW_SCALE = 0.56;
 import { type StudioEventData } from './types';
 
 interface CardCanvasViewProps {
@@ -126,6 +132,37 @@ export function CardCanvasView({
     window.addEventListener('pointerup', onPointerUp);
   };
 
+  // Corner-handle resize for the QR: dragging away from the centre grows it, towards shrinks it.
+  // The element is centred on its x, so the width changes by twice the pointer travel.
+  const handleResizePointerDown = (
+    e: ReactPointerEvent<HTMLDivElement>,
+    element: CustomElement,
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const target = e.currentTarget;
+    target.setPointerCapture(e.pointerId);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startPct = clampQrPct(element.width ?? QR_DEFAULT_PCT);
+
+    const onPointerMove = (moveEv: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const travel = Math.max(moveEv.clientX - startX, moveEv.clientY - startY);
+      const pct = clampQrPct(startPct + ((travel * 2) / rect.width) * 100);
+      onUpdateElement(element.id, { width: pct });
+    };
+    const onPointerUp = (upEv: PointerEvent) => {
+      target.releasePointerCapture(upEv.pointerId);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+    };
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+  };
+
   // Keyboard navigation for precision adjustment
   const handleKeyDown = (e: React.KeyboardEvent, element: CustomElement) => {
     const step = e.shiftKey ? 3 : 0.8;
@@ -139,6 +176,14 @@ export function CardCanvasView({
     else return;
 
     e.preventDefault();
+    // Alt + Up/Down resizes the QR instead of moving it.
+    if (element.type === 'qr' && e.altKey && dy !== 0) {
+      const pct = clampQrPct(
+        (element.width ?? QR_DEFAULT_PCT) + (dy < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1),
+      );
+      onUpdateElement(element.id, { width: pct });
+      return;
+    }
     const newX = Math.max(2, Math.min(98, Math.round((element.x + dx) * 10) / 10));
     const newY = Math.max(2, Math.min(98, Math.round((element.y + dy) * 10) / 10));
     onUpdateElement(element.id, { x: newX, y: newY });
@@ -238,12 +283,32 @@ export function CardCanvasView({
               </div>
             );
           } else if (el.type === 'qr') {
+            const qrPx = Math.round(qrSizeOf(el) * VIEW_SCALE);
             node = (
-              <div className="flex flex-col items-center rounded-lg bg-white p-1.5 shadow-sm">
-                <QrBlock payload="v1.0192f1a0.preview0.2.1.MOCKSIG" size={54} alt="QR Code" />
-                <span className="mt-0.5 font-mono text-[9px] font-bold text-black">
+              <div
+                className="relative flex flex-col items-center rounded-lg bg-white shadow-sm"
+                style={{ padding: Math.max(4, Math.round(qrPx * 0.09)) }}
+              >
+                <QrBlock payload="v1.0192f1a0.preview0.2.1.MOCKSIG" size={qrPx} alt="QR Code" />
+                <span
+                  className="mt-0.5 font-mono font-bold text-black"
+                  style={{ fontSize: Math.max(8, Math.min(17, Math.round(qrPx * 0.145))) }}
+                >
                   {event.shortCode || 'KH-4826'}
                 </span>
+                {isSelected ? (
+                  <div
+                    role="slider"
+                    tabIndex={-1}
+                    aria-label={locale === 'sw' ? 'Badili ukubwa wa QR' : 'Resize QR'}
+                    aria-valuemin={10}
+                    aria-valuemax={60}
+                    aria-valuenow={clampQrPct(el.width ?? QR_DEFAULT_PCT)}
+                    onPointerDown={(e) => handleResizePointerDown(e, el)}
+                    className="absolute -bottom-2 -right-2 size-4 cursor-nwse-resize touch-none rounded-sm border-2 border-white bg-primary shadow"
+                    data-testid="qr-resize-handle"
+                  />
+                ) : null}
               </div>
             );
           } else if (el.type === 'image') {

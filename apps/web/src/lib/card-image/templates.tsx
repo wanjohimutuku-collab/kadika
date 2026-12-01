@@ -14,6 +14,7 @@ import {
   WildflowerArchCard,
 } from './templates-ornate';
 import { CustomCard } from './templates-custom';
+import { BaroqueCard } from './templates-baroque';
 
 /**
  * The two shareable card-image designs (ADR 058), rendered by `next/og` (satori) at 640×940.
@@ -721,6 +722,10 @@ export function CardImage({ m }: { m: CardImageModel }) {
       return <MandalaArchCard m={m} />;
     case 'marigold-garland':
       return <MarigoldGarlandCard m={m} />;
+    case 'baroque-cross':
+      return <BaroqueCard m={m} crest="cross" />;
+    case 'baroque-monogram':
+      return <BaroqueCard m={m} crest="monogram" />;
     case 'custom':
       return <CustomCard m={m} />;
     default:

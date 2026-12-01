@@ -73,6 +73,16 @@ const TEMPLATE_INFO: { id: CardTemplate; labelKey: string; hintKey: string }[] =
     labelKey: 'cards.templateMarigoldGarland',
     hintKey: 'cards.templateMarigoldGarlandHint',
   },
+  {
+    id: 'baroque-cross',
+    labelKey: 'cards.templateBaroqueCross',
+    hintKey: 'cards.templateBaroqueCrossHint',
+  },
+  {
+    id: 'baroque-monogram',
+    labelKey: 'cards.templateBaroqueMonogram',
+    hintKey: 'cards.templateBaroqueMonogramHint',
+  },
   { id: 'custom', labelKey: 'cards.templateCustom', hintKey: 'cards.templateCustomHint' },
 ];
 

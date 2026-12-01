@@ -30,8 +30,18 @@ import { defaultCustomElements, pick } from '@harusi/schemas';
 import { resolvePalette, type Palette as EventPalette } from '@harusi/ui-tokens/palette';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
-import { canonicalFont } from '@/lib/card-image/custom-layout';
-import { ornateStudioPreset, type OrnatePresetId } from '@/lib/card-image/ornate-presets';
+import {
+  canonicalFont,
+  clampQrPct,
+  QR_DEFAULT_PCT,
+  QR_MAX_PCT,
+  QR_MIN_PCT,
+} from '@/lib/card-image/custom-layout';
+import {
+  ORNATE_PRESET_IDS,
+  ornateStudioPreset,
+  type OrnatePresetId,
+} from '@/lib/card-image/ornate-presets';
 import { CardCanvasView } from './card-canvas-view';
 import {
   ACCENT_SWATCHES,
@@ -277,13 +287,8 @@ export function CardStudioModal({
       | 'midnightLuxury'
       | OrnatePresetId,
   ) => {
-    if (
-      presetName === 'floralCorner' ||
-      presetName === 'wildflowerArch' ||
-      presetName === 'mandalaArch' ||
-      presetName === 'marigoldGarland'
-    ) {
-      setDesign(ornateStudioPreset(presetName, resolvedPalette));
+    if ((ORNATE_PRESET_IDS as readonly string[]).includes(presetName)) {
+      setDesign(ornateStudioPreset(presetName as OrnatePresetId, resolvedPalette));
       return;
     }
     if (presetName === 'classicGold') {
@@ -794,6 +799,38 @@ export function CardStudioModal({
                               </div>
                             </div>
                           </>
+                        )}
+
+                        {/* QR inspector: free size */}
+                        {activeElement.type === 'qr' && (
+                          <div className="flex flex-col gap-1">
+                            <label
+                              htmlFor="qr-size"
+                              className="flex items-center justify-between text-xs font-medium text-muted"
+                            >
+                              <span>{locale === 'sw' ? 'Ukubwa wa QR' : 'QR size'}</span>
+                              <span>{clampQrPct(activeElement.width ?? QR_DEFAULT_PCT)}%</span>
+                            </label>
+                            <input
+                              id="qr-size"
+                              type="range"
+                              min={QR_MIN_PCT}
+                              max={QR_MAX_PCT}
+                              step={0.5}
+                              value={clampQrPct(activeElement.width ?? QR_DEFAULT_PCT)}
+                              onChange={(e) =>
+                                updateElement(activeElement.id, {
+                                  width: clampQrPct(Number(e.target.value)),
+                                })
+                              }
+                              className="h-2 w-full cursor-pointer accent-primary"
+                            />
+                            <p className="text-[11px] text-muted">
+                              {locale === 'sw'
+                                ? 'Au buruta kona ya QR kwenye kadi. Ukubwa wa chini unahakikisha inasomeka getini.'
+                                : 'Or drag the QR’s corner on the card. The minimum keeps it scannable at the gate.'}
+                            </p>
+                          </div>
                         )}
 
                         {/* Image inspector */}
@@ -1740,6 +1777,57 @@ export function CardStudioModal({
                           </p>
                         </div>
                       </button>
+
+                      {(
+                        [
+                          {
+                            id: 'baroqueCross',
+                            sw: [
+                              'Msalaba wa Kifahari',
+                              'Velveti ya kijani, pembe za dhahabu na msalaba — kwa matukio ya kanisa',
+                            ],
+                            en: [
+                              'Baroque Cross',
+                              'Emerald velvet, gilded baroque corners and a carved cross — for church events',
+                            ],
+                          },
+                          {
+                            id: 'baroqueMonogram',
+                            sw: [
+                              'Velveti ya Dhahabu',
+                              'Velveti ya kijani, pembe za dhahabu na pete ya herufi za kwanza',
+                            ],
+                            en: [
+                              'Baroque Velvet',
+                              'Emerald velvet, gilded baroque corners and a monogram ring',
+                            ],
+                          },
+                        ] as const
+                      ).map((b) => (
+                        <button
+                          key={b.id}
+                          type="button"
+                          onClick={() => applyPreset(b.id)}
+                          className="group flex items-start gap-3 rounded-xl border border-border bg-surface p-3.5 text-left transition-all hover:border-primary hover:shadow-sm"
+                        >
+                          <span className="mt-0.5 size-7 shrink-0 rounded-lg border border-[#B8893B]/60 bg-[#0A3A2E] shadow-xs flex items-center justify-center font-serif text-xs font-bold text-[#E3BF6A]">
+                            Aa
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-xs md:text-sm text-ink group-hover:text-primary">
+                                {b[locale][0]}
+                              </span>
+                              <span className="text-[10px] uppercase font-bold text-[#0A3A2E] bg-[#B8893B]/20 px-1.5 py-0.5 rounded">
+                                {locale === 'sw' ? 'Mpya' : 'New'}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-muted line-clamp-2">
+                              {b[locale][1]}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}

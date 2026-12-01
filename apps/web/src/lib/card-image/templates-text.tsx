@@ -30,7 +30,11 @@ function Qr({ m, size }: { m: CardImageModel; size: number }) {
 
 /** Only contribution cards label the guest line; an invitation shows the name alone. */
 const contribLabel = (m: CardImageModel) =>
-  m.isContribution ? (m.locale === 'sw' ? 'Ombi la mchango kwa' : 'A contribution request for') : '';
+  m.isContribution
+    ? m.locale === 'sw'
+      ? 'Ombi la mchango kwa'
+      : 'A contribution request for'
+    : '';
 
 const fromLine = (m: CardImageModel) =>
   `${m.locale === 'sw' ? 'Kutoka' : 'From'}: ${m.sender}${m.phone ? ` · ${m.phone}` : ''}`;
@@ -117,9 +121,9 @@ export function ScriptCard({ m }: { m: CardImageModel }) {
 
       {/* words */}
       <div style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>
-        <div
-          style={{ ...caps, fontSize: 12, color: soft }}
-        >{[contribLabel(m), m.guestName].filter(Boolean).join(' ')}</div>
+        <div style={{ ...caps, fontSize: 12, color: soft }}>
+          {[contribLabel(m), m.guestName].filter(Boolean).join(' ')}
+        </div>
         <div style={{ ...caps, marginTop: 14, maxWidth: 420 }}>{m.title}</div>
         <div
           style={{

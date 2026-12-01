@@ -240,9 +240,7 @@ export default async function OgImage({ params }: { params: Promise<{ token: str
               background: '#FFFFFF',
             }}
           >
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#1A202C' }}>
-              {guestName}
-            </div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#1A202C' }}>{guestName}</div>
 
             {/* QR Code Box */}
             <div

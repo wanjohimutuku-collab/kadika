@@ -63,6 +63,8 @@ const TEMPLATE_LABEL = {
   'wildflower-arch': 'templateWildflowerArch',
   'mandala-arch': 'templateMandalaArch',
   'marigold-garland': 'templateMarigoldGarland',
+  'baroque-cross': 'templateBaroqueCross',
+  'baroque-monogram': 'templateBaroqueMonogram',
   custom: 'templateCustom',
 } as const satisfies Record<CardTemplate, string>;
 const COVERS = [
@@ -521,6 +523,8 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                           'wildflower-arch': 'wildflowerArch',
                           'mandala-arch': 'mandalaArch',
                           'marigold-garland': 'marigoldGarland',
+                          'baroque-cross': 'baroqueCross',
+                          'baroque-monogram': 'baroqueMonogram',
                         };
                         const presetId = presetMap[template];
                         if (presetId) {

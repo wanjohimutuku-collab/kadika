@@ -30,6 +30,8 @@ export const CARD_TEMPLATES = [
   'wildflower-arch',
   'mandala-arch',
   'marigold-garland',
+  'baroque-cross',
+  'baroque-monogram',
   'custom',
 ] as const;
 export type CardTemplate = (typeof CARD_TEMPLATES)[number];
@@ -48,6 +50,8 @@ export const TEXT_TEMPLATES: readonly CardTemplate[] = [
   'wildflower-arch',
   'mandala-arch',
   'marigold-garland',
+  'baroque-cross',
+  'baroque-monogram',
   'custom',
 ];
 

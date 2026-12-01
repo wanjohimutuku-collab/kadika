@@ -10,6 +10,7 @@ import {
   elementText,
   elementTextStyle,
   imageSizeOf,
+  qrSizeOf,
   safeImageSrc,
   type CardTextContext,
 } from './custom-layout';
@@ -22,9 +23,9 @@ function QrBlock({ m, size = QR_SIZE }: { m: CardImageModel; size?: number }) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: 10,
+        padding: Math.max(6, Math.round(size * 0.09)),
         backgroundColor: '#FFFFFF',
-        borderRadius: 12,
+        borderRadius: Math.max(8, Math.round(size * 0.1)),
         boxShadow: '0 4px 14px rgba(0,0,0,0.08)',
       }}
     >
@@ -42,7 +43,7 @@ function QrBlock({ m, size = QR_SIZE }: { m: CardImageModel; size?: number }) {
           style={{
             display: 'flex',
             fontFamily: SANS,
-            fontSize: 16,
+            fontSize: Math.max(12, Math.min(30, Math.round(size * 0.145))),
             fontWeight: 800,
             letterSpacing: 2,
             color: '#1C1917',
@@ -197,7 +198,7 @@ export function CustomCard({ m }: { m: CardImageModel }) {
           if (el.type === 'divider') {
             inner = <DiamondDivider color={el.color || accentColor} />;
           } else if (el.type === 'qr') {
-            inner = <QrBlock m={m} />;
+            inner = <QrBlock m={m} size={qrSizeOf(el)} />;
           } else if (el.type === 'image') {
             const src = safeImageSrc(el.imageUrl);
             if (!src) return null;

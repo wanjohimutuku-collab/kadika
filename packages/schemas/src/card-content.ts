@@ -292,6 +292,35 @@ export function renderTemplate(
     .trim();
 }
 
+/**
+ * Placeholders a card's own words (Card Studio text elements) may use. Filled per guest when the card
+ * is drawn. No `{link}`: the card itself is what the link opens.
+ */
+export const CARD_TEXT_VARS = [
+  'guest',
+  'firstName',
+  'lastName',
+  'hosts',
+  'hostA',
+  'hostB',
+  'kind',
+  'date',
+  'time',
+  'venue',
+  'dress',
+  'sender',
+  'phone',
+  'code',
+] as const satisfies readonly TemplateVar[];
+export type CardTextVar = (typeof CARD_TEXT_VARS)[number];
+
+/** Placeholders in a card text that a card cannot fill (typos, or message-only ones like `{link}`). */
+export function unknownCardPlaceholders(text: string): string[] {
+  const allowed: readonly string[] = CARD_TEXT_VARS;
+  const unknown = templatePlaceholders(text).filter((p) => !allowed.includes(VAR_ALIASES[p] ?? p));
+  return [...new Set(unknown)];
+}
+
 const sms = (key: TemplateKey) =>
   z
     .object({ sw: text(480).optional(), en: text(480).optional() })

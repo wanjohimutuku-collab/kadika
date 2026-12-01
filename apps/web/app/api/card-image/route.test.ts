@@ -121,4 +121,33 @@ describe('/api/card-image route', () => {
     expect(res.headers.get('content-type')).toContain('image/png');
     expect((await res.arrayBuffer()).byteLength).toBeGreaterThan(5000);
   }, 30_000);
+
+  it('fills studio placeholders per guest, keeping typed line breaks', async () => {
+    const customDesign = JSON.stringify({
+      background: { type: 'color', color: '#FAF7F2' },
+      textColor: '#1C1917',
+      accentColor: '#E8B66B',
+      elements: [
+        { id: '1', type: 'eyebrow', x: 50, y: 8, content: { sw: '{kind} ya {hosts}' } },
+        { id: '2', type: 'names', x: 50, y: 18, content: { sw: '{hostA}\nna\n{hostB}' } },
+        { id: '3', type: 'guest', x: 50, y: 40, content: { sw: 'Karibu sana, {firstName}!' } },
+        { id: '4', type: 'date', x: 50, y: 50, content: { sw: '{date} — {time}' } },
+        { id: '5', type: 'venue', x: 50, y: 56, content: { sw: 'Ukumbi: {venue}' } },
+        { id: '6', type: 'sender', x: 50, y: 92, content: { sw: '{sender} · {code}' } },
+      ],
+    });
+    const render = async (guest: string) => {
+      const req = new Request(
+        `http://localhost:3000/api/card-image?preview=1&template=custom&partnerA=Neema&partnerB=Bakari&code=KH-1234&guest=${encodeURIComponent(guest)}&custom=${encodeURIComponent(customDesign)}`,
+      );
+      const res = await GET(req as unknown as NextRequest);
+      expect(res.status).toBe(200);
+      return Buffer.from(await res.arrayBuffer());
+    };
+    const zuberi = await render('Zuberi Ali');
+    const amina = await render('Amina Said');
+    expect(zuberi.byteLength).toBeGreaterThan(5000);
+    // Same design, different guest: `{firstName}` makes each card's picture different.
+    expect(zuberi.equals(amina)).toBe(false);
+  }, 30_000);
 });

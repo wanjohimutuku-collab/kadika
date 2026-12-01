@@ -15,8 +15,8 @@ import {
   clampQrPct,
   qrSizeOf,
   QR_DEFAULT_PCT,
-  type CardTextContext,
 } from '@/lib/card-image/custom-layout';
+import { studioTextContext } from './text-context';
 
 /** Editor canvas pixels per card pixel (the canvas shows the 640px card at roughly this scale). */
 const VIEW_SCALE = 0.56;
@@ -75,15 +75,7 @@ export function CardCanvasView({
   const textColor = design.textColor || resolvedPalette.ink;
   const accentColor = design.accentColor || resolvedPalette.accent;
 
-  const couple = event.partnerB ? `${event.partnerA} & ${event.partnerB}` : event.partnerA;
-  const fullDate = event.dateStart
-    ? new Date(event.dateStart).toLocaleDateString(locale === 'sw' ? 'sw-TZ' : 'en-US', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
-    : '';
+  const ctx = studioTextContext(event, locale);
 
   // Pointer Drag Handler for Elements
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>, element: CustomElement) => {
@@ -249,28 +241,6 @@ export function CardCanvasView({
         {(design.elements ?? []).map((el) => {
           if (el.visible === false) return null;
           const isSelected = activeElementId === el.id;
-          const ctx: CardTextContext = {
-            locale,
-            eyebrow:
-              event.eventKind?.toUpperCase() || (locale === 'sw' ? 'HARUSI YA' : 'WEDDING OF'),
-            couple,
-            title:
-              locale === 'sw'
-                ? 'Wanakualika kushiriki sherehe ya harusi yao'
-                : 'Invite you to celebrate their wedding',
-            message:
-              locale === 'sw'
-                ? 'Uwepo wako utafanya siku hii kuwa yenye furaha na baraka kubwa.'
-                : 'Your presence will make this day truly special and blessed.',
-            footer: locale === 'sw' ? 'Chakula kitafuata' : 'Reception to follow',
-            guestName: event.guestName || 'Ndugu Mualikwa',
-            dateLine: fullDate || 'Jumamosi, 12 Des 2026 · Saa 8:00 Mchana',
-            venue: event.venueName || 'Mlimani City Hall, Dar es Salaam',
-            dress: event.dressCode || 'Vitenge / Black Tie',
-            sender: event.senderName || 'Kamati ya Harusi',
-            phone: event.committeePhone || '',
-          };
-
           let node = null;
           if (el.type === 'divider') {
             node = (
@@ -343,6 +313,7 @@ export function CardCanvasView({
                   textTransform: s.textTransform,
                   textAlign: s.textAlign,
                   lineHeight: s.lineHeight,
+                  whiteSpace: s.whiteSpace,
                   maxWidth: s.maxWidth ? `${Math.round(s.maxWidth * 0.56)}px` : undefined,
                 }}
               >

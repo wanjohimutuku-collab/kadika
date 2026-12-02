@@ -34,3 +34,8 @@ have one celebrant and read wrongly as "sherehe ya Asha na —".
   new names and clear the `_KE` invite, reminder and contribution variables in the same change. Until
   then a failed template send falls back to SMS.
 - Supersedes the two-host Tanzanian layout and the separate Kenyan invite/reminder layout from ADR 026.
+- Rollout bridge (2026-12-02): the code shipped while production still named `kadisasa_card`, so every
+  Tanzanian invite failed with 132000. Messages now also carry the hosts, and the WhatsApp provider fills
+  the pre-063 templates (`kadisasa_card`, `kadisasa_reminder`, `kadisasa_card_ke`, `kadisasa_reminder_ke`,
+  `kadisasa_contribution`) in their old layout. Switching the env names to the new templates needs no
+  deploy; remove the bridge once no environment names an old template.

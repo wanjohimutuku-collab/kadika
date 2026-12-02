@@ -17,13 +17,18 @@ export interface MessageTemplate {
   /** Event country (`TZ`, `KE`): picks the approved template and its parameter layout (ADR 026). */
   country?: string;
   /**
-   * Positional values for {{1}}…{{n}}. Tanzania: invite = A, B, date, link, code; reminder = A, B, days,
-   * link, code; pledge = name, A & B, pledged, balance, link. Kenya (one host field, so a single host
-   * works): invite = hosts, date, link, code; reminder = hosts, days, link, code; pledge = name, hosts,
-   * pledged, balance, link. A contribution card (both countries): hosts, sender, link. Kumbukumbu
-   * (both countries, ADR 050): hosts, link.
+   * Positional values for {{1}}…{{n}} (ADR 063, every country): invite = event, date, link, code;
+   * reminder = event, days, link, code; contribution = event, sender, link; pledge = name, hosts,
+   * pledged, balance, link; kumbukumbu (ADR 050) = hosts, link. "Event" is the kind and hosts in the
+   * guest's language, e.g. "Harusi ya Neema & Baraka".
    */
   params: string[];
+  /**
+   * The hosts, for templates approved before ADR 063 that still name them where `params` has the
+   * event: the WhatsApp provider rebuilds that layout from these (Tanzania: A, B; Kenya and
+   * contribution: A & B), so a template still live during a rollout keeps working.
+   */
+  hosts?: { a: string; b: string; joined: string };
   /** Optional card image URL to attach as media (e.g. Evolution API media message). */
   mediaUrl?: string;
 }

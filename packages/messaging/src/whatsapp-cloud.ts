@@ -54,6 +54,33 @@ export interface WhatsAppCloudOptions {
   fetchImpl?: typeof fetch;
 }
 
+/**
+ * Templates approved before ADR 063 put the hosts where the current ones put the event: the two-host
+ * Tanzanian layout takes A and B ({{1}} na {{2}}), the Kenyan and contribution ones take "A & B". They stay
+ * usable until the new templates are approved and the env names switched; sending them the new layout
+ * fails with 132000 (parameter count) or reads "sherehe ya Harusi ya ...".
+ */
+const PRE_ADR_063_HOSTS: Record<string, 'pair' | 'joined'> = {
+  kadisasa_card: 'pair',
+  kadisasa_reminder: 'pair',
+  kadisasa_card_ke: 'joined',
+  kadisasa_reminder_ke: 'joined',
+  kadisasa_contribution: 'joined',
+};
+const BRIDGED_KINDS: ReadonlySet<MessageTemplate['kind']> = new Set([
+  'invite',
+  'reminder',
+  'contribution',
+]);
+
+/** The body values for the named template: the current layout, or the hosts layout of an older one. */
+export function templateParams(name: string, t: MessageTemplate): string[] {
+  const layout = PRE_ADR_063_HOSTS[name.trim()];
+  if (!layout || !t.hosts || !BRIDGED_KINDS.has(t.kind)) return t.params;
+  const rest = t.params.slice(1);
+  return layout === 'pair' ? [t.hosts.a, t.hosts.b, ...rest] : [t.hosts.joined, ...rest];
+}
+
 /** WhatsApp wants digits with the country code and no `+`. */
 export const toCloudNumber = (e164: string) => e164.replace(/\D/g, '');
 
@@ -91,6 +118,7 @@ export class WhatsAppCloudProvider implements MessagingProvider {
         to,
       );
     }
+    const params = templateParams(name, template);
     const tpl = (languageCode: string, header: boolean, otpButton = false) => ({
       type: 'template',
       template: {
@@ -102,7 +130,7 @@ export class WhatsAppCloudProvider implements MessagingProvider {
             : []),
           {
             type: 'body',
-            parameters: template.params.map((text) => ({
+            parameters: params.map((text) => ({
               type: 'text',
               text: sanitizeParam(text),
             })),

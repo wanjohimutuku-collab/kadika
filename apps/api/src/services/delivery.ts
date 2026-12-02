@@ -230,6 +230,8 @@ export class DeliveryService {
     // One template set for every occasion and country: {{1}} names the event in the guest's language,
     // e.g. "Harusi ya Neema & Baraka" or "Ubarikio wa Asha" (ADR 063).
     const title = defaultEventTitle(event.eventKind, hosts, guest.language);
+    // Lets a template approved before ADR 063 (hosts in place of the event) still go out.
+    const hostParts = { a, b, joined: hosts };
     const input = { event, guest, link, daysLeft };
     const siteBase = shortBaseFor(this.deps.config, event.country);
     const mediaUrl = `${siteBase}/api/card-image?token=${encodeURIComponent(cardToken)}&code=${encodeURIComponent(guest.shortCode)}&locale=${encodeURIComponent(guest.language)}`;
@@ -243,6 +245,7 @@ export class DeliveryService {
           locale: guest.language,
           country: event.country,
           params: [title, sender, link],
+          hosts: hostParts,
           mediaUrl,
         },
       };
@@ -256,6 +259,7 @@ export class DeliveryService {
       locale: guest.language,
       country: event.country,
       params: [title, when, link, guest.shortCode],
+      hosts: hostParts,
       mediaUrl,
     };
     return { text: composeSms(daysLeft === undefined ? 'invite' : 'reminder', input), template };
@@ -995,6 +999,7 @@ export class DeliveryService {
             locale,
             country: event.country,
             params: [defaultEventTitle(event.eventKind, hosts, locale), when, link, 'TEST-01'],
+            hosts: { a: a || event.title, b, joined: hosts || event.title },
             mediaUrl,
           }
         : undefined;

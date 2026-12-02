@@ -123,6 +123,8 @@ describe('links and WhatsApp templates by event country', () => {
     expect(wa.template).toMatchObject({ kind: 'invite', country: 'TZ' });
     expect(wa.template!.params).toHaveLength(4);
     expect(wa.template!.params[2]).not.toContain('harusi.example.ke');
+    // Carried so a template approved before ADR 063 can still be filled with the hosts.
+    expect(wa.template!.hosts).toEqual({ a: 'Neema', b: '', joined: 'Neema' });
   });
 });
 

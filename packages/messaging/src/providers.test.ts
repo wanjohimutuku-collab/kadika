@@ -618,6 +618,70 @@ describe('WhatsAppCloudProvider templates by country', () => {
   });
 });
 
+describe('WhatsAppCloudProvider templates approved before ADR 063', () => {
+  const body = { messages: [{ id: 'wamid.1' }] };
+  const hosts = { a: 'Neema', b: 'Baraka', joined: 'Neema & Baraka' };
+  const sentParams = async (
+    templates: Record<string, string>,
+    kind: 'invite' | 'reminder' | 'contribution',
+    params: string[],
+    country = 'TZ',
+  ) => {
+    const { impl, calls } = fakeFetch(200, body);
+    await new WhatsAppCloudProvider({
+      token: 't',
+      phoneNumberId: '1',
+      fetchImpl: impl,
+      templates,
+      templatesByCountry: country === 'KE' ? { KE: templates } : {},
+    }).send('+255712345678', 'hi', { kind, locale: 'sw', country, params, hosts });
+    const j = JSON.parse(calls[0]!.init.body as string);
+    return (j.template.components[0].parameters as { text: string }[]).map((p) => p.text);
+  };
+
+  it('sends both hosts in place of the event to the five-value Tanzanian templates', async () => {
+    const invite = ['Harusi ya Neema & Baraka', '12 Des 2026', 'https://s.test/s/x', 'KH-1'];
+    expect(await sentParams({ invite: 'kadisasa_card' }, 'invite', invite)).toEqual([
+      'Neema',
+      'Baraka',
+      '12 Des 2026',
+      'https://s.test/s/x',
+      'KH-1',
+    ]);
+    const reminder = ['Harusi ya Neema & Baraka', '7', 'https://s.test/s/x', 'KH-1'];
+    expect(await sentParams({ reminder: 'kadisasa_reminder' }, 'reminder', reminder)).toEqual([
+      'Neema',
+      'Baraka',
+      '7',
+      'https://s.test/s/x',
+      'KH-1',
+    ]);
+  });
+
+  it('sends the joined hosts in place of the event to the Kenyan and contribution templates', async () => {
+    const invite = ['Harusi ya Neema & Baraka', '12 Dec 2026', 'https://s.test/s/x', 'KH-1'];
+    expect(await sentParams({ invite: 'kadisasa_card_ke' }, 'invite', invite, 'KE')).toEqual([
+      'Neema & Baraka',
+      '12 Dec 2026',
+      'https://s.test/s/x',
+      'KH-1',
+    ]);
+    const reminder = ['Harusi ya Neema & Baraka', '7', 'https://s.test/s/x', 'KH-1'];
+    expect(
+      await sentParams({ reminder: 'kadisasa_reminder_ke' }, 'reminder', reminder, 'KE'),
+    ).toEqual(['Neema & Baraka', '7', 'https://s.test/s/x', 'KH-1']);
+    const contribution = ['Harusi ya Neema & Baraka', 'Kamati', 'https://s.test/s/x'];
+    expect(
+      await sentParams({ contribution: 'kadisasa_contribution' }, 'contribution', contribution),
+    ).toEqual(['Neema & Baraka', 'Kamati', 'https://s.test/s/x']);
+  });
+
+  it('sends the event as given to the ADR 063 templates', async () => {
+    const invite = ['Ubarikio wa Asha', '12 Des 2026', 'https://s.test/s/x', 'KH-1'];
+    expect(await sentParams({ invite: 'kadisasa_card_image' }, 'invite', invite)).toEqual(invite);
+  });
+});
+
 describe('WhatsAppCloudProvider image header (ADR 058)', () => {
   it('puts the card image in the template header only when enabled', async () => {
     const bodies: unknown[] = [];

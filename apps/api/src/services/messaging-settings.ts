@@ -497,7 +497,8 @@ export class MessagingSettingsService {
     const country = countryOfE164(to) ?? home;
     const locale = route === 'sms_ke' || country === 'KE' ? 'en' : 'sw';
     const wc = this.deps.config.whatsappCloud;
-    const tpls = country === 'KE' ? wc?.templatesByCountry.KE : wc?.templates;
+    // Kenya falls back to the universal templates unless it has its own list (ADR 063).
+    const tpls = (country === 'KE' ? wc?.templatesByCountry.KE : undefined) ?? wc?.templates;
     const siteBase = shortBaseFor(this.deps.config, country);
     const inviteMediaUrl = `${siteBase}/api/card-image?preview=1&locale=${encodeURIComponent(locale)}&code=TEST-01`;
     // Prefer the invitation card template when configured so Ops "Send test" checks card delivery
@@ -510,10 +511,7 @@ export class MessagingSettingsService {
               kind: 'invite' as const,
               locale: locale as 'sw' | 'en',
               country,
-              params:
-                country === 'KE'
-                  ? [brand, '1 Jan 2027', siteBase, 'TEST-01']
-                  : [brand, 'Test', '1 Jan 2027', siteBase, 'TEST-01'],
+              params: [brand, '1 Jan 2027', siteBase, 'TEST-01'],
               mediaUrl: inviteMediaUrl,
             }
           : tpls?.otp

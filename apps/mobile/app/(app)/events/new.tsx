@@ -14,8 +14,8 @@ type CardFlow = 'informal' | 'corporate' | 'contribution';
 
 const FLOW_KINDS: Record<CardFlow, { sw: readonly string[]; en: readonly string[] }> = {
   informal: {
-    sw: ['Harusi', 'Send-off', 'Uchumba', 'Siku ya Kuzaliwa'],
-    en: ['Wedding', 'Send-off', 'Engagement', 'Birthday'],
+    sw: ['Harusi', 'Send-off', 'Uchumba', 'Ubarikio', 'Mahafali', 'Siku ya Kuzaliwa'],
+    en: ['Wedding', 'Send-off', 'Engagement', 'Confirmation', 'Graduation', 'Birthday'],
   },
   corporate: {
     sw: ['Kampuni', 'Mkutano', 'Hafla Rasmi'],

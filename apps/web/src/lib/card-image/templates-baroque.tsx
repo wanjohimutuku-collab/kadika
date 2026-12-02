@@ -168,21 +168,18 @@ export function BaroqueCard({ m, crest }: { m: CardImageModel; crest: BaroqueCre
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          padding: '214px 70px 0',
+          // The guest name keeps its old spot, where it sat under a one-line label.
+          padding: '240px 70px 0',
           position: 'relative',
           width: '100%',
         }}
       >
-        <div style={text({ fontSize: 15, letterSpacing: 1.5 })}>
-          {sw ? 'Mwaliko maalum kwa' : 'A special invitation for'}
-        </div>
         <div
           style={text({
             fontSize: 18,
             fontWeight: 700,
             letterSpacing: 2.5,
             textTransform: 'uppercase',
-            marginTop: 8,
           })}
         >
           {m.guestName}

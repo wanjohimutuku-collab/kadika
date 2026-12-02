@@ -74,7 +74,6 @@ const SANS = '"DM Sans", sans-serif';
 function copy(m: CardImageModel) {
   const sw = m.locale === 'sw';
   return {
-    invitedLabel: sw ? 'Mwaliko maalum kwa' : 'A special invitation for',
     contribLabel: sw ? 'Ombi la mchango kwa' : 'A contribution request for',
     venue: sw ? 'Mahali' : 'Venue',
     when: sw ? 'Lini' : 'When',
@@ -269,9 +268,9 @@ export function ClassicCard({ m }: { m: CardImageModel }) {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>
-              {m.isContribution ? t.contribLabel : t.invitedLabel}
-            </div>
+            {m.isContribution ? (
+              <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>{t.contribLabel}</div>
+            ) : null}
             <div
               style={{
                 display: 'flex',
@@ -570,9 +569,9 @@ export function ModernCard({ m }: { m: CardImageModel }) {
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 20 }}>
-            <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>
-              {m.isContribution ? t.contribLabel : t.invitedLabel}
-            </div>
+            {m.isContribution ? (
+              <div style={{ display: 'flex', fontSize: 13, color: p.muted }}>{t.contribLabel}</div>
+            ) : null}
             <div
               style={{ display: 'flex', fontSize: 26, fontWeight: 800, color: p.ink, marginTop: 2 }}
             >

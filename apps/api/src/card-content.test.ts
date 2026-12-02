@@ -158,7 +158,7 @@ describe('contribution cards', () => {
     await send(t, evId, 'whatsapp');
     const wa = ctx.whatsapp.sent.find((m) => m.template?.kind === 'contribution');
     expect(wa?.template?.params).toHaveLength(3);
-    expect(wa?.template?.params[0]).toBe('Asha & Juma');
+    expect(wa?.template?.params[0]).toBe('Harusi ya Asha & Juma');
     expect(wa?.template?.params[1]).toBe('Familia ya Mwinyi');
     expect(ctx.whatsapp.sent.find((m) => m.template?.kind === 'invite')).toBeDefined();
 

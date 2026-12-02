@@ -27,12 +27,23 @@ describe('event kinds (ADR 024, 041)', () => {
   });
 
   it('offers the same suggestions in both languages', () => {
-    expect(eventKindSuggestions('sw')).toEqual(['Harusi', 'Send-off', 'Uchumba', 'Kampuni']);
+    expect(eventKindSuggestions('sw')).toEqual([
+      'Harusi',
+      'Send-off',
+      'Uchumba',
+      'Kampuni',
+      'Ubarikio',
+      'Mahafali',
+      'Siku ya Kuzaliwa',
+    ]);
     expect(eventKindSuggestions('en')).toEqual([
       'Wedding',
       'Send-off',
       'Engagement',
       'Corporate Invites',
+      'Confirmation',
+      'Graduation',
+      'Birthday',
     ]);
     expect([...EVENT_KIND_SUGGESTIONS]).toEqual(eventKindSuggestions('en'));
   });
@@ -72,6 +83,11 @@ describe('the "of" that agrees with the kind (ADR 041)', () => {
     expect(eventKindOf('Send-off', 'sw')).toBe('Send-off ya');
     expect(eventKindOf('Kitchen party', 'sw')).toBe('Kitchen party ya');
     expect(eventKindOf(null, 'sw')).toBe('Harusi ya');
+    expect(eventKindOf('Ubarikio', 'sw')).toBe('Ubarikio wa');
+    expect(eventKindOf('kipaimara', 'sw')).toBe('Ubarikio wa');
+    expect(eventKindOf('Graduation', 'sw')).toBe('Mahafali ya');
+    expect(eventKindOf('birthday', 'sw')).toBe('Siku ya Kuzaliwa ya');
+    expect(eventKindOf('Ubarikio', 'en')).toBe('Confirmation of');
   });
 
   it('reads "<kind> of" in English, with the kind named in English', () => {

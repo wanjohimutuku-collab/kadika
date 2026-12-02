@@ -9,7 +9,7 @@ import {
   users,
 } from '@harusi/db';
 import { generateGuestToken, hashGuestToken } from '@harusi/crypto';
-import { formatMoney, hostNames, toZoned, type CardKind } from '@harusi/schemas';
+import { defaultEventTitle, formatMoney, hostNames, toZoned, type CardKind } from '@harusi/schemas';
 import { pledgeSummaryOf } from './pledges';
 import { composeSms, composeWhatsapp, dateText, senderOf } from './messages';
 import type { Country } from '@harusi/schemas/country';
@@ -227,6 +227,9 @@ export class DeliveryService {
     const cardToken = await this.cardToken(inv);
     const link = `${shortBaseFor(this.deps.config, event.country)}/s/${cardToken}`;
     const hosts = hostNames(a, b);
+    // One template set for every occasion and country: {{1}} names the event in the guest's language,
+    // e.g. "Harusi ya Neema & Baraka" or "Ubarikio wa Asha" (ADR 063).
+    const title = defaultEventTitle(event.eventKind, hosts, guest.language);
     const input = { event, guest, link, daysLeft };
     const siteBase = shortBaseFor(this.deps.config, event.country);
     const mediaUrl = `${siteBase}/api/card-image?token=${encodeURIComponent(cardToken)}&code=${encodeURIComponent(guest.shortCode)}&locale=${encodeURIComponent(guest.language)}`;
@@ -239,7 +242,7 @@ export class DeliveryService {
           kind: 'contribution',
           locale: guest.language,
           country: event.country,
-          params: [hosts, sender, link],
+          params: [title, sender, link],
           mediaUrl,
         },
       };
@@ -252,11 +255,7 @@ export class DeliveryService {
       kind: daysLeft === undefined ? 'invite' : 'reminder',
       locale: guest.language,
       country: event.country,
-      // Kenyan templates take one host field so a single host works (ADR 026).
-      params:
-        event.country === 'KE'
-          ? [hosts, when, link, guest.shortCode]
-          : [a, b, when, link, guest.shortCode],
+      params: [title, when, link, guest.shortCode],
       mediaUrl,
     };
     return { text: composeSms(daysLeft === undefined ? 'invite' : 'reminder', input), template };
@@ -995,10 +994,7 @@ export class DeliveryService {
             kind: 'invite',
             locale,
             country: event.country,
-            params:
-              event.country === 'KE'
-                ? [hosts, when, link, 'TEST-01']
-                : [a || event.title, b, when, link, 'TEST-01'],
+            params: [defaultEventTitle(event.eventKind, hosts, locale), when, link, 'TEST-01'],
             mediaUrl,
           }
         : undefined;

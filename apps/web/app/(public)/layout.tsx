@@ -1,4 +1,5 @@
 import { BrandMark } from '@/components/brand/brand-provider';
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { SiteLink as Link } from '@/components/site/site-link';
 import { headers } from 'next/headers';
@@ -27,6 +28,12 @@ const link = (p: ContentPageDef, locale: Locale) => {
     description: t.description,
   };
 };
+
+/**
+ * Public pages already pass explicit absolute `SITE_URL` canonical, hreflang, and OG URLs. Setting
+ * `metadataBase: null` stops Next.js from stripping the required trailing slash on `https://kadisasa.com/`.
+ */
+export const metadata: Metadata = { metadataBase: null };
 
 /**
  * Public site shell (kit brand.md + sitemap.md): `.ks` brand scope, Figtree, header with at most five

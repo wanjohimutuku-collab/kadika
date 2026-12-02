@@ -183,7 +183,7 @@ export function elementText(el: CustomElement, ctx: CardTextContext): string {
     case 'footer':
       return own(el, ctx.locale) || ctx.footer;
     case 'guest':
-      return `${sw ? 'Mwaliko kwa:' : 'Invitation for:'} ${ctx.guestName}`;
+      return ctx.guestName;
     case 'date':
       return ctx.dateLine;
     case 'venue':

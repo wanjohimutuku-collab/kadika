@@ -29,10 +29,14 @@ describe('routeSiteLocale — English-default scheme', () => {
     expect(routeSiteLocale('/en/bei', '')).toEqual({ action: 'redirect', location: '/bei' });
   });
 
-  it('301s an unprefixed SW-only slug to the EN canonical', () => {
+  it('301s an unprefixed SW-only slug to /sw/<same-slug>', () => {
     expect(routeSiteLocale('/kadi-ya-harusi-mtandaoni', '')).toEqual({
       action: 'redirect',
-      location: '/online-wedding-invitation',
+      location: '/sw/kadi-ya-harusi-mtandaoni',
+    });
+    expect(routeSiteLocale('/kadi-za-mwaliko-biashara', '')).toEqual({
+      action: 'redirect',
+      location: '/sw/kadi-za-mwaliko-biashara',
     });
   });
 
@@ -77,9 +81,50 @@ describe('routeSiteLocale — English-default scheme', () => {
       location: '/sw/bei?x=1',
     });
     expect(routeSiteLocale('/bei', '?lang=en')).toEqual({ action: 'redirect', location: '/bei' });
-    expect(routeSiteLocale('/ke/pricing', '?lang=sw')).toEqual({
+    expect(routeSiteLocale('/kadi-ya-kuzaliwa', '?lang=sw')).toEqual({
       action: 'redirect',
-      location: '/ke/pricing',
+      location: '/sw/kadi-ya-kuzaliwa',
+    });
+    expect(routeSiteLocale('/birthday-invitation', '?lang=sw&ref=wa')).toEqual({
+      action: 'redirect',
+      location: '/sw/kadi-ya-kuzaliwa?ref=wa',
+    });
+    expect(routeSiteLocale('/kuhusu', '?lang=en')).toEqual({
+      action: 'redirect',
+      location: '/about',
+    });
+    expect(routeSiteLocale('/sw/kuhusu', '?lang=en&x=1')).toEqual({
+      action: 'redirect',
+      location: '/about?x=1',
+    });
+    expect(routeSiteLocale('/ke/privacy', '?lang=sw')).toEqual({
+      action: 'redirect',
+      location: '/sw/privacy',
+    });
+    expect(routeSiteLocale('/ke/privacy', '?lang=en')).toEqual({
+      action: 'redirect',
+      location: '/ke/privacy',
+    });
+    expect(routeSiteLocale('/ke/wedding-committee-guide', '?lang=sw')).toEqual({
+      action: 'redirect',
+      location: '/ke/wedding-committee-guide',
+    });
+    expect(routeSiteLocale('/ke', '?lang=sw')).toEqual({
+      action: 'redirect',
+      location: '/sw',
+    });
+    expect(routeSiteLocale('/ug', '?lang=sw')).toEqual({
+      action: 'redirect',
+      location: '/sw',
+    });
+    expect(routeSiteLocale('/ug/kwanjula-kuhingira-digital-invitation', '?lang=en')).toEqual({
+      action: 'redirect',
+      location: '/ug/kwanjula-kuhingira-digital-invitation',
+    });
+    expect(routeSiteLocale('/ug/kwanjula-kuhingira-digital-invitation', '?lang=sw')).toEqual({
+      action: 'next',
+      locale: 'en',
+      market: 'ug',
     });
     expect(routeSiteLocale('/sw/bei', '?lang=en')).toEqual({
       action: 'redirect',

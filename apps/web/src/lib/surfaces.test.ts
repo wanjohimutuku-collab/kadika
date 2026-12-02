@@ -151,8 +151,15 @@ describe('middleware with a root domain set', () => {
   it('sends www to the bare domain for good, keeping path and query', async () => {
     const mw = await load(ROOT);
     const res = mw(req('www.kadisasa.com', '/en/bei?ref=wa'));
-    expect(res.status).toBe(308);
+    expect(res.status).toBe(301);
     expect(res.headers.get('location')).toBe('https://kadisasa.com/en/bei?ref=wa');
+    const forwarded = mw(
+      new NextRequest('http://localhost:3000/faq?src=ad', {
+        headers: { host: 'localhost:3000', 'x-forwarded-host': 'www.kadisasa.com' },
+      }),
+    );
+    expect(forwarded.status).toBe(301);
+    expect(forwarded.headers.get('location')).toBe('https://kadisasa.com/faq?src=ad');
     expect(mw(req('kadisasa.com', '/bei')).headers.get('location')).toBeNull();
   });
 

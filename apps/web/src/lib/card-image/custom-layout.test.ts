@@ -1,5 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { clampQrPct, qrSizeOf, QR_DEFAULT_PCT, QR_SIZE } from './custom-layout';
+import {
+  clampQrPct,
+  elementText,
+  qrSizeOf,
+  QR_DEFAULT_PCT,
+  QR_SIZE,
+  type CardTextContext,
+} from './custom-layout';
+
+describe('guest element text', () => {
+  const ctx = (locale: 'sw' | 'en'): CardTextContext => ({
+    locale,
+    eyebrow: '',
+    couple: '',
+    title: '',
+    message: '',
+    footer: '',
+    guestName: 'Mama Neema',
+    dateLine: '',
+    venue: '',
+    dress: '',
+    sender: '',
+    phone: '',
+  });
+
+  it('prints the guest name with no "Invitation for" prefix in every locale', () => {
+    const el = { id: 'g', type: 'guest', x: 50, y: 50 } as const;
+    expect(elementText(el, ctx('en'))).toBe('Mama Neema');
+    expect(elementText(el, ctx('sw'))).toBe('Mama Neema');
+  });
+});
 
 describe('QR element size', () => {
   it('defaults to the classic 110px QR', () => {

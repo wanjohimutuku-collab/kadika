@@ -152,7 +152,7 @@ export function localeUrl(path: string, locale: Locale): string {
 
 export function absoluteLocaleUrl(path: string, locale: Locale): string {
   const rel = localeUrl(path, locale);
-  return rel === '/' ? SITE_URL : `${SITE_URL}${rel}`;
+  return rel === '/' ? `${SITE_URL}/` : `${SITE_URL}${rel}`;
 }
 
 /**

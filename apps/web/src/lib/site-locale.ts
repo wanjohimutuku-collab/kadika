@@ -1,6 +1,6 @@
 import type { Locale } from '@harusi/i18n';
 import { areaOf } from './surfaces';
-import { routeSlugRedirect } from '@/content';
+import { counterpartsOf, getPage, marketOf, pageBySlug, routeSlugRedirect } from '@/content';
 
 /**
  * Language of the public marketing site comes from the path:
@@ -44,15 +44,50 @@ const withQuery = (path: string, params: URLSearchParams) => {
   return q ? `${path}?${q}` : path;
 };
 
+const TZ_STATIC_PATHS = new Set(['/', '/bei', '/programu', '/jaribu']);
+
+function resolveLangTarget(
+  bare: string,
+  market: SiteMarket,
+  targetLang: 'sw' | 'en',
+): string | null {
+  if (market === 'tz') {
+    if (TZ_STATIC_PATHS.has(bare)) return targetLang === 'sw' ? swPath(bare) : bare;
+    if (!bare.startsWith('/')) return null;
+    const slug = bare.slice(1);
+    if (!slug || slug.includes('/')) return null;
+    const match = pageBySlug(slug, 'tz');
+    if (!match) return null;
+    return targetLang === 'sw' ? `/sw/${match.page.slug}` : `/${match.page.slugEn}`;
+  }
+
+  if (targetLang === 'en') return bare;
+
+  if (market === 'ke') {
+    if (bare === '/ke') return '/sw';
+    const slug = bare.startsWith('/ke/') ? bare.slice(4) : '';
+    const page = slug ? getPage(slug, 'ke') : undefined;
+    const tz = page ? counterpartsOf(page).find((c) => marketOf(c) === 'tz') : undefined;
+    return tz ? `/sw/${tz.slug}` : bare;
+  }
+
+  if (bare === '/ug') return '/sw';
+  const slug = bare.startsWith('/ug/') ? bare.slice(4) : '';
+  const page = slug ? getPage(slug, 'ug') : undefined;
+  const tz = page ? counterpartsOf(page).find((c) => marketOf(c) === 'tz') : undefined;
+  return tz ? `/sw/${tz.slug}` : null;
+}
+
 export function routeSiteLocale(pathname: string, search: string): LocaleRoute | null {
-  // /en and /en/x are retired — 301 to the canonical.
+  // /en and /en/x are retired — 301 to the English canonical.
   if (pathname === '/en' || pathname.startsWith('/en/')) {
     const stripped = pathname === '/en' ? '/' : pathname.slice(3);
     const params = new URLSearchParams(search);
     params.delete('lang');
-    // Also normalise a wrong-locale slug here so the hop is a single 301.
-    const slugRedirect = routeSlugRedirect(stripped);
-    return { action: 'redirect', location: withQuery(slugRedirect ?? stripped, params) };
+    const slug = stripped === '/' ? '' : stripped.slice(1);
+    const match = slug && !slug.includes('/') ? pageBySlug(slug, 'tz') : null;
+    const target = match ? `/${match.page.slugEn}` : stripped;
+    return { action: 'redirect', location: withQuery(target, params) };
   }
 
   const swPrefixed = pathname === '/sw' || pathname.startsWith('/sw/');
@@ -61,22 +96,20 @@ export function routeSiteLocale(pathname: string, search: string): LocaleRoute |
 
   const market: SiteMarket = isUnder(bare, '/ke') ? 'ke' : isUnder(bare, '/ug') ? 'ug' : 'tz';
 
-  // Legacy ?lang=sw|en — redirect to the canonical URL for the chosen locale.
+  // Legacy ?lang=sw|en — redirect to the clean language-specific URL (or self-canonicalize if unmapped).
   const params = new URLSearchParams(search);
   const legacy = params.get('lang');
-  if (legacy !== null) {
+  if (legacy === 'sw' || legacy === 'en') {
     params.delete('lang');
-    if (market !== 'tz') return { action: 'redirect', location: withQuery(bare, params) };
-    const wantSw = legacy === 'sw';
-    const target = wantSw ? swPath(bare) : bare;
-    return { action: 'redirect', location: withQuery(target, params) };
+    const target = resolveLangTarget(bare, market, legacy);
+    if (target) return { action: 'redirect', location: withQuery(target, params) };
   }
 
   if (market !== 'tz') return { action: 'next', locale: 'en', market };
 
-  // Wrong-locale slug on a TZ path: single 301 to the right-locale canonical.
+  // Old SW root slug or wrong-locale slug under /sw: single 301 to the right-locale canonical.
   const slugRedirect = routeSlugRedirect(pathname);
-  if (slugRedirect) return { action: 'redirect', location: slugRedirect };
+  if (slugRedirect) return { action: 'redirect', location: withQuery(slugRedirect, params) };
 
   if (swPrefixed) return { action: 'rewrite', path: bare, locale: 'sw', market };
   return { action: 'next', locale: 'en', market };

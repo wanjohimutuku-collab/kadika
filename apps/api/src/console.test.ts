@@ -79,8 +79,8 @@ describe('test message (Tuma → ujumbe wa majaribio)', () => {
       locale: 'en',
       country: 'TZ',
     });
-    expect(waSent[0]!.template!.params.slice(0, 2)).toEqual(['Asha', 'Juma']);
-    expect(waSent[0]!.template!.params[4]).toBe('TEST-01');
+    expect(waSent[0]!.template!.params[0]).toMatch(/Asha & Juma$/);
+    expect(waSent[0]!.template!.params[3]).toBe('TEST-01');
     expect(waSent[0]!.template!.mediaUrl).toContain('/api/card-image?preview=1');
 
     const gate = await member('0745000012', 'gate');

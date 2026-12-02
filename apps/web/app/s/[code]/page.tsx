@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
@@ -7,6 +8,8 @@ import { USE_MOCKS } from '@/lib/env';
 import { peekShortCodeOnServer } from '@/lib/server-mock';
 import { cardTokenFromShortPath } from '@/lib/short-link';
 import { ShortResolver } from '@/components/card/short-resolver';
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** SMS short link (§7.2): `/s/KH-4826` → the guest's card. Works on any phone browser. */
 export default async function ShortLink({ params }: { params: Promise<{ code: string }> }) {

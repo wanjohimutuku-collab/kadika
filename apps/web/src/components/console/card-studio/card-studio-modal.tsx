@@ -33,6 +33,7 @@ import { cn } from '@/lib/cn';
 import {
   canonicalFont,
   clampQrPct,
+  EDITABLE_TEXT_TYPES,
   QR_DEFAULT_PCT,
   QR_MAX_PCT,
   QR_MIN_PCT,
@@ -43,6 +44,8 @@ import {
   type OrnatePresetId,
 } from '@/lib/card-image/ornate-presets';
 import { CardCanvasView } from './card-canvas-view';
+import { ElementTextEditor } from './element-text-editor';
+import { studioTextContext } from './text-context';
 import {
   ACCENT_SWATCHES,
   DECORATIVE_STICKERS,
@@ -141,6 +144,10 @@ export function CardStudioModal({
   const [gradTo, setGradTo] = useState(resolvedPalette.accent);
   const [gradAngle, setGradAngle] = useState(135);
 
+  // Which language's card is on the canvas and being written (guests get their own language).
+  const [cardLocale, setCardLocale] = useState<'sw' | 'en'>(locale);
+  const textCtx = studioTextContext(event, cardLocale);
+
   const elements = design.elements ?? [];
   const activeElement = elements.find((el) => el.id === activeElementId) ?? null;
 
@@ -174,7 +181,7 @@ export function CardStudioModal({
       color: design.textColor || '#1C1917',
       fontWeight: 'normal',
       textAlign: 'center',
-      content: { [locale]: locale === 'sw' ? 'Maandishi Mapya' : 'Custom Note' },
+      content: { [cardLocale]: cardLocale === 'sw' ? 'Maandishi Mapya' : 'Custom Note' },
       visible: true,
     };
     setDesign((prev) => ({
@@ -601,34 +608,15 @@ export function CardStudioModal({
                           </div>
                         </div>
 
-                        {/* Content editor for freeText or override */}
-                        {(activeElement.type === 'freeText' ||
-                          activeElement.type === 'title' ||
-                          activeElement.type === 'message' ||
-                          activeElement.type === 'footer') && (
-                          <div className="flex flex-col gap-1.5">
-                            <label className="text-xs font-medium text-muted">
-                              {locale === 'sw' ? 'Maneno' : 'Text Content'}
-                            </label>
-                            <input
-                              type="text"
-                              value={pick(activeElement.content, locale) ?? ''}
-                              onChange={(e) =>
-                                updateElement(activeElement.id, {
-                                  content: {
-                                    ...(typeof activeElement.content === 'object'
-                                      ? activeElement.content
-                                      : {}),
-                                    [locale]: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder={
-                                locale === 'sw' ? 'Andika maneno hapa...' : 'Type text here...'
-                              }
-                              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                            />
-                          </div>
+                        {/* Words of any text element: automatic, or the organiser's own with placeholders */}
+                        {EDITABLE_TEXT_TYPES.includes(activeElement.type) && (
+                          <ElementTextEditor
+                            key={`${activeElement.id}-${cardLocale}`}
+                            element={activeElement}
+                            uiLocale={locale}
+                            ctx={textCtx}
+                            onChange={(content) => updateElement(activeElement.id, { content })}
+                          />
                         )}
 
                         {/* Font options (for text elements) */}
@@ -942,7 +930,7 @@ export function CardStudioModal({
                       <div className="flex flex-col gap-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-surface p-1">
                         {elements.map((el) => {
                           const isSelected = el.id === activeElementId;
-                          const labelText = pick(el.content, locale);
+                          const labelText = pick(el.content, cardLocale);
                           return (
                             <div
                               key={el.id}
@@ -956,7 +944,7 @@ export function CardStudioModal({
                             >
                               <div className="flex items-center gap-2 truncate">
                                 <Move className="size-3 text-muted shrink-0" />
-                                <span className="capitalize truncate">
+                                <span className={cn('truncate', !labelText && 'capitalize')}>
                                   {labelText ? `"${labelText}"` : el.type}
                                 </span>
                               </div>
@@ -1835,24 +1823,52 @@ export function CardStudioModal({
             </div>
 
             {/* Central Drag-and-Drop Canvas Workspace */}
-            <div className="flex flex-col items-center justify-center overflow-auto bg-slate-900/10 p-4 md:p-8">
-              <div className="mb-2 flex items-center justify-between w-full max-w-[420px] text-xs text-muted">
-                <span>
-                  {locale === 'sw'
-                    ? '💡 Buruta vipengele kubadili nafasi. Tumia mishale ya keyboard kusogeza.'
-                    : '💡 Drag elements to reposition. Use keyboard arrow keys for fine nudging.'}
-                </span>
-              </div>
+            <div className="flex flex-col items-center overflow-auto bg-slate-900/10 p-4 md:p-8">
+              {/* Centred with auto margins, not justify-center, so a tall card can still scroll to its top. */}
+              <div className="my-auto flex w-full flex-col items-center">
+                <div className="mb-2 flex items-center justify-between w-full max-w-[420px] text-xs text-muted">
+                  <span>
+                    {locale === 'sw'
+                      ? '💡 Buruta vipengele kubadili nafasi. Tumia mishale ya keyboard kusogeza.'
+                      : '💡 Drag elements to reposition. Use keyboard arrow keys for fine nudging.'}
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label={locale === 'sw' ? 'Lugha ya kadi' : 'Card language'}
+                  className="mb-3 flex w-full max-w-[420px] items-center gap-2 text-xs"
+                >
+                  <span className="font-medium text-muted">
+                    {locale === 'sw' ? 'Kadi kwa:' : 'Card in:'}
+                  </span>
+                  {(['sw', 'en'] as const).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      aria-pressed={cardLocale === l}
+                      onClick={() => setCardLocale(l)}
+                      className={cn(
+                        'rounded-full border px-2.5 py-1 font-medium transition-colors',
+                        cardLocale === l
+                          ? 'border-primary bg-primary text-on-primary'
+                          : 'border-border bg-surface text-ink hover:border-primary',
+                      )}
+                    >
+                      {l === 'sw' ? 'Kiswahili' : 'English'}
+                    </button>
+                  ))}
+                </div>
 
-              <CardCanvasView
-                design={design}
-                event={event}
-                activeElementId={activeElementId}
-                onSelectElement={setActiveElementId}
-                onUpdateElement={updateElement}
-                onDeleteElement={deleteElement}
-                locale={locale}
-              />
+                <CardCanvasView
+                  design={design}
+                  event={event}
+                  activeElementId={activeElementId}
+                  onSelectElement={setActiveElementId}
+                  onUpdateElement={updateElement}
+                  onDeleteElement={deleteElement}
+                  locale={cardLocale}
+                />
+              </div>
             </div>
           </div>
         </Dialog.Content>

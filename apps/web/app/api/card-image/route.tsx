@@ -288,6 +288,7 @@ async function render(
     partnerA,
     partnerB,
     guestName,
+    kindName,
     dateLine:
       valid && showWhen
         ? `${formatWeekday(dateStart, locale)}, ${formatDateShort(dateStart, locale)}`

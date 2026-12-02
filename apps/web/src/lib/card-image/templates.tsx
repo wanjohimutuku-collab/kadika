@@ -32,6 +32,8 @@ export interface CardImageModel {
   partnerA: string;
   partnerB: string | null;
   guestName: string;
+  /** Event kind in the reader's language ("Harusi", "Send-off"…), for `{kind}` in studio text. */
+  kindName?: string;
   /** e.g. "Jumamosi, 12 Des 2026". */
   dateLine: string;
   /** e.g. "Saa 8 mchana". */

@@ -6,6 +6,7 @@ import {
   CARD_W,
   QR_SIZE,
   SANS,
+  cardTextVars,
   elementBox,
   elementText,
   elementTextStyle,
@@ -97,10 +98,25 @@ export function CustomCard({ m }: { m: CardImageModel }) {
   const frameWidth = frame?.width ?? 2;
   const frameInset = frame?.inset ?? 24;
 
+  const couple = m.partnerB ? `${m.partnerA} & ${m.partnerB}` : m.partnerA;
   const ctx: CardTextContext = {
     locale: m.locale,
     eyebrow: m.eyebrow,
-    couple: m.partnerB ? `${m.partnerA} & ${m.partnerB}` : m.partnerA,
+    couple,
+    vars: cardTextVars({
+      guestName: m.guestName,
+      hosts: couple,
+      partnerA: m.partnerA,
+      partnerB: m.partnerB,
+      kind: m.kindName ?? '',
+      date: m.dateLine,
+      time: m.timeLine,
+      venue: m.venue,
+      dress: m.dress,
+      sender: m.sender,
+      phone: m.phone,
+      code: m.shortCode,
+    }),
     title: m.title,
     message: m.message,
     footer: m.footer,
@@ -235,6 +251,7 @@ export function CustomCard({ m }: { m: CardImageModel }) {
                   textTransform: s.textTransform,
                   textAlign: s.textAlign,
                   lineHeight: s.lineHeight,
+                  whiteSpace: s.whiteSpace,
                   ...(s.maxWidth ? { maxWidth: s.maxWidth } : {}),
                 }}
               >

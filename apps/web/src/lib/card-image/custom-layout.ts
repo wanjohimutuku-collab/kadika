@@ -1,4 +1,11 @@
-import type { CardFont, CustomElement, CustomElementType } from '@harusi/schemas';
+import {
+  renderTemplate,
+  splitName,
+  type CardFont,
+  type CardTextVar,
+  type CustomElement,
+  type CustomElementType,
+} from '@harusi/schemas';
 
 /**
  * Geometry shared by the Card Studio canvas (browser) and the `custom` card image (satori), so what
@@ -160,30 +167,84 @@ export interface CardTextContext {
   dress: string;
   sender: string;
   phone: string;
+  /** Values for `{placeholders}` in the organiser's own element text. */
+  vars: CardTextVars;
 }
 
-const own = (el: CustomElement, locale: 'sw' | 'en'): string => {
+export type CardTextVars = Record<CardTextVar, string>;
+
+/** Builds the placeholder values from the card's details; first/last name come from the guest name. */
+export function cardTextVars(d: {
+  guestName: string;
+  hosts: string;
+  partnerA: string;
+  partnerB?: string | null;
+  kind: string;
+  date: string;
+  time: string;
+  venue: string;
+  dress: string;
+  sender: string;
+  phone: string;
+  code: string;
+}): CardTextVars {
+  const { firstName, lastName } = splitName(d.guestName);
+  return {
+    guest: d.guestName,
+    firstName,
+    lastName,
+    hosts: d.hosts,
+    hostA: d.partnerA,
+    hostB: d.partnerB ?? '',
+    kind: d.kind,
+    date: d.date,
+    time: d.time,
+    venue: d.venue,
+    dress: d.dress,
+    sender: d.sender,
+    phone: d.phone,
+    code: d.code,
+  };
+}
+
+/** The organiser's own words for this element in `locale` (the other language when that one is empty). */
+export function ownText(el: CustomElement, locale: 'sw' | 'en'): string {
   const c = el.content;
   if (!c) return '';
   return (c[locale] || c[locale === 'sw' ? 'en' : 'sw'] || '').trim();
-};
+}
 
-/** The text an element prints, or '' when it has nothing to show (it is then skipped). */
-export function elementText(el: CustomElement, ctx: CardTextContext): string {
+/** Element types whose words the organiser can type in the studio (every element that prints text). */
+export const EDITABLE_TEXT_TYPES: readonly CustomElementType[] = [
+  'eyebrow',
+  'names',
+  'title',
+  'message',
+  'guest',
+  'date',
+  'venue',
+  'dress',
+  'sender',
+  'footer',
+  'freeText',
+];
+
+/** The text an element prints when the organiser has typed nothing for it. */
+export function automaticText(type: CustomElementType, ctx: CardTextContext): string {
   const sw = ctx.locale === 'sw';
-  switch (el.type) {
+  switch (type) {
     case 'eyebrow':
       return ctx.eyebrow;
     case 'names':
       return ctx.couple;
     case 'title':
-      return own(el, ctx.locale) || ctx.title;
+      return ctx.title;
     case 'message':
-      return own(el, ctx.locale) || ctx.message;
+      return ctx.message;
     case 'footer':
-      return own(el, ctx.locale) || ctx.footer;
+      return ctx.footer;
     case 'guest':
-      return `${sw ? 'Mwaliko kwa:' : 'Invitation for:'} ${ctx.guestName}`;
+      return ctx.guestName;
     case 'date':
       return ctx.dateLine;
     case 'venue':
@@ -195,19 +256,46 @@ export function elementText(el: CustomElement, ctx: CardTextContext): string {
         ? `${sw ? 'Kutoka' : 'From'}: ${ctx.sender}${ctx.phone ? ` · ${ctx.phone}` : ''}`
         : '';
     case 'freeText':
-      return own(el, ctx.locale) || (sw ? 'Maandishi Yako' : 'Your Custom Text');
+      return sw ? 'Maandishi Yako' : 'Your Custom Text';
     default:
       return '';
   }
 }
 
-/** Element types whose words the organiser can type in the studio. */
-export const EDITABLE_TEXT_TYPES: readonly CustomElementType[] = [
-  'title',
-  'message',
-  'footer',
-  'freeText',
-];
+/**
+ * How the automatic text of a data element is put together, in placeholders (the studio shows it as
+ * the hint). `null` for elements whose automatic text is the card's own wording.
+ */
+export function automaticPattern(type: CustomElementType, locale: 'sw' | 'en'): string | null {
+  const sw = locale === 'sw';
+  switch (type) {
+    case 'names':
+      return '{hosts}';
+    case 'guest':
+      return '{guest}';
+    case 'date':
+      return '{date} · {time}';
+    case 'venue':
+      return '{venue}';
+    case 'dress':
+      return sw ? 'Mavazi: {dress}' : 'Dress code: {dress}';
+    case 'sender':
+      return sw ? 'Kutoka: {sender} · {phone}' : 'From: {sender} · {phone}';
+    default:
+      return null;
+  }
+}
+
+/**
+ * The text an element prints, or '' when it has nothing to show (it is then skipped). The organiser's
+ * own words win, with `{placeholders}` filled for this card; otherwise the automatic text.
+ */
+export function elementText(el: CustomElement, ctx: CardTextContext): string {
+  if (!EDITABLE_TEXT_TYPES.includes(el.type)) return '';
+  const typed = ownText(el, ctx.locale);
+  if (typed) return renderTemplate(typed, ctx.vars);
+  return automaticText(el.type, ctx);
+}
 
 export interface TextStyle {
   fontFamily: string;
@@ -220,6 +308,8 @@ export interface TextStyle {
   textAlign: 'left' | 'center' | 'right';
   lineHeight: number;
   maxWidth?: number;
+  /** Line breaks the organiser typed are kept; long lines still wrap. */
+  whiteSpace: 'pre-line';
 }
 
 /** Card-pixel text style of an element. */
@@ -239,6 +329,7 @@ export function elementTextStyle(
     textAlign: el.textAlign ?? 'center',
     lineHeight: el.type === 'names' ? 1.15 : 1.35,
     maxWidth: maxTextWidthOf(el),
+    whiteSpace: 'pre-line',
   };
 }
 

@@ -87,8 +87,16 @@ export class EvolutionWhatsAppProvider implements MessagingProvider {
       const err = (await res.json().catch(() => null)) as {
         message?: string | string[];
         error?: string;
-        response?: { message?: string | string[] };
+        response?: { message?: string | string[] | { exists?: boolean }[] };
       } | null;
+
+      // Evolution answers 400 with `[{ exists: false, … }]` when the number has no WhatsApp account.
+      const lookup = err?.response?.message;
+      if (
+        Array.isArray(lookup) &&
+        lookup.some((m) => typeof m === 'object' && m !== null && m.exists === false)
+      )
+        throw new Error('not_on_whatsapp'); // NOT_ON_WHATSAPP in ./index
 
       const detail =
         (Array.isArray(err?.response?.message)
@@ -112,6 +120,37 @@ export class EvolutionWhatsAppProvider implements MessagingProvider {
     const id = json?.key?.id;
     if (!id) throw new Error('evolution: no message id in response');
     return { providerMsgId: id, cost: 0 };
+  }
+
+  /**
+   * Which numbers have a WhatsApp account (ADR 064), through Evolution's `chat/whatsappNumbers`.
+   * Nothing is sent to anyone. Asked in batches of 50 so a long guest list is not one huge request.
+   */
+  async checkNumbers(numbers: string[]): Promise<Map<string, boolean>> {
+    const f = this.o.fetchImpl ?? fetch;
+    const out = new Map<string, boolean>();
+    for (let i = 0; i < numbers.length; i += 50) {
+      const batch = numbers.slice(i, i + 50);
+      const byDigits = new Map(batch.map((n) => [toEvolutionNumber(n), n]));
+      const res = await f(
+        `${this.baseUrl}/chat/whatsappNumbers/${encodeURIComponent(this.instance)}`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', apikey: this.apiKey },
+          body: JSON.stringify({ numbers: [...byDigits.keys()] }),
+          signal: AbortSignal.timeout(20_000),
+        },
+      );
+      if (!res.ok) throw new Error(`evolution ${res.status}: number check failed`);
+      const rows = (await res.json().catch(() => [])) as unknown;
+      if (!Array.isArray(rows)) continue;
+      for (const r of rows as { exists?: boolean; number?: string; jid?: string }[]) {
+        const digits = (r.number ?? r.jid?.split('@')[0] ?? '').replace(/\D/g, '');
+        const e164 = byDigits.get(digits);
+        if (e164 && typeof r.exists === 'boolean') out.set(e164, r.exists);
+      }
+    }
+    return out;
   }
 }
 

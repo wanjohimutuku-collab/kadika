@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import {
   events,
   guests,
@@ -20,6 +20,7 @@ import type {
   MessageTemplate,
   MessagingProvider,
 } from '@harusi/messaging';
+import { isNotOnWhatsapp } from '@harusi/messaging';
 import type { Deps } from '../context';
 import { ApiError } from '../errors';
 import { decryptSecret, encryptSecret } from '../crypto-at-rest';
@@ -51,9 +52,12 @@ export type SendTarget =
 export type SendKind = 'invite' | 'reminder';
 export interface SendInput {
   target: SendTarget;
-  /** `auto` follows each guest's channel preference (WhatsApp, falling back to SMS). */
+  /**
+   * `auto` follows each guest's channel preference (WhatsApp, with SMS as backup). `whatsapp` and `sms`
+   * send on that channel only: a guest the organiser sends WhatsApp never gets a paid SMS (ADR 064).
+   */
   channel?: 'auto' | 'whatsapp' | 'sms';
-  /** When true (default), fall back to SMS if WhatsApp fails or is not configured. */
+  /** `auto` only: when true (default), send an SMS if WhatsApp fails or is not delivered in time. */
   whatsappFallbackToSms?: boolean;
   /** `invite` (the default) is the first message; `reminder` nudges guests already invited. */
   kind?: SendKind;
@@ -110,6 +114,32 @@ export interface SendSummary {
 }
 
 export { dateText } from './messages';
+
+/** How the message status page groups messages (ADR 064). */
+export type MessageBucket = 'sent' | 'delivered' | 'failed';
+export const MESSAGE_BUCKETS = ['sent', 'delivered', 'failed'] as const;
+/** Numbers looked up for WhatsApp in one go; a bigger list is checked over several requests. */
+const WHATSAPP_CHECK_MAX = 2_000;
+
+function bucketOf(status: string): MessageBucket {
+  if (status === 'failed') return 'failed';
+  return status === 'delivered' || status === 'read' ? 'delivered' : 'sent';
+}
+
+/** The kind of a logged message as the console resends it; reminders of every schedule are one. */
+function followUpKind(
+  kind: string,
+): 'invite' | 'reminder' | 'pledge_reminder' | 'memories' | 'other' {
+  if (kind === 'invite' || kind === 'fallback') return 'invite';
+  if (kind === 'reminder' || kind.startsWith('reminder_')) return 'reminder';
+  if (kind === 'pledge_reminder' || kind === 'memories') return kind;
+  return 'other';
+}
+
+/** A provider error as the console shows it: short, and with anything that looks like a phone number hidden. */
+function safeError(error: string): string {
+  return error.replace(/\+?\d[\d\s-]{6,}\d/g, '…').slice(0, 160);
+}
 
 /**
  * Invitation delivery (§7.2, ADR 017). Queue-agnostic: each guest is one unit of work, so a BullMQ
@@ -174,6 +204,8 @@ export class DeliveryService {
         return { ok: true, id: r.providerMsgId, cost: r.cost };
       } catch (e) {
         error = e instanceof Error ? e.message : String(e);
+        // A number without WhatsApp stays without it: trying again only wastes time.
+        if (isNotOnWhatsapp(error)) break;
         if (i < MAX_ATTEMPTS - 1) await sleep(BACKOFF_MS[i] ?? 2_000);
       }
     }
@@ -200,7 +232,11 @@ export class DeliveryService {
     });
   }
 
-  /** Channels to try for a guest, in order. WhatsApp first for smartphone guests (§7.2). */
+  /**
+   * Channels to try for a guest, in order. A channel the organiser picked is the only one used, so a
+   * WhatsApp send never turns into paid SMS (ADR 064); a number known to have no WhatsApp gets none.
+   * `auto` tries WhatsApp first for smartphone guests, with SMS as backup when `fallback` (§7.2).
+   */
   private channelsFor(
     g: typeof guests.$inferSelect,
     wanted: NonNullable<SendInput['channel']>,
@@ -208,12 +244,34 @@ export class DeliveryService {
   ): MessageChannel[] {
     if (!g.phoneE164 || g.inviteChannelPref === 'print') return [];
     if (wanted === 'sms') return ['sms'];
-    if (wanted === 'whatsapp') {
-      if (this.deps.whatsapp) return fallback ? ['whatsapp', 'sms'] : ['whatsapp'];
-      return fallback ? ['sms'] : [];
-    }
-    const wa = g.hasSmartphone !== false && g.inviteChannelPref !== 'sms';
+    if (wanted === 'whatsapp')
+      return this.deps.whatsapp && g.whatsappStatus !== 'no' ? ['whatsapp'] : [];
+    const wa =
+      g.hasSmartphone !== false && g.inviteChannelPref !== 'sms' && g.whatsappStatus !== 'no';
     return wa && this.deps.whatsapp ? (fallback ? ['whatsapp', 'sms'] : ['whatsapp']) : ['sms'];
+  }
+
+  /**
+   * Channels for a follow-up (automatic reminders, pledge reminders): the channel the card went on.
+   * SMS backs WhatsApp up only when the organiser's send allowed it (ADR 064).
+   */
+  private followUpChannels(
+    g: typeof guests.$inferSelect,
+    inv: typeof invitations.$inferSelect,
+  ): MessageChannel[] {
+    if (inv.channelLast !== 'whatsapp') return ['sms'];
+    const wa = this.deps.whatsapp && g.whatsappStatus !== 'no';
+    if (!inv.smsFallback) return wa ? ['whatsapp'] : [];
+    return wa ? ['whatsapp', 'sms'] : ['sms'];
+  }
+
+  /** Remembers whether a guest's number has WhatsApp, learnt from a lookup, a report or a failure. */
+  private async setWhatsappStatus(guestIds: string[], status: 'yes' | 'no') {
+    if (guestIds.length === 0) return;
+    await this.deps.db
+      .update(guests)
+      .set({ whatsappStatus: status, whatsappCheckedAt: this.deps.now() })
+      .where(inArray(guests.id, guestIds));
   }
 
   /** Builds the text for one guest (invitation or reminder) with a fresh card link. */
@@ -324,6 +382,8 @@ export class DeliveryService {
           : text;
       const r = await this.attempt(p, guest.phoneE164!, msgBody, template);
       await this.log(guest.id, ch, p.name, r, kind);
+      if (!r.ok && ch === 'whatsapp' && isNotOnWhatsapp(r.error))
+        await this.setWhatsappStatus([guest.id], 'no');
       if (!r.ok && ch === 'whatsapp' && this.deps.config.logRequests) {
         console.warn(
           JSON.stringify({
@@ -345,6 +405,8 @@ export class DeliveryService {
           .set({
             ...(kind === 'invite' ? { status: 'sent' as const, sentAt: this.deps.now() } : {}),
             channelLast: ch,
+            // Only a send that offered SMS behind WhatsApp lets the later fallbacks send one.
+            smsFallback: channels.length > 1,
           })
           .where(
             kind === 'invite'
@@ -387,6 +449,10 @@ export class DeliveryService {
         })
         .where(eq(messageLog.id, m.id));
     }
+    if (m.channel === 'whatsapp' && (state === 'delivered' || state === 'read'))
+      await this.setWhatsappStatus([m.guestId], 'yes');
+    if (m.channel === 'whatsapp' && state === 'failed' && isNotOnWhatsapp(extra.failureReason))
+      await this.setWhatsappStatus([m.guestId], 'no');
     if (state === 'delivered' || state === 'read') {
       await this.deps.db
         .update(invitations)
@@ -408,6 +474,8 @@ export class DeliveryService {
             eq(invitations.guestId, m.guestId),
             eq(invitations.status, 'sent'),
             eq(invitations.channelLast, 'whatsapp'),
+            // The organiser picked WhatsApp only: no SMS behind it (ADR 064).
+            eq(invitations.smsFallback, true),
             isNull(guests.deletedAt),
           ),
         );
@@ -445,6 +513,7 @@ export class DeliveryService {
         and(
           eq(invitations.status, 'sent'),
           eq(invitations.channelLast, 'whatsapp'),
+          eq(invitations.smsFallback, true),
           lt(invitations.sentAt, cutoff),
           isNull(guests.deletedAt),
         ),
@@ -511,8 +580,8 @@ export class DeliveryService {
       for (const { guest, inv } of rows) {
         if (!guest.phoneE164 || guest.inviteChannelPref === 'print' || already.has(guest.id))
           continue;
-        const channels: MessageChannel[] =
-          inv.channelLast === 'whatsapp' && this.deps.whatsapp ? ['whatsapp', 'sms'] : ['sms'];
+        const channels = this.followUpChannels(guest, inv);
+        if (channels.length === 0) continue;
         const r = await this.dispatch(guest, inv, event, kind, channels, daysLeft);
         out[r.ok ? 'sent' : 'failed']++;
       }
@@ -614,8 +683,11 @@ export class DeliveryService {
         link,
         pledge: { amount: s.amount, balance: s.balance },
       });
-      const channels: MessageChannel[] =
-        inv.channelLast === 'whatsapp' && this.deps.whatsapp ? ['whatsapp', 'sms'] : ['sms'];
+      const channels = this.followUpChannels(guest, inv);
+      if (channels.length === 0) {
+        out.skipped++;
+        continue;
+      }
       const r = await this.dispatch(guest, inv, event, 'pledge_reminder', channels, undefined, {
         text,
         template: {
@@ -717,6 +789,12 @@ export class DeliveryService {
   async send(eventId: string, userId: string, input: SendInput): Promise<SendSummary> {
     await this.assertCanSend(eventId, userId);
     await this.eventsSvc.assertCardsProduct(eventId);
+    // Picking WhatsApp means WhatsApp only, so with no WhatsApp line there is nothing to send on.
+    if (input.channel === 'whatsapp' && !this.deps.whatsapp)
+      throw new ApiError('validation', 'WhatsApp is not available', {
+        field: 'channel',
+        reason: 'whatsapp_unavailable',
+      });
     // Refuse up front (402) when the event cannot generate every card, or pay for every reminder, that
     // this send would need (ADR 042).
     await this.billing.assertCanUse(eventId, await this.needs(eventId, input));
@@ -885,19 +963,33 @@ export class DeliveryService {
     const byChannel = { whatsapp: 0, sms: 0, print: 0 };
     let total = 0;
     let withoutPhone = 0;
+    let notOnWhatsapp = 0;
+    let whatsappUnchecked = 0;
     const fallback = input.whatsappFallbackToSms ?? true;
     for (const { guest } of picked) {
       // A guest who stopped reminders, or was just reminded, is not part of a reminder.
       if (kind === 'reminder' && (guest.remindersOptOut || reminded.has(guest.id))) continue;
       total++;
       if (!guest.phoneE164) withoutPhone++;
+      else if (guest.inviteChannelPref !== 'print' && !guest.whatsappStatus) whatsappUnchecked++;
       const channels = this.channelsFor(guest, input.channel ?? 'auto', fallback);
+      if (channels.length > 0) byChannel[channels[0] === 'whatsapp' ? 'whatsapp' : 'sms']++;
       // Nothing to send electronically: a printed card, or no phone number.
-      byChannel[
-        channels.length === 0 ? 'print' : channels[0] === 'whatsapp' ? 'whatsapp' : 'sms'
-      ]++;
+      else if (!guest.phoneE164 || guest.inviteChannelPref === 'print') byChannel.print++;
+      // WhatsApp picked, but this number has no WhatsApp (or there is no WhatsApp line): skipped.
+      else notOnWhatsapp++;
     }
-    return { total, byChannel, withoutPhone };
+    return {
+      total,
+      byChannel,
+      withoutPhone,
+      /** Skipped by a WhatsApp-only send: no WhatsApp on the number, or no WhatsApp line (ADR 064). */
+      notOnWhatsapp,
+      /** Guests with a phone whose WhatsApp nobody has checked yet. */
+      whatsappUnchecked,
+      whatsappAvailable: !!this.deps.whatsapp,
+      canCheckWhatsapp: typeof this.deps.whatsapp?.checkNumbers === 'function',
+    };
   }
 
   /**
@@ -931,6 +1023,14 @@ export class DeliveryService {
       byChannel: { whatsapp: 0, sms: 0 },
       failures: [],
     };
+    // Numbers nobody has checked are looked up first, where the WhatsApp line can, so a number without
+    // WhatsApp goes straight to SMS ("Auto") or is skipped ("WhatsApp") instead of failing (ADR 064).
+    if ((input.channel ?? 'auto') !== 'sms')
+      await this.lookupWhatsapp(
+        picked
+          .map((p) => p.guest)
+          .filter((g) => !g.whatsappStatus && g.inviteChannelPref !== 'print'),
+      );
     const budget = await this.billing.budget(eventId);
     const fallback = input.whatsappFallbackToSms ?? true;
     for (const { guest, inv } of picked) {
@@ -980,8 +1080,8 @@ export class DeliveryService {
     const [me] = await this.deps.db.select().from(users).where(eq(users.id, userId));
     if (!event || !me) throw new ApiError('not_found', 'Event not found');
     const to = me.phoneE164;
-    const effective: MessageChannel =
-      channel === 'whatsapp' && !this.deps.whatsapp ? 'sms' : channel;
+    // The channel asked for, never a paid SMS in place of WhatsApp (ADR 064).
+    const effective: MessageChannel = channel;
     const p = this.provider(effective, to, event.country);
     if (!p) throw new ApiError('validation', 'This channel is not available', { field: 'channel' });
     const brand = await new BrandingService(this.deps).businessName();
@@ -1019,6 +1119,141 @@ export class DeliveryService {
     });
     if (!r.ok) throw new ApiError('unavailable', `The test message could not be sent (${r.error})`);
     return { to: `…${to.slice(-3)} (${effective === 'whatsapp' ? 'WhatsApp' : 'SMS'})` };
+  }
+
+  /**
+   * Looks up whether guests' numbers have WhatsApp (ADR 064) and remembers the answer, so "Auto" sends
+   * go straight to SMS for numbers without it. Without `force`, only numbers nobody has checked are
+   * asked about. Nothing is sent. Not every WhatsApp line can do this (the Cloud API cannot).
+   */
+  async checkWhatsapp(
+    eventId: string,
+    userId: string,
+    opts: { guestIds?: string[]; force?: boolean } = {},
+  ) {
+    await this.assertCanSend(eventId, userId);
+    if (typeof this.deps.whatsapp?.checkNumbers !== 'function')
+      throw new ApiError('validation', 'This WhatsApp line cannot check numbers', {
+        reason: 'whatsapp_check_unavailable',
+      });
+    const rows = await this.deps.db
+      .select()
+      .from(guests)
+      .where(
+        and(
+          eq(guests.eventId, eventId),
+          isNull(guests.deletedAt),
+          isNotNull(guests.phoneE164),
+          opts.guestIds ? inArray(guests.id, opts.guestIds) : undefined,
+          opts.force ? undefined : isNull(guests.whatsappStatus),
+        ),
+      )
+      .limit(WHATSAPP_CHECK_MAX);
+    const found = await this.lookupWhatsapp(rows, true);
+    return {
+      checked: rows.length,
+      onWhatsapp: found.yes,
+      notOnWhatsapp: found.no,
+      unknown: rows.length - found.yes - found.no,
+    };
+  }
+
+  /**
+   * Asks the WhatsApp line about these guests' numbers and stores the answers on the guests (and on
+   * the rows passed in). `strict` turns a failed lookup into an error; otherwise it is ignored and
+   * WhatsApp is simply tried as before.
+   */
+  private async lookupWhatsapp(
+    list: (typeof guests.$inferSelect)[],
+    strict = false,
+  ): Promise<{ yes: number; no: number }> {
+    const wa = this.deps.whatsapp;
+    const todo = list.filter((g) => g.phoneE164).slice(0, WHATSAPP_CHECK_MAX);
+    if (!wa?.checkNumbers || todo.length === 0) return { yes: 0, no: 0 };
+    let answers: Map<string, boolean>;
+    try {
+      answers = await wa.checkNumbers([...new Set(todo.map((g) => g.phoneE164!))]);
+    } catch (e) {
+      if (!strict) return { yes: 0, no: 0 };
+      if (this.deps.config.logRequests)
+        console.warn(
+          JSON.stringify({
+            level: 'warn',
+            msg: 'whatsapp number check failed',
+            provider: wa.name,
+            error: e instanceof Error ? e.message : String(e),
+          }),
+        );
+      throw new ApiError('unavailable', 'WhatsApp numbers could not be checked right now');
+    }
+    const yes: string[] = [];
+    const no: string[] = [];
+    for (const g of todo) {
+      const has = answers.get(g.phoneE164!);
+      if (has === undefined) continue;
+      (has ? yes : no).push(g.id);
+      g.whatsappStatus = has ? 'yes' : 'no';
+    }
+    await this.setWhatsappStatus(yes, 'yes');
+    await this.setWhatsappStatus(no, 'no');
+    return { yes: yes.length, no: no.length };
+  }
+
+  /**
+   * The last message each guest got, grouped the way the organiser thinks about it (ADR 064):
+   * `sent` (the provider took it, no delivery report yet), `delivered` (delivered or read) and
+   * `failed`. One row per guest, newest first; no message text and never a phone number.
+   */
+  async messageStatus(eventId: string, userId: string, status?: MessageBucket) {
+    await this.assertCanSend(eventId, userId);
+    const rows = await this.deps.db
+      .selectDistinctOn([messageLog.guestId], {
+        id: messageLog.id,
+        guestId: messageLog.guestId,
+        channel: messageLog.channel,
+        kind: messageLog.kind,
+        status: messageLog.status,
+        error: messageLog.error,
+        createdAt: messageLog.createdAt,
+        guestName: guests.displayName,
+        cardKind: guests.cardKind,
+        phone: guests.phoneE164,
+        whatsappStatus: guests.whatsappStatus,
+      })
+      .from(messageLog)
+      .innerJoin(guests, eq(guests.id, messageLog.guestId))
+      .where(and(eq(guests.eventId, eventId), isNull(guests.deletedAt)))
+      .orderBy(messageLog.guestId, desc(messageLog.createdAt), desc(messageLog.id));
+    const counts: Record<MessageBucket, number> = { sent: 0, delivered: 0, failed: 0 };
+    const items = rows
+      .map((r) => {
+        const bucket = bucketOf(r.status);
+        counts[bucket]++;
+        return {
+          id: r.id,
+          guestId: r.guestId,
+          guestName: r.guestName,
+          cardKind: r.cardKind,
+          channel: r.channel,
+          kind: followUpKind(r.kind),
+          status: bucket,
+          read: r.status === 'read',
+          error: r.error ? safeError(r.error) : null,
+          hasPhone: !!r.phone,
+          whatsappStatus: (r.whatsappStatus === 'yes' || r.whatsappStatus === 'no'
+            ? r.whatsappStatus
+            : null) as 'yes' | 'no' | null,
+          createdAt: r.createdAt.toISOString(),
+        };
+      })
+      .filter((r) => !status || r.status === status)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return {
+      counts,
+      items,
+      whatsappAvailable: !!this.deps.whatsapp,
+      canCheckWhatsapp: typeof this.deps.whatsapp?.checkNumbers === 'function',
+    };
   }
 
   /** Funnel counts by invitation status (§7.7). */

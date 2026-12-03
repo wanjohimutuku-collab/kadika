@@ -38,6 +38,21 @@ export interface MessagingProvider {
   readonly channel: MessageChannel;
   /** Throws on failure; callers record the error in `message_log`. */
   send(to: string, body: string, template?: MessageTemplate): Promise<SendResult>;
+  /**
+   * WhatsApp providers that can look numbers up (ADR 064): which of these E.164 numbers have a
+   * WhatsApp account. A number the provider did not answer for is left out of the map. Nothing is
+   * sent. The WhatsApp Cloud API has no such lookup, so it does not implement this.
+   */
+  checkNumbers?(numbers: string[]): Promise<Map<string, boolean>>;
+}
+
+/** The error a WhatsApp provider throws when the number has no WhatsApp account (ADR 064). */
+export const NOT_ON_WHATSAPP = 'not_on_whatsapp';
+
+/** True when a provider error or failure report says the number is not on WhatsApp. */
+export function isNotOnWhatsapp(error: string | null | undefined): boolean {
+  if (!error) return false;
+  return error.includes(NOT_ON_WHATSAPP) || /"?exists"?\s*:\s*false/i.test(error);
 }
 
 export interface SentMessage {
@@ -55,6 +70,10 @@ export interface SentMessage {
 export class FakeMessagingProvider implements MessagingProvider {
   readonly name = 'fake';
   readonly sent: SentMessage[] = [];
+  /** Numbers the fake WhatsApp lookup says have no account; every other number has one. */
+  readonly notOnWhatsapp = new Set<string>();
+  /** How many numbers the lookup was asked about, so tests can see that nothing is checked twice. */
+  checked = 0;
   private counter = 0;
 
   constructor(
@@ -64,7 +83,13 @@ export class FakeMessagingProvider implements MessagingProvider {
     private readonly idPrefix = 'fake',
   ) {}
 
+  async checkNumbers(numbers: string[]): Promise<Map<string, boolean>> {
+    this.checked += numbers.length;
+    return new Map(numbers.map((n) => [n, !this.notOnWhatsapp.has(n)]));
+  }
+
   async send(to: string, body: string, template?: MessageTemplate): Promise<SendResult> {
+    if (this.channel === 'whatsapp' && this.notOnWhatsapp.has(to)) throw new Error(NOT_ON_WHATSAPP);
     if (this.failFor(to)) throw new Error('fake provider failure');
     this.sent.push({ to, body, template, channel: this.channel, at: new Date() });
     return {

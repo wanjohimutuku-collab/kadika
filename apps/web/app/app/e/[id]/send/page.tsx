@@ -10,9 +10,11 @@ import {
   Clock,
   FlaskConical,
   MessageCircle,
+  ListChecks,
   MessageSquareText,
   Printer,
   RefreshCw,
+  SearchCheck,
   Send,
   Sparkles,
   XCircle,
@@ -113,7 +115,9 @@ function SendInner({ id }: { id: string }) {
   }, [kind, audience]);
   const [group, setGroup] = useState('');
   const [channel, setChannel] = useState<Channel>('auto');
-  const [fallback, setFallback] = useState(true);
+  const [fallbackChoice, setFallback] = useState(true);
+  // The SMS backup belongs to "Per guest" only: a picked channel is the only one used (ADR 064).
+  const fallback = channel === 'auto' ? fallbackChoice : false;
   const [when, setWhen] = useState<'now' | 'later'>('now');
   const [scheduleAt, setScheduleAt] = useState('');
   const [previewLang, setPreviewLang] = useState<Locale>(locale);
@@ -211,6 +215,21 @@ function SendInner({ id }: { id: string }) {
   const retry = useMutation({
     mutationFn: () => getRepository().retryFailed(jobId!),
     onSuccess: (j) => setJobId(j.id),
+    onError: () => toast({ tone: 'error', title: ts('errorTitle') }),
+  });
+  const checkWhatsapp = useMutation({
+    mutationFn: () => getRepository().checkWhatsappNumbers(id),
+    onSuccess: async (r) => {
+      toast({
+        tone: 'success',
+        title: t('checkWhatsappDone', { yes: r.onWhatsapp, no: r.notOnWhatsapp }),
+      });
+      await Promise.all(
+        [['send-preview', id], qk.messageStatus(id)].map((k) =>
+          queryClient.invalidateQueries({ queryKey: k }),
+        ),
+      );
+    },
     onError: () => toast({ tone: 'error', title: ts('errorTitle') }),
   });
   const test = useMutation({
@@ -364,6 +383,7 @@ function SendInner({ id }: { id: string }) {
         const segs = smsSegments(renderedSmsText);
         const p = preview.data;
         const counts = autoBreakdown.data?.byChannel ?? { whatsapp: 0, sms: 0, print: 0 };
+        const waAvailable = autoBreakdown.data?.whatsappAvailable !== false;
 
         if (jobId && job.data) {
           const j = job.data;
@@ -468,6 +488,14 @@ function SendInner({ id }: { id: string }) {
                     {t('newSend')}
                   </Button>
                   <Link
+                    href={`/app/e/${id}/send/status`}
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-input px-4 font-semibold text-primary"
+                    data-testid="see-status"
+                  >
+                    <ListChecks className="size-5" aria-hidden="true" />
+                    {t('seeStatus')}
+                  </Link>
+                  <Link
                     href={`/app/e/${id}`}
                     className="inline-flex min-h-12 items-center justify-center rounded-input px-4 font-semibold text-primary"
                   >
@@ -484,7 +512,19 @@ function SendInner({ id }: { id: string }) {
           total > 0 && net.online && !(when === 'later' && !scheduleAt) && !contributionsOff;
         return (
           <div className="pb-24 md:pb-0">
-            <PageHeader title={t('title')} />
+            <PageHeader
+              title={t('title')}
+              actions={
+                <Link
+                  href={`/app/e/${id}/send/status`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-input border border-border bg-surface px-3 font-semibold text-primary"
+                  data-testid="message-status-link"
+                >
+                  <ListChecks className="size-5" aria-hidden="true" />
+                  {t('messageStatus')}
+                </Link>
+              }
+            />
             {!net.online ? (
               <Banner tone="offline" className="mb-4">
                 {t('offline')}
@@ -618,11 +658,13 @@ function SendInner({ id }: { id: string }) {
                   >
                     {(['auto', 'whatsapp', 'sms', 'print'] as const).map((c) => {
                       const n = c === 'auto' ? (autoBreakdown.data?.total ?? 0) : counts[c];
+                      const off = c === 'whatsapp' && !waAvailable;
                       return (
                         <label
                           key={c}
                           className={cn(
-                            'flex min-h-16 cursor-pointer items-start gap-3 rounded-card border-2 p-3',
+                            'flex min-h-16 items-start gap-3 rounded-card border-2 p-3',
+                            off ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
                             channel === c ? 'border-primary bg-primary/5' : 'border-border',
                           )}
                         >
@@ -631,6 +673,7 @@ function SendInner({ id }: { id: string }) {
                             name="channel"
                             className="mt-1 size-5 accent-[var(--hp-primary)]"
                             checked={channel === c}
+                            disabled={off}
                             onChange={() => setChannel(c)}
                           />
                           <span className="flex min-w-0 flex-1 flex-col">
@@ -647,13 +690,59 @@ function SendInner({ id }: { id: string }) {
                       );
                     })}
                   </div>
-                  <div className="mt-3 border-t border-border pt-3">
-                    <Switch
-                      checked={fallback}
-                      onCheckedChange={setFallback}
-                      label={t('fallback')}
-                      description={t('fallbackHelp', { hours: e.whatsappFallbackHours })}
-                    />
+                  <div
+                    className="mt-3 flex flex-col gap-3 border-t border-border pt-3"
+                    data-testid="channel-notes"
+                  >
+                    {channel === 'auto' ? (
+                      <Switch
+                        checked={fallbackChoice}
+                        onCheckedChange={setFallback}
+                        label={t('fallback')}
+                        description={t('fallbackHelp', { hours: e.whatsappFallbackHours })}
+                      />
+                    ) : channel === 'whatsapp' ? (
+                      <p className="text-sm text-muted" data-testid="channel-only">
+                        {t('channelOnlyWhatsapp')}
+                      </p>
+                    ) : channel === 'sms' ? (
+                      <p className="text-sm text-muted" data-testid="channel-only">
+                        {t('channelOnlySms')}
+                      </p>
+                    ) : null}
+                    {!waAvailable ? (
+                      <p className="text-sm text-muted">{t('whatsappUnavailable')}</p>
+                    ) : null}
+                    {channel === 'whatsapp' && (p?.notOnWhatsapp ?? 0) > 0 ? (
+                      <Banner tone="warning">
+                        {t('notOnWhatsapp', { count: p?.notOnWhatsapp ?? 0 })}
+                      </Banner>
+                    ) : null}
+                    {channel !== 'sms' &&
+                    channel !== 'print' &&
+                    waAvailable &&
+                    autoBreakdown.data?.canCheckWhatsapp &&
+                    (autoBreakdown.data.whatsappUnchecked ?? 0) > 0 ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm text-muted">
+                          {t('whatsappUnchecked', {
+                            count: autoBreakdown.data.whatsappUnchecked ?? 0,
+                          })}
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={<SearchCheck className="size-4" aria-hidden="true" />}
+                          onClick={() => checkWhatsapp.mutate()}
+                          loading={checkWhatsapp.isPending}
+                          loadingLabel={t('checkingWhatsapp')}
+                          disabled={!net.online}
+                          data-testid="check-whatsapp"
+                        >
+                          {t('checkWhatsapp')}
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                 </Card>
 
@@ -898,6 +987,11 @@ function SendInner({ id }: { id: string }) {
                       cost: formatMoney(p?.estimatedSmsCost ?? 0, cur),
                     })}
                   </p>
+                  {channel === 'whatsapp' && (p?.notOnWhatsapp ?? 0) > 0 ? (
+                    <p data-testid="confirm-skipped">
+                      {t('notOnWhatsapp', { count: p?.notOnWhatsapp ?? 0 })}
+                    </p>
+                  ) : null}
                   {when === 'later' && scheduleAt ? (
                     <p>
                       {t('confirmScheduled', {

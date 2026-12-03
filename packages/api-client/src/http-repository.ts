@@ -38,6 +38,8 @@ import type {
   GateOverview,
   GrowthReport,
   MessageLogEntry,
+  MessageStatusList,
+  WhatsappCheckResult,
   ScanEntry,
   Guest,
   GuestQuery,
@@ -1173,6 +1175,16 @@ export function createHttpRepository(
         { channel },
       );
     },
+    async listMessageStatus(eventId) {
+      return call<MessageStatusList>('GET', `/v1/events/${encodeURIComponent(eventId)}/messages`);
+    },
+    async checkWhatsappNumbers(eventId, opts = {}) {
+      return call<WhatsappCheckResult>(
+        'POST',
+        `/v1/events/${encodeURIComponent(eventId)}/guests/whatsapp-check`,
+        opts,
+      );
+    },
     async getReport(eventId) {
       const r = await call<Omit<EventReport, 'stats'> & { stats: ApiStats }>(
         'GET',
@@ -1245,6 +1257,8 @@ export function createHttpRepository(
       id: newKey(),
       eventId,
       kind,
+      channel,
+      whatsappFallbackToSms,
       cardKind: cardKind ?? null,
       total: sum.total,
       counts: { queued: 0, sent: sum.sent, delivered: 0, failed: sum.failed },
@@ -1252,7 +1266,11 @@ export function createHttpRepository(
       failures: sum.failures.map((f) => ({
         guestId: f.guestId,
         guestName: names.get(f.guestId) ?? '',
-        channel: channel === 'whatsapp' ? 'whatsapp' : 'sms',
+        // auto with the SMS backup ends on SMS when it fails; any other send fails on its own channel
+        channel:
+          channel === 'whatsapp' || (channel === 'auto' && whatsappFallbackToSms === false)
+            ? 'whatsapp'
+            : 'sms',
         error: f.error,
       })),
       status: 'done',
@@ -1388,6 +1406,10 @@ export function createHttpRepository(
       total: number;
       byChannel: Record<MessageChannel, number>;
       withoutPhone: number;
+      notOnWhatsapp?: number;
+      whatsappUnchecked?: number;
+      whatsappAvailable?: boolean;
+      canCheckWhatsapp?: boolean;
     }>('POST', `/v1/events/${encodeURIComponent(eventId)}/invitations/preview`, {
       target: apiTarget(req.audience, kind),
       channel: req.channel === 'print' ? 'auto' : req.channel,
@@ -1420,19 +1442,34 @@ export function createHttpRepository(
       smsSegments: cost.segments,
       estimatedSmsCost: cost.cost,
       withoutPhone: r.withoutPhone,
+      notOnWhatsapp: r.notOnWhatsapp ?? 0,
+      whatsappUnchecked: r.whatsappUnchecked ?? 0,
+      whatsappAvailable: r.whatsappAvailable ?? true,
+      canCheckWhatsapp: r.canCheckWhatsapp ?? false,
     };
   };
   impl.retryFailed = (jobId) => {
     const j = sendJobs.get(jobId);
     if (!j) return Promise.reject(new RepositoryError('not_found', 'Unknown job'));
+    // A retry goes on the channel the organiser picked, never a paid SMS behind WhatsApp (ADR 064).
+    const channel = j.channel === 'whatsapp' || j.channel === 'sms' ? j.channel : 'auto';
+    const fallback = channel === 'auto' ? (j.whatsappFallbackToSms ?? true) : false;
     // "failed" is an invitation audience; a reminder is retried for the guests it failed for.
     if (j.kind === 'reminder') {
       const guestIds = j.failures.map((f) => f.guestId);
       if (guestIds.length === 0)
         return Promise.reject(new RepositoryError('validation', 'Nothing failed'));
-      return runSend(j.eventId, { guestIds }, 'auto', newKey(), 'reminder');
+      return runSend(j.eventId, { guestIds }, channel, newKey(), 'reminder', undefined, fallback);
     }
-    return runSend(j.eventId, 'failed', 'auto', newKey(), 'invite', j.cardKind ?? undefined);
+    return runSend(
+      j.eventId,
+      'failed',
+      channel,
+      newKey(),
+      'invite',
+      j.cardKind ?? undefined,
+      fallback,
+    );
   };
   impl.sendPledgeReminders = async (eventId, guestIds) => {
     const r = await call<{ sent: number; failed: number; skipped: number }>(

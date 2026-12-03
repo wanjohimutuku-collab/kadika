@@ -84,6 +84,8 @@ import type {
   ImportRowInput,
   Member,
   MessageLogEntry,
+  MessageStatusList,
+  WhatsappCheckResult,
   Payment,
   PaymentStart,
   PaymentStatusView,
@@ -1227,11 +1229,12 @@ export class MockRepository implements Repository {
   ): MessageChannel {
     if (!g.phoneE164) return 'print';
     if (req.channel === 'print') return 'print';
+    // A picked channel is the only one used (ADR 064): no WhatsApp on the number means not sent.
     if (req.channel === 'sms') return 'sms';
-    if (req.channel === 'whatsapp')
-      return g.hasSmartphone || !req.whatsappFallbackToSms ? 'whatsapp' : 'sms';
+    if (req.channel === 'whatsapp') return g.whatsappStatus === 'no' ? 'print' : 'whatsapp';
     if (g.inviteChannelPref === 'print') return 'print';
-    if (g.inviteChannelPref === 'sms' || !g.hasSmartphone) return 'sms';
+    if (g.inviteChannelPref === 'sms' || !g.hasSmartphone || g.whatsappStatus === 'no')
+      return 'sms';
     return 'whatsapp';
   }
 
@@ -1272,7 +1275,11 @@ export class MockRepository implements Repository {
       this.assertCardKindFits(req);
       const list = this.audience(eventId, req.audience, req.kind, req.cardKind);
       const byChannel: Record<MessageChannel, number> = { whatsapp: 0, sms: 0, print: 0 };
-      for (const g of list) byChannel[this.channelFor(g, req)] += 1;
+      let notOnWhatsapp = 0;
+      for (const g of list) {
+        if (req.channel === 'whatsapp' && g.phoneE164 && g.whatsappStatus === 'no') notOnWhatsapp++;
+        else byChannel[this.channelFor(g, req)] += 1;
+      }
       const cost = estimateSmsCostFor(this.sampleSms(e, req), byChannel.sms, e.currency);
       return {
         total: list.length,
@@ -1280,6 +1287,12 @@ export class MockRepository implements Repository {
         smsSegments: cost.segments,
         estimatedSmsCost: cost.cost,
         withoutPhone: list.filter((g) => !g.phoneE164).length,
+        notOnWhatsapp,
+        whatsappUnchecked: list.filter(
+          (g) => g.phoneE164 && g.inviteChannelPref !== 'print' && !g.whatsappStatus,
+        ).length,
+        whatsappAvailable: true,
+        canCheckWhatsapp: true,
       };
     });
   }
@@ -1326,6 +1339,8 @@ export class MockRepository implements Repository {
         null,
         req.cardKind,
       );
+      job.channel = req.channel;
+      job.whatsappFallbackToSms = req.whatsappFallbackToSms;
       this.state.idempotency[`send:${req.idempotencyKey}`] = JSON.stringify(job.id);
       if (req.kind === 'invite' && !scheduled) {
         this.markGenerated(list.filter((g) => !!g.phoneE164));
@@ -1430,6 +1445,8 @@ export class MockRepository implements Repository {
       id: job.id,
       eventId: job.eventId,
       kind: job.kind,
+      channel: job.channel,
+      whatsappFallbackToSms: job.whatsappFallbackToSms,
       cardKind: job.cardKind ?? null,
       total: job.total,
       byChannel: job.byChannel,
@@ -1455,6 +1472,9 @@ export class MockRepository implements Repository {
         cost: r.channel === 'sms' && r.outcome !== 'failed' ? 25 : 0,
         createdAt: at,
       });
+      // what a delivered or "not on WhatsApp" message says about the number (ADR 064)
+      if (r.channel === 'whatsapp' && r.outcome === 'delivered') g.whatsappStatus = 'yes';
+      if (r.channel === 'whatsapp' && r.error === 'not_on_whatsapp') g.whatsappStatus = 'no';
     }
     if (job.kind === 'invite' && r.outcome === 'delivered') {
       g.status = advanceStatus(g.status, r.channel === 'print' ? 'sent' : 'delivered');
@@ -1503,9 +1523,11 @@ export class MockRepository implements Repository {
       if (!failed.length) throw new RepositoryError('validation', 'Nothing to retry');
       const recipients: JobRecipient[] = failed.map((r, i) => {
         const g = this.state.guests.find((x) => x.id === r.guestId);
-        // Retry falls back to SMS for WhatsApp failures (§7.2 auto-fallback).
+        // Only an Auto send with the SMS backup retries WhatsApp failures by SMS (§7.2); a channel
+        // the organiser picked stays that channel (ADR 064).
+        const backup = (prev.channel ?? 'auto') === 'auto' && prev.whatsappFallbackToSms !== false;
         const channel: MessageChannel =
-          r.channel === 'whatsapp' && g?.phoneE164 ? 'sms' : r.channel;
+          r.channel === 'whatsapp' && g?.phoneE164 && backup ? 'sms' : r.channel;
         const fails =
           r.error === 'invalid_number' || this.random() < this.controls.get().failureRate / 2;
         return {
@@ -1524,8 +1546,91 @@ export class MockRepository implements Repository {
         prev.id,
         prev.cardKind ?? undefined,
       );
+      job.channel = prev.channel;
+      job.whatsappFallbackToSms = prev.whatsappFallbackToSms;
       this.persist();
       return this.jobView(job);
+    });
+  }
+
+  listMessageStatus(eventId: string): Promise<MessageStatusList> {
+    return this.run('read', 'message-status', () => {
+      this.requireSession();
+      this.event(eventId);
+      // sends whose simulated time has passed log their messages first, as polling a job would
+      for (const j of this.state.jobs) if (j.eventId === eventId) this.jobView(j);
+      const live = new Map(
+        this.state.guests
+          .filter((g) => g.eventId === eventId && !g.deletedAt)
+          .map((g) => [g.id, g]),
+      );
+      const last = new Map<string, MockState['messages'][number]>();
+      for (const m of this.state.messages) {
+        if (m.eventId !== eventId || !live.has(m.guestId)) continue;
+        const prev = last.get(m.guestId);
+        if (!prev || m.createdAt >= prev.createdAt) last.set(m.guestId, m);
+      }
+      const counts = { sent: 0, delivered: 0, failed: 0 };
+      const items = [...last.values()]
+        .filter((m) => m.channel !== 'print')
+        .map((m) => {
+          const g = live.get(m.guestId)!;
+          const status =
+            m.status === 'failed'
+              ? ('failed' as const)
+              : m.status === 'delivered' || m.status === 'read'
+                ? ('delivered' as const)
+                : ('sent' as const);
+          counts[status]++;
+          return {
+            id: m.id,
+            guestId: g.id,
+            guestName: g.displayName,
+            cardKind: g.cardKind,
+            channel: m.channel === 'whatsapp' ? ('whatsapp' as const) : ('sms' as const),
+            kind:
+              m.kind === 'invite' || m.kind === 'reminder' || m.kind === 'memories'
+                ? m.kind
+                : ('other' as const),
+            status,
+            read: m.status === 'read',
+            error: m.error,
+            hasPhone: !!g.phoneE164,
+            whatsappStatus: g.whatsappStatus ?? null,
+            createdAt: m.createdAt,
+          };
+        })
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return { counts, items, whatsappAvailable: true, canCheckWhatsapp: true };
+    });
+  }
+
+  checkWhatsappNumbers(
+    eventId: string,
+    opts: { guestIds?: string[]; force?: boolean } = {},
+  ): Promise<WhatsappCheckResult> {
+    return this.run('online-only', 'whatsapp-check', () => {
+      this.requireSession();
+      this.event(eventId);
+      const ids = opts.guestIds ? new Set(opts.guestIds) : null;
+      const todo = this.state.guests.filter(
+        (g) =>
+          g.eventId === eventId &&
+          !g.deletedAt &&
+          g.phoneE164 &&
+          (!ids || ids.has(g.id)) &&
+          (opts.force || !g.whatsappStatus),
+      );
+      // The demo line answers like a real one would: feature-phone guests have no WhatsApp.
+      for (const g of todo) g.whatsappStatus = g.hasSmartphone ? 'yes' : 'no';
+      this.persist();
+      const yes = todo.filter((g) => g.whatsappStatus === 'yes').length;
+      return {
+        checked: todo.length,
+        onWhatsapp: yes,
+        notOnWhatsapp: todo.length - yes,
+        unknown: 0,
+      };
     });
   }
 

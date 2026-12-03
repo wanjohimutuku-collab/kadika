@@ -161,12 +161,15 @@ export default function Send() {
   }, [ev.data, sample, activeWhatsappTemplate, locale]);
   const contributionGuests = ev.data?.stats.contributionGuests ?? 0;
   const contributionsOff = contribution && ev.data?.pledgesEnabled === false;
-  // Who gets which channel: smartphone guests by WhatsApp, the rest by SMS, unless one is forced.
+  // Who gets which channel: smartphone guests by WhatsApp, the rest by SMS, unless one is picked. A
+  // picked channel is the only one used, so WhatsApp never adds SMS cost (ADR 064).
   const waCount =
     channel === 'sms'
       ? 0
-      : withPhone.filter((g) => g.hasSmartphone && g.inviteChannelPref !== 'sms').length;
-  const smsCount = withPhone.length - waCount;
+      : channel === 'whatsapp'
+        ? withPhone.length
+        : withPhone.filter((g) => g.hasSmartphone && g.inviteChannelPref !== 'sms').length;
+  const smsCount = channel === 'whatsapp' ? 0 : withPhone.length - waCount;
   const cost = estimateSmsCostFor(sample, smsCount, currency);
 
   const run = async () => {
@@ -174,7 +177,7 @@ export default function Send() {
       const j = await send.mutateAsync({
         audience: { kind: 'unsent' },
         channel,
-        whatsappFallbackToSms: fallback,
+        whatsappFallbackToSms: channel === 'auto' ? fallback : false,
         scheduleAt: null,
         kind: 'invite',
         cardKind,
@@ -364,11 +367,13 @@ export default function Send() {
           onPress={() => setChannel('sms')}
         />
       </View>
-      {channel === 'auto' ? (
-        <Txt size={13} color={c.muted}>
-          {t('send.channelAutoHelp')}
-        </Txt>
-      ) : null}
+      <Txt size={13} color={c.muted}>
+        {channel === 'auto'
+          ? t('send.channelAutoHelp')
+          : channel === 'whatsapp'
+            ? t('send.channelOnlyWhatsapp')
+            : t('send.channelOnlySms')}
+      </Txt>
 
       <SectionTitle>{t('send.preview')}</SectionTitle>
       {channel === 'whatsapp' || channel === 'auto' ? (
@@ -641,24 +646,26 @@ export default function Send() {
         </Txt>
       </View>
 
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: c.ink }}>
-              {t('send.fallback')}
-            </Text>
-            <Text style={{ fontSize: 13, color: c.muted }}>
-              {t('send.fallbackHelp', { hours: 6 })}
-            </Text>
+      {channel === 'auto' ? (
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: c.ink }}>
+                {t('send.fallback')}
+              </Text>
+              <Text style={{ fontSize: 13, color: c.muted }}>
+                {t('send.fallbackHelp', { hours: 6 })}
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel={t('send.fallback')}
+              value={fallback}
+              onValueChange={setFallback}
+              trackColor={{ true: c.primary, false: c.border }}
+            />
           </View>
-          <Switch
-            accessibilityLabel={t('send.fallback')}
-            value={fallback}
-            onValueChange={setFallback}
-            trackColor={{ true: c.primary, false: c.border }}
-          />
-        </View>
-      </Card>
+        </Card>
+      ) : null}
       {send.isError ? <Banner tone="danger" text={t('states.errorBody')} /> : null}
       <ConfirmSheet
         open={confirm}

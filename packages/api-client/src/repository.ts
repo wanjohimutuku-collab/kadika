@@ -58,6 +58,8 @@ import type {
   ImportRowInput,
   Member,
   MessageLogEntry,
+  MessageStatusList,
+  WhatsappCheckResult,
   Payment,
   PaymentStart,
   PaymentStatusView,
@@ -188,6 +190,16 @@ export interface Repository {
   /** Stops a send that has not started. Rejects with `conflict` once it is running or done. */
   cancelScheduledSend(eventId: string, jobId: string): Promise<void>;
   sendTestMessage(eventId: string, channel: 'whatsapp' | 'sms'): Promise<{ to: string }>;
+  /** Each guest's last message, as sent / delivered / failed — GET /v1/events/:id/messages (ADR 064). */
+  listMessageStatus(eventId: string): Promise<MessageStatusList>;
+  /**
+   * Looks up which guests' numbers have WhatsApp, so "Auto" sends skip WhatsApp for the rest. Unchecked
+   * numbers only unless `force`. Nothing is sent. POST /v1/events/:id/guests/whatsapp-check.
+   */
+  checkWhatsappNumbers(
+    eventId: string,
+    opts?: { guestIds?: string[]; force?: boolean },
+  ): Promise<WhatsappCheckResult>;
   listActivity(eventId: string, limit?: number): Promise<Activity[]>;
 
   // Cards — POST /v1/events/:id/cards/pdf

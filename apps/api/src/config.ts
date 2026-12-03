@@ -204,6 +204,15 @@ export function loadConfig(input: Record<string, string | undefined> = process.e
     throw new Error('JWT_SECRET and KEY_ENC_SECRET must be set to real secrets in production');
   }
   if (jwtSecret.length < 16) throw new Error('JWT_SECRET must be at least 16 characters');
+  if (production) {
+    // HS256 wants a key of at least 256 bits (RFC 7518 §3.2), and the local-dev value is public in
+    // this repository: either would let anyone who guesses it mint access tokens for any account.
+    if (jwtSecret.length < 32 || jwtSecret === 'dev-secret-dev-secret')
+      throw new Error('JWT_SECRET must be a random value of at least 32 characters in production');
+    // Checked here so a bad key stops startup, not the first card or payment that needs encryption.
+    if (Buffer.from(keyEncSecret, 'base64').length !== 32)
+      throw new Error('KEY_ENC_SECRET must be 32 bytes, base64 (openssl rand -base64 32)');
+  }
   const authOtpProvider = env.AUTH_OTP_PROVIDER ?? 'sms';
   if (authOtpProvider !== 'sms' && authOtpProvider !== 'firebase')
     throw new Error('AUTH_OTP_PROVIDER must be sms or firebase');

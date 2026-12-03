@@ -129,7 +129,7 @@ cleanup() { docker rm -f kadi-smoke-api kadi-smoke-web >/dev/null 2>&1 || true; 
 trap cleanup EXIT
 cleanup
 docker run -d --name kadi-smoke-api -p 127.0.0.1::3001 \
-  -e JWT_SECRET="smoke-$$-secret" -e KEY_ENC_SECRET="$(openssl rand -base64 32)" \
+  -e JWT_SECRET="$(openssl rand -hex 32)" -e KEY_ENC_SECRET="$(openssl rand -base64 32)" \
   -e DATABASE_URL=postgres://smoke:smoke@127.0.0.1:1/smoke -e LOG_REQUESTS=0 \
   "${PREFIX}-api:sha-${SHORT}" >/dev/null
 docker run -d --name kadi-smoke-web -p 127.0.0.1::3000 "${PREFIX}-web:sha-${SHORT}" >/dev/null

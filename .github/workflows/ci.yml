@@ -141,7 +141,8 @@ jobs:
         working-directory: apps/api
         env:
           NODE_ENV: production
-          JWT_SECRET: ci-smoke-${{ github.run_id }}-secret
+          # production mode wants at least 32 characters (apps/api/src/config.ts)
+          JWT_SECRET: ci-smoke-${{ github.run_id }}-secret-padded-to-32-chars
           KEY_ENC_SECRET: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           DATABASE_URL: postgres://ci:ci@127.0.0.1:1/ci
           API_PORT: 3999

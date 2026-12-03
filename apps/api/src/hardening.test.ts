@@ -264,6 +264,34 @@ describe('config', () => {
     expect(loadConfig({ ...base, LOG_REQUESTS: '0' }).logRequests).toBe(false);
   });
 
+  it('refuses weak or malformed secrets in production, and only there', () => {
+    const key = Buffer.alloc(32, 7).toString('base64');
+    const strong = 'x'.repeat(32);
+    const prod = { DATABASE_URL: 'x', NODE_ENV: 'production' };
+    expect(() =>
+      loadConfig({ ...prod, JWT_SECRET: 'a-long-enough-secret', KEY_ENC_SECRET: key }),
+    ).toThrow(/JWT_SECRET/);
+    expect(() =>
+      loadConfig({ ...prod, JWT_SECRET: 'dev-secret-dev-secret', KEY_ENC_SECRET: key }),
+    ).toThrow(/JWT_SECRET/);
+    expect(() => loadConfig({ ...prod, JWT_SECRET: strong, KEY_ENC_SECRET: 'k' })).toThrow(
+      /KEY_ENC_SECRET/,
+    );
+    expect(() =>
+      loadConfig({
+        ...prod,
+        JWT_SECRET: strong,
+        KEY_ENC_SECRET: Buffer.alloc(16).toString('base64'),
+      }),
+    ).toThrow(/KEY_ENC_SECRET/);
+    expect(loadConfig({ ...prod, JWT_SECRET: strong, KEY_ENC_SECRET: key }).jwtSecret).toBe(strong);
+    // development and tests keep accepting the short local values
+    expect(
+      loadConfig({ DATABASE_URL: 'x', JWT_SECRET: 'dev-secret-dev-secret', KEY_ENC_SECRET: 'k' })
+        .jwtSecret,
+    ).toBe('dev-secret-dev-secret');
+  });
+
   it('stops startup on a numeric setting that is not a number, instead of switching a limit off', () => {
     const base = { DATABASE_URL: 'x', JWT_SECRET: 'a-long-enough-secret', KEY_ENC_SECRET: 'k' };
     expect(() => loadConfig({ ...base, OTP_IP_HOURLY_LIMIT: 'twenty' })).toThrow(
@@ -276,7 +304,13 @@ describe('config', () => {
 
   it('refuses the fake payment provider in production unless a staging stack allows it', () => {
     const base = { DATABASE_URL: 'x', JWT_SECRET: 'a-long-enough-secret', KEY_ENC_SECRET: 'k' };
-    const prod = { ...base, NODE_ENV: 'production', PAYMENT_WEBHOOK_SECRET: 'pay-secret' };
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      JWT_SECRET: 'a-production-length-secret-of-32-chars',
+      KEY_ENC_SECRET: Buffer.alloc(32, 7).toString('base64'),
+      PAYMENT_WEBHOOK_SECRET: 'pay-secret',
+    };
     const tz = { tz: { provider: 'fake', fields: {} } };
     expect(buildPayments(loadConfig(prod), tz)).toBeUndefined();
     expect(buildPayments(loadConfig({ ...prod, ALLOW_FAKE_PAYMENTS: '1' }), tz)?.name).toBe('fake');

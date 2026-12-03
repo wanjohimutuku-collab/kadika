@@ -6,7 +6,8 @@ services:
       POSTGRES_USER: harusi
       POSTGRES_PASSWORD: harusi
       POSTGRES_DB: harusi
-    ports: ['5432:5432']
+    # Loopback only: the dev password is public, so never publish these on the LAN.
+    ports: ['127.0.0.1:5432:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U harusi -d harusi']
@@ -15,7 +16,7 @@ services:
       retries: 10
   redis:
     image: redis:7-alpine
-    ports: ['6379:6379']
+    ports: ['127.0.0.1:6379:6379']
     volumes: [redisdata:/data]
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
@@ -26,7 +27,7 @@ services:
   s3:
     image: chrislusf/seaweedfs:latest
     command: server -s3 -dir=/data -master.volumeSizeLimitMB=64
-    ports: ['8333:8333', '9333:9333']
+    ports: ['127.0.0.1:8333:8333', '127.0.0.1:9333:9333']
     volumes: [s3data:/data]
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null || exit 1']
@@ -35,7 +36,7 @@ services:
       retries: 10
   mailpit:
     image: axllent/mailpit:latest
-    ports: ['1025:1025', '8025:8025']
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
 volumes:
   pgdata:
   redisdata:

@@ -179,7 +179,7 @@ jobs:
         run: |
           tag="sha-${GITHUB_SHA::7}"
           docker run -d --name api -p 3001:3001 \
-            -e JWT_SECRET="smoke-${GITHUB_RUN_ID}-secret" -e KEY_ENC_SECRET="$(openssl rand -base64 32)" \
+            -e JWT_SECRET="$(openssl rand -hex 32)" -e KEY_ENC_SECRET="$(openssl rand -base64 32)" \
             -e DATABASE_URL=postgres://smoke:smoke@127.0.0.1:1/smoke -e LOG_REQUESTS=0 \
             "$PREFIX-api:$tag"
           docker run -d --name web -p 3000:3000 "$PREFIX-web:$tag"

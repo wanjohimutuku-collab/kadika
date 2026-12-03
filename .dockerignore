@@ -11,7 +11,22 @@
 .github
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+# Signing keys, Firebase configs and native build trees: never needed by the API or web images, and
+# the `manifests` stage copies the whole context into a layer that the registry build cache exports.
+**/*.keystore
+**/*.jks
+**/*.p8
+**/*.p12
+**/*.pem
+**/google-services.json
+**/GoogleService-Info.plist
+apps/mobile/android
+apps/mobile/ios
+.claude-tmp
+.agents
 # Local deploy settings (registry token) and caches never belong in an image build context.
 .deploy.env
 .docker-cache

@@ -13,6 +13,8 @@ import {
   parseAfricasTalkingStatus,
   parseNextSmsStatus,
   toEvolutionNumber,
+  NOT_ON_WHATSAPP,
+  isNotOnWhatsapp,
 } from './index';
 
 function fakeFetch(status: number, body: unknown) {
@@ -115,6 +117,49 @@ describe('EvolutionWhatsAppProvider', () => {
     ]);
     expect(parseEvolutionUpdate(null)).toEqual([]);
     expect(parseEvolutionUpdate({ data: { status: 'READ' } })).toEqual([]);
+  });
+  it('looks numbers up for WhatsApp in batches, and names a send to a number without it (ADR 064)', async () => {
+    const calls: string[][] = [];
+    const impl = (async (_url: string, init: RequestInit) => {
+      const { numbers } = JSON.parse(init.body as string) as { numbers: string[] };
+      calls.push(numbers);
+      return new Response(
+        JSON.stringify(
+          numbers.map((n) => ({ exists: !n.endsWith('9'), jid: `${n}@s.whatsapp.net`, number: n })),
+        ),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    const p = new EvolutionWhatsAppProvider({
+      baseUrl: 'https://evo.test',
+      instance: 'harusi',
+      apiKey: 'secret',
+      fetchImpl: impl,
+    });
+    const numbers = Array.from(
+      { length: 60 },
+      (_, i) => `+2557120000${String(i).padStart(2, '0')}`,
+    );
+    const found = await p.checkNumbers(numbers);
+    expect(calls.map((c) => c.length)).toEqual([50, 10]);
+    expect(calls[0]![0]).toBe('255712000000');
+    expect(found.get('+255712000001')).toBe(true);
+    expect(found.get('+255712000009')).toBe(false);
+    expect(found.size).toBe(60);
+
+    const missing = new EvolutionWhatsAppProvider({
+      baseUrl: 'https://evo.test',
+      instance: 'harusi',
+      apiKey: 'secret',
+      fetchImpl: fakeFetch(400, {
+        response: { message: [{ exists: false, jid: '255712000009@s.whatsapp.net' }] },
+      }).impl,
+    });
+    await expect(missing.send('+255712000009', 'x')).rejects.toThrow(NOT_ON_WHATSAPP);
+    expect(isNotOnWhatsapp(NOT_ON_WHATSAPP)).toBe(true);
+    expect(isNotOnWhatsapp('{"exists": false}')).toBe(true);
+    expect(isNotOnWhatsapp('evolution 500: timeout')).toBe(false);
+    expect(isNotOnWhatsapp(null)).toBe(false);
   });
 });
 

@@ -24,6 +24,8 @@ export const qk = {
   scans: (id: string) => ['scans', id] as const,
   report: (id: string) => ['report', id] as const,
   job: (jobId: string) => ['job', jobId] as const,
+  /** Each guest's last message: sent / delivered / failed (ADR 064). */
+  messageStatus: (id: string) => ['message-status', id] as const,
   scheduled: (id: string) => ['scheduled-sends', id] as const,
   billing: (id: string) => ['billing', id] as const,
   memories: (id: string) => ['memories', id] as const,
@@ -46,6 +48,7 @@ export function eventScopedKeys(id: string): QueryKey[] {
     qk.report(id),
     qk.billing(id),
     qk.smsCampaigns(id),
+    qk.messageStatus(id),
   ];
 }
 

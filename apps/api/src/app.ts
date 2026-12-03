@@ -33,7 +33,7 @@ import { GuestService } from './services/guests';
 import { MemberService } from './services/members';
 import { idempotent } from './idempotency';
 import { CardService } from './services/cards';
-import { DeliveryService } from './services/delivery';
+import { DeliveryService, MESSAGE_BUCKETS } from './services/delivery';
 import { ScheduledSendService } from './services/scheduled';
 import { PrintService } from './services/print';
 import { AuditService, PrivacyService } from './services/audit';
@@ -340,6 +340,8 @@ export function createApp(deps: Deps) {
   const memoryPhotos = new RateLimiter(deps.now, 600, 60_000, 'memory-photo', deps.rateStore);
   // a test message goes to the caller's own phone and costs us a send: a few per ten minutes
   const testSends = new RateLimiter(deps.now, 5, 600_000, 'test-send', deps.rateStore);
+  // Looking many numbers up on WhatsApp too often can get the line flagged: a few runs per ten minutes.
+  const whatsappChecks = new RateLimiter(deps.now, 5, 600_000, 'whatsapp-check', deps.rateStore);
   const analyticsIngest = new RateLimiter(deps.now, 120, 60_000, 'analytics', deps.rateStore);
   const client = (c: Context) => clientIp((h) => c.req.header(h), deps.config.clientIpHeader);
   const emitAnalytics = (
@@ -1018,6 +1020,24 @@ export function createApp(deps: Deps) {
   app.get('/v1/events/:id/report', async (c) =>
     c.json(await reportSvc.report(c.req.param('id'), c.get('userId'))),
   );
+  // ---- message status (ADR 064): each guest's last message, sent / delivered / failed
+  app.get('/v1/events/:id/messages', async (c) => {
+    const status = c.req.query('status');
+    const bucket = parse(z.enum(MESSAGE_BUCKETS).optional(), status || undefined);
+    return c.json(await deliverySvc.messageStatus(c.req.param('id'), c.get('userId'), bucket));
+  });
+  // Which guests' numbers have WhatsApp, where the WhatsApp line can tell (ADR 064). Nothing is sent.
+  app.post('/v1/events/:id/guests/whatsapp-check', async (c) => {
+    const input = parse(
+      z.object({
+        guestIds: z.array(z.string().uuid()).min(1).max(2000).optional(),
+        force: z.boolean().optional(),
+      }),
+      await body(c),
+    );
+    await whatsappChecks.check(`u:${c.get('userId')}`);
+    return c.json(await deliverySvc.checkWhatsapp(c.req.param('id'), c.get('userId'), input));
+  });
   app.post('/v1/events/:id/messages/test', async (c) => {
     const { channel } = parse(z.object({ channel: z.enum(['whatsapp', 'sms']) }), await body(c));
     await testSends.check(`u:${c.get('userId')}`);

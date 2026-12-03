@@ -264,6 +264,13 @@ export const guests = pgTable(
      * (ADR 042); sending or printing it again is free. Kept after a guest is deleted: it was used.
      */
     cardGeneratedAt: timestamp('card_generated_at', { withTimezone: true }),
+    /**
+     * Whether the phone number has a WhatsApp account (ADR 064): `yes`, `no`, or null when nobody has
+     * checked. Set by a number check, a delivered or read WhatsApp message, or a WhatsApp failure that
+     * says the number is not on WhatsApp. "Auto" sends skip WhatsApp for `no`, so no attempt is wasted.
+     */
+    whatsappStatus: text('whatsapp_status'),
+    whatsappCheckedAt: timestamp('whatsapp_checked_at', { withTimezone: true }),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
     ...timestamps,
   },
@@ -291,6 +298,12 @@ export const invitations = pgTable(
     rsvpAt: timestamp('rsvp_at', { withTimezone: true }),
     rsvpPartySize: integer('rsvp_party_size'),
     channelLast: messageChannelEnum('channel_last'),
+    /**
+     * May a WhatsApp message to this guest be followed by a backup SMS (ADR 064)? True after an "Auto"
+     * send with the SMS backup on; false when the organiser picked a channel, so a guest sent WhatsApp
+     * only never gets a paid SMS behind the organiser's back (delivery webhook, 6-hour job, reminders).
+     */
+    smsFallback: boolean('sms_fallback').notNull().default(true),
     ...timestamps,
   },
   (t) => [

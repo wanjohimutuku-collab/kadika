@@ -27,6 +27,8 @@ const CONSOLE_NAMESPACES = [
   'contacts',
   'guestDetail',
   'send',
+  // message status page (ADR 064)
+  'messageStatus',
   'cards',
   'card',
   'pledges',

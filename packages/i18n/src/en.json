@@ -1057,7 +1057,17 @@
     "addGuestLink": "Add a guest",
     "importLink": "Import a list",
     "confirmTitleContribution": "Send contribution cards to {count, plural, one {# person} other {# people}}?",
-    "whatsappTemplateContribution": "{sender} invite you to contribute to the {kindOf} {couple}. Contribute here: {link}"
+    "whatsappTemplateContribution": "{sender} invite you to contribute to the {kindOf} {couple}. Contribute here: {link}",
+    "channelOnlyWhatsapp": "WhatsApp only. Guests without WhatsApp are skipped, and no SMS is sent.",
+    "channelOnlySms": "SMS only. Each message uses SMS credit.",
+    "whatsappUnavailable": "WhatsApp is not set up for sending yet. Use SMS or Per guest.",
+    "notOnWhatsapp": "{count, plural, one {# guest has} other {# guests have}} no WhatsApp and will be skipped. Choose Per guest or SMS to reach them.",
+    "whatsappUnchecked": "{count, plural, one {# number has} other {# numbers have}} not been checked for WhatsApp yet. We check them just before sending.",
+    "checkWhatsapp": "Check who has WhatsApp",
+    "checkingWhatsapp": "Checking…",
+    "checkWhatsappDone": "{yes} on WhatsApp · {no} without WhatsApp",
+    "messageStatus": "Message status",
+    "seeStatus": "See delivery status"
   },
   "cards": {
     "design": "Card image design",
@@ -2807,6 +2817,63 @@
       "no_recipients": "None of the chosen contacts has a phone number.",
       "scheduleAt": "Pick a time at least a minute from now.",
       "unknownVar": "Unknown attribute \"{name}\"."
+    }
+  },
+  "messageStatus": {
+    "title": "Message status",
+    "subtitle": "The latest message each guest got. Delivery reports usually arrive within a few minutes.",
+    "back": "Send cards",
+    "tabs": {
+      "all": "All",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "failed": "Failed"
+    },
+    "help": {
+      "all": "Every guest who has been sent a message.",
+      "sent": "Taken by the network, but no delivery report yet. Wait a little, or send again on the other channel.",
+      "delivered": "Reached the guest's phone. \"Read\" means they opened it on WhatsApp.",
+      "failed": "Did not reach the guest. Send again by SMS or WhatsApp."
+    },
+    "status": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed"
+    },
+    "kind": {
+      "invite": "Invitation",
+      "reminder": "Reminder",
+      "pledge_reminder": "Contribution reminder",
+      "memories": "Memories",
+      "other": "Message"
+    },
+    "whatsapp": {
+      "yes": "Has WhatsApp",
+      "no": "No WhatsApp"
+    },
+    "resendWhatsapp": "Resend by WhatsApp",
+    "resendSms": "Resend by SMS",
+    "selectAll": "Select all",
+    "select": "Select {name}",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "confirmTitle": "{count, plural, one {Send again to # guest by {channel}?} other {Send again to # guests by {channel}?}}",
+    "confirmSms": "Only SMS is used. Each message uses SMS credit.",
+    "confirmWhatsapp": "Only WhatsApp is used, so no SMS credit is spent. Guests without WhatsApp are skipped.",
+    "confirm": "Send again",
+    "resent": "{sent} sent · {failed} failed · {skipped} skipped",
+    "notResendable": "Not sent again from here",
+    "fromContributions": "Send again from Contributions",
+    "noPhone": "No phone number",
+    "empty": "No messages yet. Messages appear here once you send cards.",
+    "emptyTab": "Nothing in this list.",
+    "autoRefresh": "Updates by itself every 15 seconds.",
+    "errors": {
+      "quota_exceeded": "Out of credits",
+      "not_on_whatsapp": "This number has no WhatsApp",
+      "no_provider": "No sending line is set up",
+      "paused": "Sending is paused",
+      "other": "The network did not take the message"
     }
   }
 }

@@ -164,7 +164,7 @@ describe('invitation delivery (§7.2)', () => {
     expect(done.body).toMatchObject({ byStatus: { sent: 500 }, failedMessages: 0 });
   }, 120_000);
 
-  it('respects whatsappFallbackToSms=false, attaches locale to mediaUrl without double slashes, and previews missing whatsapp provider as sms', async () => {
+  it('sends a picked WhatsApp channel only, attaches locale to mediaUrl without double slashes, and refuses WhatsApp with no line', async () => {
     const { ev, t } = await setup('0766000005');
     await addGuest(ev.id, t, { displayName: 'No Fallback', phone: '0712500001', language: 'en' });
     const prevBase = ctx.deps.config.shortBaseUrl;
@@ -200,21 +200,31 @@ describe('invitation delivery (§7.2)', () => {
       ctx.fail.wa = () => false;
     }
 
-    // Preview with whatsapp provider absent reflects actual sms fallback vs zero when fallback=false
+    // ADR 064: with no WhatsApp line, picking WhatsApp reaches nobody, with or without the backup flag
+    // (it never turns into paid SMS), and the send itself is refused.
     await addGuest(ev.id, t, { displayName: 'Wait Preview', phone: '0712500002' });
     const prevWa = ctx.deps.whatsapp;
     ctx.deps.whatsapp = undefined;
     try {
-      const pSms = await api(ctx, 'POST', `/v1/events/${ev.id}/invitations/preview`, {
-        token: t,
-        body: { target: 'remaining', channel: 'whatsapp', whatsappFallbackToSms: true },
+      for (const whatsappFallbackToSms of [true, false]) {
+        const p = await api(ctx, 'POST', `/v1/events/${ev.id}/invitations/preview`, {
+          token: t,
+          body: { target: 'remaining', channel: 'whatsapp', whatsappFallbackToSms },
+        });
+        expect(p.body).toMatchObject({
+          total: 1,
+          byChannel: { whatsapp: 0, sms: 0, print: 0 },
+          notOnWhatsapp: 1,
+          whatsappAvailable: false,
+          canCheckWhatsapp: false,
+        });
+      }
+      const refused = await send(ev.id, t, { target: 'remaining', channel: 'whatsapp' });
+      expect(refused.status).toBe(400);
+      expect(await refused.json()).toMatchObject({
+        error: { details: { reason: 'whatsapp_unavailable' } },
       });
-      expect(pSms.body).toMatchObject({ total: 1, byChannel: { whatsapp: 0, sms: 1, print: 0 } });
-      const pNone = await api(ctx, 'POST', `/v1/events/${ev.id}/invitations/preview`, {
-        token: t,
-        body: { target: 'remaining', channel: 'whatsapp', whatsappFallbackToSms: false },
-      });
-      expect(pNone.body).toMatchObject({ total: 1, byChannel: { whatsapp: 0, sms: 0, print: 1 } });
+      expect(ctx.sms.sent).toHaveLength(0);
     } finally {
       ctx.deps.whatsapp = prevWa;
     }

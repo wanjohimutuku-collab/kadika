@@ -504,6 +504,10 @@ export interface SendJob {
   id: string;
   eventId: string;
   kind: SendRequest['kind'];
+  /** The channel the organiser picked; a retry uses the same one (ADR 064). Absent on older jobs. */
+  channel?: SendRequest['channel'];
+  /** `auto` only: whether SMS may back WhatsApp up. */
+  whatsappFallbackToSms?: boolean;
   /** The cards this send is for; `null` when it went to both (older sends). */
   cardKind?: CardKind | null;
   total: number;
@@ -521,6 +525,52 @@ export interface SendPreview {
   smsSegments: number;
   estimatedSmsCost: number;
   withoutPhone: number;
+  /** Left out by a WhatsApp-only send: the number has no WhatsApp, or there is no WhatsApp line (ADR 064). */
+  notOnWhatsapp?: number;
+  /** Guests with a phone whose WhatsApp nobody has checked yet. */
+  whatsappUnchecked?: number;
+  /** False when no WhatsApp line is set up: WhatsApp cannot be picked. */
+  whatsappAvailable?: boolean;
+  /** The WhatsApp line can look numbers up before sending (Evolution yes, Cloud API no). */
+  canCheckWhatsapp?: boolean;
+}
+
+/** How the message status page groups each guest's last message (ADR 064). */
+export type MessageBucket = 'sent' | 'delivered' | 'failed';
+
+export interface MessageStatusItem {
+  /** The message id. */
+  id: string;
+  guestId: string;
+  guestName: string;
+  cardKind: CardKind;
+  channel: 'whatsapp' | 'sms';
+  kind: 'invite' | 'reminder' | 'pledge_reminder' | 'memories' | 'other';
+  /** `sent`: the provider took it, no delivery report yet. */
+  status: MessageBucket;
+  /** Delivered and opened on the phone (WhatsApp read receipt). */
+  read: boolean;
+  error: string | null;
+  hasPhone: boolean;
+  /** Whether the number has WhatsApp: `yes`, `no`, or null when unknown. */
+  whatsappStatus: 'yes' | 'no' | null;
+  createdAt: ISODate;
+}
+
+export interface MessageStatusList {
+  counts: Record<MessageBucket, number>;
+  /** One row per guest (their last message), newest first. */
+  items: MessageStatusItem[];
+  whatsappAvailable: boolean;
+  canCheckWhatsapp: boolean;
+}
+
+export interface WhatsappCheckResult {
+  checked: number;
+  onWhatsapp: number;
+  notOnWhatsapp: number;
+  /** The WhatsApp line gave no answer for these. */
+  unknown: number;
 }
 
 export interface GuestQuery {

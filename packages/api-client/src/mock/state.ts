@@ -58,6 +58,8 @@ export interface GuestRecord {
   /** Older saved states have neither: read as "no phone" and "already sent" (ADR 042). */
   printCard?: boolean;
   cardGeneratedAt?: string | null;
+  /** Whether the number has WhatsApp (ADR 064); absent or null when nobody has checked. */
+  whatsappStatus?: 'yes' | 'no' | null;
   notes: string;
   status: InvitationStatus;
   timeline: Partial<Record<InvitationStatus, string>>;

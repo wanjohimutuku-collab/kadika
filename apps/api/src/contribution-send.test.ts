@@ -159,6 +159,10 @@ describe('sending by card type (ADR 041)', () => {
       total: 3,
       byChannel: { whatsapp: 1, sms: 1, print: 1 },
       withoutPhone: 1,
+      notOnWhatsapp: 0,
+      whatsappUnchecked: 2,
+      whatsappAvailable: true,
+      canCheckWhatsapp: true,
     });
     const invitations = await post(t, evId, 'invitations/preview', {
       target: 'remaining',

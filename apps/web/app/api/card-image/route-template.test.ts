@@ -1,5 +1,7 @@
+import { inflateSync } from 'node:zlib';
 import { describe, it, expect, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
+import { CARD_TEMPLATES } from '@harusi/schemas/card-content';
 
 vi.mock('server-only', () => ({}));
 
@@ -29,6 +31,41 @@ vi.mock('@/lib/server-card', () => ({
 const { GET } = await import('./route');
 const png = async (url: string) =>
   Buffer.from(await (await GET(new Request(url) as unknown as NextRequest)).arrayBuffer());
+
+/** Pixels of an 8-bit, non-interlaced RGBA PNG (what next/og writes). */
+function decodePng(buf: Buffer) {
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  // Bit depth 8, colour type 6 (RGBA), no interlace.
+  expect([buf[24], buf[25], buf[28]]).toEqual([8, 6, 0]);
+  const idat: Buffer[] = [];
+  for (let at = 8; at < buf.length; at += buf.readUInt32BE(at) + 12) {
+    if (buf.toString('latin1', at + 4, at + 8) === 'IDAT')
+      idat.push(buf.subarray(at + 8, at + 8 + buf.readUInt32BE(at)));
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * 4;
+  const px = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)]!;
+    for (let x = 0; x < stride; x++) {
+      const left = x >= 4 ? px[y * stride + x - 4]! : 0;
+      const up = y > 0 ? px[(y - 1) * stride + x]! : 0;
+      const upLeft = x >= 4 && y > 0 ? px[(y - 1) * stride + x - 4]! : 0;
+      let predicted = 0;
+      if (filter === 1) predicted = left;
+      else if (filter === 2) predicted = up;
+      else if (filter === 3) predicted = (left + up) >> 1;
+      else if (filter === 4) {
+        const p = left + up - upLeft;
+        const [a, b, c] = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - upLeft)];
+        predicted = a <= b && a <= c ? left : b <= c ? up : upLeft;
+      }
+      px[y * stride + x] = raw[y * (stride + 1) + 1 + x]! + predicted;
+    }
+  }
+  return { width, height, at: (x: number, y: number, c: number) => px[y * stride + x * 4 + c]! };
+}
 
 describe('/api/card-image by token', () => {
   it("renders the event's saved template, not the default", async () => {
@@ -196,4 +233,47 @@ describe('/api/card-image by token', () => {
       expect(buf.byteLength).toBeGreaterThan(2000);
     }
   }, 90_000);
+
+  it.each(CARD_TEMPLATES)(
+    'thumbnail shows the whole %s card, to the right and bottom edges',
+    async (template) => {
+      const url = `http://localhost/api/card-image?preview=1&partnerA=Asha&partnerB=Juma&eventKind=harusi&template=${template}`;
+      const full = decodePng(await png(url));
+      const thumb = decodePng(await png(`${url}&thumb=1`));
+      expect([thumb.width, thumb.height]).toEqual([320, 470]);
+      expect([full.width, full.height]).toEqual([640, 940]);
+
+      // Each quarter of the thumbnail must match the same quarter of the full card, halved.
+      for (const [name, x0, y0] of [
+        ['top left', 0, 0],
+        ['top right', 160, 0],
+        ['bottom left', 0, 235],
+        ['bottom right', 160, 235],
+      ] as const) {
+        let diff = 0;
+        let min = 255;
+        let max = 0;
+        for (let y = y0; y < y0 + 235; y++) {
+          for (let x = x0; x < x0 + 160; x++) {
+            for (let c = 0; c < 3; c++) {
+              const [fx, fy] = [x * 2, y * 2];
+              const halved =
+                (full.at(fx, fy, c) +
+                  full.at(fx + 1, fy, c) +
+                  full.at(fx, fy + 1, c) +
+                  full.at(fx + 1, fy + 1, c)) /
+                4;
+              const v = thumb.at(x, y, c);
+              diff += Math.abs(v - halved);
+              min = Math.min(min, v);
+              max = Math.max(max, v);
+            }
+          }
+        }
+        expect(max - min, `${name} is not blank`).toBeGreaterThan(50);
+        expect(diff / (235 * 160 * 3), `${name} matches the full card`).toBeLessThan(1);
+      }
+    },
+    30_000,
+  );
 });

@@ -332,25 +332,17 @@ async function render(
       cacheKey,
       async () => {
         const fonts = await loadCardFonts();
-        const element = isThumb ? (
-          <div style={{ width, height, display: 'flex', overflow: 'hidden' }}>
-            <div
-              style={{
-                width: CARD_IMAGE_WIDTH,
-                height: CARD_IMAGE_HEIGHT,
-                display: 'flex',
-                flexShrink: 0,
-                transform: 'scale(0.5)',
-                transformOrigin: 'top left',
-              }}
-            >
-              <CardImage m={model} />
-            </div>
-          </div>
-        ) : (
-          <CardImage m={model} />
-        );
-        const img = new ImageResponse(element, {
+        const card = await new ImageResponse(<CardImage m={model} />, {
+          ...(fonts ? { fonts } : {}),
+          width: CARD_IMAGE_WIDTH,
+          height: CARD_IMAGE_HEIGHT,
+        }).arrayBuffer();
+        if (!isThumb) return new Uint8Array(card);
+        // Shrink the finished picture. Do not scale the card with a CSS transform instead: next/og
+        // scales its overflow and border clips twice, which cuts off the right and bottom.
+        // The bytes go in as they are (next/og accepts them): it caches every `data:` URL it is given.
+        const src = card as unknown as string;
+        const img = new ImageResponse(<img src={src} alt="" width={width} height={height} />, {
           ...(fonts ? { fonts } : {}),
           width,
           height,

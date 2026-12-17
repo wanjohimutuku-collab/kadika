@@ -759,7 +759,7 @@ export const KENYA_PAGES: ContentPageDef[] = [
     related: ['wedding-committee-guide', '', 'tz:maneno-ya-kadi-ya-harusi'],
     en: {
       nav: 'Invitation wording for Kenyan weddings',
-      title: 'Wedding Invitation Wording in Kenya, With Samples',
+      title: 'Kenyan Wedding Invitation Wording: Samples in English & Swahili',
       description:
         'Sample wording for Kenyan wedding, ruracio, introduction, kitchen party and bridal shower invitations in English and Swahili, with a checklist of details to include.',
       h1: 'Wedding invitation wording for Kenya: samples in English and Swahili',

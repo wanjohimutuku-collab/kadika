@@ -2,9 +2,11 @@ import type { CardTemplateColors, CustomCardDesign } from '@harusi/schemas';
 import { defaultCustomElements } from '@harusi/schemas';
 import { mixHex, type Palette } from '@harusi/ui-tokens/palette';
 
+import { familyArtSvg, familyTones } from './family-art';
 import { baroqueArtSvg, baroqueTones, svgDataUri } from './baroque-art';
 
 export type OrnatePresetId =
+  | 'familyInvite'
   | 'floralCorner'
   | 'wildflowerArch'
   | 'mandalaArch'
@@ -13,6 +15,7 @@ export type OrnatePresetId =
   | 'baroqueMonogram';
 
 export const ORNATE_PRESET_IDS: readonly OrnatePresetId[] = [
+  'familyInvite',
   'floralCorner',
   'wildflowerArch',
   'mandalaArch',
@@ -240,6 +243,67 @@ export function ornateStudioPreset(
   if (preset === 'baroqueCross') return baroquePreset('cross', palette, colors);
   if (preset === 'baroqueMonogram') return baroquePreset('monogram', palette, colors);
   const baseElements = defaultCustomElements();
+  if (preset === 'familyInvite') {
+    const t = familyTones(
+      palette ?? {
+        primary: '#0F5C4D',
+        onPrimary: '#FFFFFF',
+        accent: '#B8893B',
+        pattern: '#B8893B',
+        bg: '#FBF8F3',
+        surface: '#FFFFFF',
+        ink: '#0A0A07',
+        muted: '#5F6368',
+        border: '#E6DFD3',
+      },
+      colors,
+    );
+    return {
+      background: { type: 'image', imageUrl: svgDataUri(familyArtSvg(t)) },
+      frame: { show: false, style: 'none' },
+      textColor: t.ink,
+      accentColor: t.gold,
+      elements: baseElements.map((el) => {
+        if (el.type === 'sender') return { ...el, y: 15, color: t.ink };
+        if (el.type === 'title')
+          return {
+            ...el,
+            fontFamily: 'dmsans',
+            fontStyle: 'normal',
+            fontSize: 14,
+            y: 22,
+            color: t.muted,
+          };
+        if (el.type === 'guest')
+          return {
+            ...el,
+            fontFamily: 'dmsans',
+            fontWeight: 'bold',
+            fontSize: 24,
+            y: 28,
+            color: t.ink,
+          };
+        if (el.type === 'divider') return { ...el, y: 33, color: t.gold };
+        if (el.type === 'eyebrow')
+          return { ...el, fontFamily: 'dmsans', fontSize: 13, y: 36, color: t.muted };
+        if (el.type === 'names')
+          return {
+            ...el,
+            fontFamily: 'playfair',
+            fontWeight: 'bold',
+            fontSize: 42,
+            y: 41,
+            color: t.names,
+          };
+        if (el.type === 'date') return { ...el, fontSize: 18, y: 50, color: t.ink };
+        if (el.type === 'venue') return { ...el, y: 56, color: t.ink };
+        if (el.type === 'message') return { ...el, y: 62, color: t.muted };
+        if (el.type === 'dress') return { ...el, y: 69, color: t.ink };
+        if (el.type === 'qr') return { ...el, y: 75 };
+        return { ...el, color: t.ink };
+      }),
+    };
+  }
   if (preset === 'floralCorner') {
     const ink = palette?.ink ?? '#3D3734';
     const muted = palette?.muted ?? '#6B625D';

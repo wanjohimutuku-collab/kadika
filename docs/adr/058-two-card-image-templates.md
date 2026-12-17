@@ -50,3 +50,13 @@ most drew fake "Ndio, Nitafika / Hapana, Sitafika" pills. Guests tapped pills th
   template it sends an `image` message with the text as caption instead of a bare link.
 - The guest card's link preview (`og:image` on `/c/[token]`) is the same absolute
   `/api/card-image?token=…` PNG, so WhatsApp's preview shows the chosen template, not a generic design.
+
+## Addendum (2026-12-16): Family Invitation
+
+- `family-invite` follows the layout of the cards Tanzanian e-card services sell: who invites, the
+  guest's name, the hosts, the date split around a big day number, dress-code colours, a contact and
+  a QR marked Single / Double. It is the sample shown on the home page and `/ecards-tanzania`
+  (corporate samples stay `classic`). The default for events without a saved design is unchanged.
+- A photo background is the hosts' portrait on this design: framed beside the QR, not behind the text.
+- It prints only the organiser's own message; it never repeats the date and venue from the WhatsApp
+  default. Colour names in the dress code (Swahili or English) become swatches (`dress-colors.ts`).

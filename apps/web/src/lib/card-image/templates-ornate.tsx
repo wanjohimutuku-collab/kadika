@@ -775,7 +775,7 @@ export function WildflowerArchCard({ m }: { m: CardImageModel }) {
           }}
         >
           <span>{m.partnerA}</span>
-          {m.partnerB ? <span>{`AND ${m.partnerB}`}</span> : null}
+          {m.partnerB ? <span>{`${m.locale === 'sw' ? 'NA' : 'AND'} ${m.partnerB}`}</span> : null}
         </div>
 
         {m.title ? (
@@ -1071,7 +1071,7 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
-          padding: '175px 104px 36px',
+          padding: '186px 104px 36px',
           position: 'relative',
           width: '100%',
           height: '100%',
@@ -1095,11 +1095,12 @@ export function MandalaArchCard({ m }: { m: CardImageModel }) {
           <div
             style={{
               display: 'flex',
-              fontSize: 28,
+              // Narrow enough to stay inside the arch's shoulders.
+              fontSize: 21,
               fontWeight: 700,
               color: eff.primary,
               marginTop: 8,
-              maxWidth: 360,
+              maxWidth: 276,
               lineHeight: 1.15,
               justifyContent: 'center',
               textAlign: 'center',

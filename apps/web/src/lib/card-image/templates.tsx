@@ -15,6 +15,7 @@ import {
 } from './templates-ornate';
 import { CustomCard } from './templates-custom';
 import { BaroqueCard } from './templates-baroque';
+import { FamilyInviteCard } from './templates-family';
 
 /**
  * The two shareable card-image designs (ADR 058), rendered by `next/og` (satori) at 640×940.
@@ -39,6 +40,8 @@ export interface CardImageModel {
   /** Big day number + short month for the modern date tile. */
   day: string;
   month: string;
+  weekday?: string;
+  year?: string;
   venue: string;
   dress: string;
   sender: string;
@@ -57,6 +60,10 @@ export interface CardImageModel {
   title: string;
   message: string;
   footer: string;
+  /** The organiser's own text only, with no built-in line standing in for it. */
+  ownTitle?: string;
+  ownMessage?: string;
+  ownFooter?: string;
   /** Custom card paper background (solid, gradient, or photo) for any template. */
   background?: CustomCardBackground;
   /** Separate colour overrides for names, ornaments, secondary accents, and frame lines. */
@@ -707,6 +714,8 @@ export function ModernCard({ m }: { m: CardImageModel }) {
 
 export function CardImage({ m }: { m: CardImageModel }) {
   switch (m.template) {
+    case 'family-invite':
+      return <FamilyInviteCard m={m} />;
     case 'modern':
       return <ModernCard m={m} />;
     case 'script':

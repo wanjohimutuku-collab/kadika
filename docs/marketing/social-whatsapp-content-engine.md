@@ -115,9 +115,9 @@ Platforms covered: **TikTok**, **Instagram Reels**, **WhatsApp Status**, and **W
 #### Post 10 (`2026-12-13` · IG Reels & TikTok)
 
 - **Hook (0–2s)**: `"Kadi moja ya Kadi Sasa inagharimu shilingi ngapi halisi?"`
-- **Script (30s, SW)**: `"Tusiache kubuni bei. Kwenye kadisasa.com/bei bei ziko wazi: unaanza na kadi za mwanzo bure kuijaribu na kamati yako. Baadaye ni TZS 2,400 kwa kadi (1–99), TZS 2,200 (100–499), na TZS 1,950 (500+). Hakuna ada ya siri ya kubadilisha saa ya ukumbi wala makato kwenye michango yako."`
-- **Short EN Caption (Kenya)**: `"Transparent pricing in Tanzania (TZS 1,950–2,400/card, 0% michango cut). Kenya pilot currently free for early test committees at kadisasa.com/ke"`
-- **On-screen text**: `TZS 2,400 (1–99) · 2,200 (100–499) · 1,950 (500+) · 0% Michango`
+- **Script (30s, SW)**: `"Tusiache kubuni bei. Kwenye kadisasa.com/bei bei ziko wazi: unaanza na kadi za mwanzo bure kuijaribu na kamati yako. Baadaye ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499), na TZS 1,000 (500+). Hakuna ada ya siri ya kubadilisha saa ya ukumbi wala makato kwenye michango yako."`
+- **Short EN Caption (Kenya)**: `"Transparent pricing in Tanzania (TZS 1,000–1,500/card, 0% michango cut). Kenya pilot currently free for early test committees at kadisasa.com/ke"`
+- **On-screen text**: `TZS 1,500 (1–99) · 1,200 (100–499) · 1,000 (500+) · 0% Michango`
 - **CTA**: `"Angalia jedwali kamili la bei kwenye kadisasa.com/bei"`
 - **Feature shown**: `/bei` live pricing tiers calculator.
 

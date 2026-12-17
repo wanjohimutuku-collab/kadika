@@ -56,6 +56,7 @@ import {
 const SAMPLE_PAYLOAD = 'v1.0192f1a0.preview0.2.1.MOCKSIG';
 const TEMPLATE_LABEL = {
   classic: 'templateClassic',
+  'family-invite': 'templateFamilyInvite',
   modern: 'templateModern',
   script: 'templateScript',
   botanical: 'templateBotanical',
@@ -519,6 +520,7 @@ export default function CardsPage({ params }: { params: Promise<{ id: string }> 
                       size="sm"
                       onClick={() => {
                         const presetMap: Partial<Record<CardTemplate, OrnatePresetId>> = {
+                          'family-invite': 'familyInvite',
                           'floral-corner': 'floralCorner',
                           'wildflower-arch': 'wildflowerArch',
                           'mandala-arch': 'mandalaArch',

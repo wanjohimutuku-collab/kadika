@@ -10,6 +10,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'michango-ya-harusi',
       'usalama-wa-kadi-za-mtandaoni',
       'lango-la-harusi-qr',
@@ -91,7 +92,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Wakati wa majaribio huduma ni bure. Gharama za SMS zinaonyeshwa kabla hujatuma. Bei za baadaye zitatangazwa hapa kabla ya kuanza kutozwa.',
+              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499) au TZS 1,000 (500+), na kila kadi ina vikumbusho 4.',
             },
           ],
         },
@@ -188,7 +189,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'It is free during the pilot. SMS costs are shown before you send. Future prices will be published here before any charge starts.',
+              text: 'Every event starts with 5 free cards. After that a card costs TZS 1,500 (1–99), TZS 1,200 (100–499) or TZS 1,000 (500+), with 4 reminders included per card.',
             },
           ],
         },
@@ -295,7 +296,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
             },
             {
               t: 'p',
-              text: 'Bei ya jukwaa iko wazi kwenye ukurasa wa bei (/bei): unaanza bure na kadi 5, kisha TZS 2,400 (1–99), TZS 2,200 (100–499), na TZS 1,950 (500+). Tazama pia ukurasa wa kadi ya harusi (/kadi-ya-harusi-mtandaoni) na mwongozo wa usalama (/usalama-wa-kadi-za-mtandaoni).',
+              text: 'Bei ya jukwaa iko wazi kwenye ukurasa wa bei (/bei): unaanza bure na kadi 5, kisha TZS 1,500 (1–99), TZS 1,200 (100–499), na TZS 1,000 (500+). Tazama pia ukurasa wa kadi ya harusi (/kadi-ya-harusi-mtandaoni) na mwongozo wa usalama (/usalama-wa-kadi-za-mtandaoni).',
             },
             {
               t: 'note',
@@ -397,7 +398,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
             },
             {
               t: 'p',
-              text: 'Platform pricing is listed openly on /bei: start free with 5 cards, then TZS 2,400 (1–99), TZS 2,200 (100–499) and TZS 1,950 (500+). See our online wedding card service (/online-wedding-invitation) and safety guide (/security-of-online-invitations).',
+              text: 'Platform pricing is listed openly on /bei: start free with 5 cards, then TZS 1,500 (1–99), TZS 1,200 (100–499) and TZS 1,000 (500+). See our online wedding card service (/online-wedding-invitation) and safety guide (/security-of-online-invitations).',
             },
             {
               t: 'note',
@@ -437,6 +438,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'kadi-ya-uchumba',
       'maneno-ya-kadi-ya-harusi',
       'michango-ya-harusi',

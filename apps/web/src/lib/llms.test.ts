@@ -12,9 +12,9 @@ describe('llms.txt and llms-full.txt (AIEO / GEO)', () => {
       expect(text).not.toContain('Kadika');
       expect(text).not.toContain('HarusiPass');
       expect(text).toContain(`${DEFAULT_PRICING.free.cards} cards`);
-      expect(text).toContain('2,400');
-      expect(text).toContain('2,200');
-      expect(text).toContain('1,950');
+      expect(text).toContain('1,500');
+      expect(text).toContain('1,200');
+      expect(text).toContain('1,000');
     }
   });
 

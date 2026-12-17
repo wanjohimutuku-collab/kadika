@@ -550,6 +550,7 @@ export const GUIDE_PAGES: ContentPageDef[] = [
       'kadi-ya-send-off',
       'kadi-ya-harusi-mtandaoni',
       'michango-ya-harusi',
+      'kamusi-ya-harusi',
     ],
     sw: {
       nav: 'Maneno ya kadi ya harusi',

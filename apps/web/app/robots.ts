@@ -7,7 +7,14 @@ import { SITE_URL } from '@/lib/seo';
  * renders a real public card-code lookup page. Plain /jaribu pages are allowed, while ?query variants
  * are blocked. `/icons/` is not listed: it holds the logo the structured data points to.
  */
-export const ALLOWED = ['/', '/jaribu$', '/en/jaribu$', '/sw/jaribu$'];
+export const ALLOWED = [
+  '/',
+  // Sample cards on public pages (made-up names). Guest cards use `token=`/`code=` and stay blocked.
+  '/api/card-image?preview=1&',
+  '/jaribu$',
+  '/en/jaribu$',
+  '/sw/jaribu$',
+];
 
 export const PRIVATE = [
   '/app',

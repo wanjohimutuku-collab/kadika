@@ -5,7 +5,7 @@ const UPDATED = '2026-11-26';
 /**
  * Honest comparison and total-cost guides (Prompt 6). Comparisons use categories only (never
  * named negative competitor claims), state Kadi Sasa prices from /bei exactly (5 free cards;
- * TZS 2,400 / 2,200 / 1,950; 0% cut on michango), and mark unverified category claims with [VERIFY].
+ * TZS 1,500 / 1,200 / 1,000; 0% cut on michango), and mark unverified category claims with [VERIFY].
  */
 export const COMPARISON_PAGES: ContentPageDef[] = [
   {
@@ -45,7 +45,7 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
               rows: [
                 [
                   'Gharama ya kadi',
-                  'Kadi 5 bure; kisha TZS 2,400 (1–99), TZS 2,200 (100–499), TZS 1,950 (500+) kwa kadi',
+                  'Kadi 5 bure; kisha TZS 1,500 (1–99), TZS 1,200 (100–499), TZS 1,000 (500+) kwa kadi',
                   'Uchapishaji na bahasha hugharimu kwa kila nakala pamoja na usambazaji [VERIFY]',
                   'Bure au ada ya mwezi ya kubuni picha pekee; hakuna SMS wala mfumo wa lango [VERIFY]',
                 ],
@@ -125,7 +125,7 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
         },
         {
           q: 'Bei ya Kadi Sasa ikoje ukilinganisha na uchapishaji wa karatasi?',
-          a: 'Unaanza bure na kadi 5, kisha TZS 2,400 kwa kadi (1–99), TZS 2,200 (100–499), na TZS 1,950 (500+) ikijumuisha WhatsApp, SMS, vikumbusho 4, RSVP na lango.',
+          a: 'Unaanza bure na kadi 5, kisha TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499), na TZS 1,000 (500+) ikijumuisha WhatsApp, SMS, vikumbusho 4, RSVP na lango.',
         },
       ],
     },
@@ -153,7 +153,7 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
               rows: [
                 [
                   'Per-card cost',
-                  '5 free cards; then TZS 2,400 (1–99), TZS 2,200 (100–499), TZS 1,950 (500+)',
+                  '5 free cards; then TZS 1,500 (1–99), TZS 1,200 (100–499), TZS 1,000 (500+)',
                   'Printing, envelopes and physical delivery add up per card [VERIFY]',
                   'Free or monthly design subscription for graphics only; no SMS or gate system [VERIFY]',
                 ],
@@ -233,7 +233,7 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
         },
         {
           q: 'How does Kadi Sasa pricing work?',
-          a: 'Start with 5 free cards, then TZS 2,400 per card (1–99), TZS 2,200 (100–499) and TZS 1,950 (500+), including WhatsApp, SMS, 4 reminders, RSVPs and gate scanning.',
+          a: 'Start with 5 free cards, then TZS 1,500 per card (1–99), TZS 1,200 (100–499) and TZS 1,000 (500+), including WhatsApp, SMS, 4 reminders, RSVPs and gate scanning.',
         },
       ],
     },
@@ -258,7 +258,7 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
         'Gharama zote za huduma ya mialiko: bei ya kadi, SMS za vikumbusho, uimara wa lango na makato ya michango (0% kwenye Kadi Sasa).',
       h1: 'Gharama halisi ya huduma ya mialiko ni ipi?',
       answer:
-        'Gharama halisi ya huduma ya mialiko haipimwi kwa bei ya kadi moja tu, bali kwa jumla ya bei ya kadi, gharama ya SMS za vikumbusho, gharama ya uchapishaji, uimara wa lango ukumbini na kama mtoa huduma anakata asilimia kwenye michango. Kwenye Kadi Sasa unaanza na kadi 5 bure, bei ni TZS 2,400 (1–99), TZS 2,200 (100–499), TZS 1,950 (500+), na tunakata 0% kwenye michango.',
+        'Gharama halisi ya huduma ya mialiko haipimwi kwa bei ya kadi moja tu, bali kwa jumla ya bei ya kadi, gharama ya SMS za vikumbusho, gharama ya uchapishaji, uimara wa lango ukumbini na kama mtoa huduma anakata asilimia kwenye michango. Kwenye Kadi Sasa unaanza na kadi 5 bure, bei ni TZS 1,500 (1–99), TZS 1,200 (100–499), TZS 1,000 (500+), na tunakata 0% kwenye michango.',
       sections: [
         {
           id: 'vyanzo-vya-gharama',
@@ -279,12 +279,12 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
                 ],
                 [
                   'Bei kwa kadi',
-                  'TZS 2,400 (1–99), TZS 2,200 (100–499), TZS 1,950 (500+)',
+                  'TZS 1,500 (1–99), TZS 1,200 (100–499), TZS 1,000 (500+)',
                   'Baadhi ya huduma za soko hutangaza bei kuanzia TZS 1,300 kwa kadi kabla ya nyongeza [VERIFY]',
                 ],
                 [
                   'SMS za vikumbusho',
-                  'Mikopo 4 ya vikumbusho imejumuishwa kwa kila kadi; vifurushi vya ziada ni TZS 3,000 (ujumbe 100) na TZS 14,000 (ujumbe 500)',
+                  'Mikopo 4 ya vikumbusho imejumuishwa kwa kila kadi; vifurushi vya ziada ni TZS 5,000 (ujumbe 100) na TZS 20,000 (ujumbe 500)',
                   'Huenda ukalipa SMS kando au kutokuwa na SMS kabisa [VERIFY]',
                 ],
                 [
@@ -307,11 +307,11 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Kwenye Kadi Sasa, unalipia kadi pale tu inapotengenezwa kwa mara ya kwanza (kutumwa kwa WhatsApp/SMS au kuchapishwa); kutuma tena au kuchapisha tena ni bure. Kila tukio linaanza na kadi 5 bure. Kwa oda zinazolipiwa, bei ni TZS 2,400 kwa kadi (1–99), TZS 2,200 (100–499) na TZS 1,950 (500+).',
+              text: 'Kwenye Kadi Sasa, unalipia kadi pale tu inapotengenezwa kwa mara ya kwanza (kutumwa kwa WhatsApp/SMS au kuchapishwa); kutuma tena au kuchapisha tena ni bure. Kila tukio linaanza na kadi 5 bure. Kwa oda zinazolipiwa, bei ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499) na TZS 1,000 (500+).',
             },
             {
               t: 'p',
-              text: 'Kila kadi unayonunua huja na mikopo 4 ya vikumbusho (WhatsApp au SMS), pamoja na uwasilishaji wa awali wa kadi yenyewe. Kamati ikihitaji vikumbusho vingi zaidi, vifurushi vya ziada ni TZS 3,000 kwa ujumbe 100 na TZS 14,000 kwa ujumbe 500 — kama ilivyoonyeshwa wazi kwenye ukurasa wa bei (/bei).',
+              text: 'Kila kadi unayonunua huja na mikopo 4 ya vikumbusho (WhatsApp au SMS), pamoja na uwasilishaji wa awali wa kadi yenyewe. Kamati ikihitaji vikumbusho vingi zaidi, vifurushi vya ziada ni TZS 5,000 kwa ujumbe 100 na TZS 20,000 kwa ujumbe 500 — kama ilivyoonyeshwa wazi kwenye ukurasa wa bei (/bei).',
             },
           ],
         },
@@ -360,7 +360,7 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
         'A transparent look at total invitation cost: per-card pricing, SMS reminders, offline gate reliability and contribution fees (0% cut on Kadi Sasa).',
       h1: 'What an invitation service really costs',
       answer:
-        'The true cost of an invitation service is not just the headline per-card price — it includes reminder SMS messages, printing, what happens if the gate fails without signal, and whether the platform takes a percentage of contributions. On Kadi Sasa you start with 5 free cards, pay TZS 2,400 (1–99), TZS 2,200 (100–499) or TZS 1,950 (500+), and we take 0% of contributions.',
+        'The true cost of an invitation service is not just the headline per-card price — it includes reminder SMS messages, printing, what happens if the gate fails without signal, and whether the platform takes a percentage of contributions. On Kadi Sasa you start with 5 free cards, pay TZS 1,500 (1–99), TZS 1,200 (100–499) or TZS 1,000 (500+), and we take 0% of contributions.',
       sections: [
         {
           id: 'vyanzo-vya-gharama',
@@ -377,12 +377,12 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
                 ],
                 [
                   'Per-card tier price',
-                  'TZS 2,400 (1–99), TZS 2,200 (100–499), TZS 1,950 (500+)',
+                  'TZS 1,500 (1–99), TZS 1,200 (100–499), TZS 1,000 (500+)',
                   'Some local digital-card providers advertise lower starting prices before add-ons [VERIFY]',
                 ],
                 [
                   'SMS reminders',
-                  '4 reminder credits included per card; extra packs TZS 3,000 (100) and TZS 14,000 (500)',
+                  '4 reminder credits included per card; extra packs TZS 5,000 (100) and TZS 20,000 (500)',
                   'SMS delivery and reminders may be billed separately or omitted [VERIFY]',
                 ],
                 [
@@ -405,11 +405,11 @@ export const COMPARISON_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'On Kadi Sasa, a card is charged once when first generated (sent by WhatsApp/SMS or exported for print); resending or reprinting it later is free. Every event begins with 5 free cards. Paid orders are TZS 2,400 per card (1–99), TZS 2,200 (100–499) and TZS 1,950 (500+).',
+              text: 'On Kadi Sasa, a card is charged once when first generated (sent by WhatsApp/SMS or exported for print); resending or reprinting it later is free. Every event begins with 5 free cards. Paid orders are TZS 1,500 per card (1–99), TZS 1,200 (100–499) and TZS 1,000 (500+).',
             },
             {
               t: 'p',
-              text: 'Each card purchased includes 4 reminder credits (for SMS or WhatsApp) in addition to delivering the card itself. If your committee needs extra reminder credits, add-on packs are TZS 3,000 for 100 messages and TZS 14,000 for 500 messages — matching our /bei pricing page.',
+              text: 'Each card purchased includes 4 reminder credits (for SMS or WhatsApp) in addition to delivering the card itself. If your committee needs extra reminder credits, add-on packs are TZS 5,000 for 100 messages and TZS 20,000 for 500 messages — matching our /bei pricing page.',
             },
           ],
         },

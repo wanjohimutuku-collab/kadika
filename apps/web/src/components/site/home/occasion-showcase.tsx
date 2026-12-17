@@ -53,7 +53,7 @@ export function OccasionShowcase({
     coverGradient: THEME_GRADIENTS[active.preview.theme],
     guestName: active.preview.badge.split('·')[0]?.trim() || 'Guest',
     shortCode: active.preview.code,
-    template: 'classic',
+    template: active.id === 'corporate' ? 'classic' : 'family-invite',
     seats: active.id === 'corporate' ? 1 : 2,
     locale,
   });

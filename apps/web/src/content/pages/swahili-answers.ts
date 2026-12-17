@@ -94,7 +94,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Unaweza kuanza bure kwa kadi 5 za mwanzo kuona jinsi mfumo unavyofanya kazi na kamati yako. Baada ya hapo bei zetu za Tanzania ziko wazi kwenye ukurasa wa bei (/bei): TZS 2,400 kwa kadi kwa oda za kadi 1 hadi 99, TZS 2,200 kwa kadi 100 hadi 499, na TZS 1,950 kwa kadi 500 au zaidi, kila kadi ikiwa na mikopo 4 ya vikumbusho. Hatukati asilimia yoyote kwenye michango ya harusi.',
+              text: 'Unaweza kuanza bure kwa kadi 5 za mwanzo kuona jinsi mfumo unavyofanya kazi na kamati yako. Baada ya hapo bei zetu za Tanzania ziko wazi kwenye ukurasa wa bei (/bei): TZS 1,500 kwa kadi kwa oda za kadi 1 hadi 99, TZS 1,200 kwa kadi 100 hadi 499, na TZS 1,000 kwa kadi 500 au zaidi, kila kadi ikiwa na mikopo 4 ya vikumbusho. Hatukati asilimia yoyote kwenye michango ya harusi.',
             },
             {
               t: 'p',
@@ -126,7 +126,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
         },
         {
           q: 'Gharama ya kuanza kutumia Kadi Sasa ni kiasi gani?',
-          a: 'Unaanza bure kwa kadi 5 za kwanza bila kuhitaji kadi ya benki. Baada ya hapo unalipia kadi unazotuma kuanzia TZS 1,950 hadi TZS 2,400 kwa kadi kulingana na ukubwa wa oda.',
+          a: 'Unaanza bure kwa kadi 5 za kwanza bila kuhitaji kadi ya benki. Baada ya hapo unalipia kadi unazotuma kuanzia TZS 1,000 hadi TZS 1,500 kwa kadi kulingana na ukubwa wa oda.',
         },
       ],
     },
@@ -203,7 +203,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Every event starts free with 5 cards so your committee can test the flow first. Paid tiers on our pricing page (/bei) are TZS 2,400 per card (1–99), TZS 2,200 (100–499) and TZS 1,950 (500+), each with 4 reminder credits included and 0% commission on michango.',
+              text: 'Every event starts free with 5 cards so your committee can test the flow first. Paid tiers on our pricing page (/bei) are TZS 1,500 per card (1–99), TZS 1,200 (100–499) and TZS 1,000 (500+), each with 4 reminder credits included and 0% commission on michango.',
             },
             {
               t: 'p',
@@ -235,7 +235,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
         },
         {
           q: 'How much does it cost to start?',
-          a: 'You start free with 5 cards and no bank card required. After that, cards cost TZS 1,950 to TZS 2,400 depending on order size.',
+          a: 'You start free with 5 cards and no bank card required. After that, cards cost TZS 1,000 to TZS 1,500 depending on order size.',
         },
       ],
     },
@@ -325,7 +325,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo bei kwenye ukurasa wa bei (/bei) ni TZS 2,400 kwa kadi (1–99), TZS 2,200 (100–499), na TZS 1,950 (500+), bila makato yoyote kwenye michango ya wageni. Kadi zote zina QR iliyosainiwa kidijitali ili kuzuia mtu kutumia picha ya kadi ya mwenzake.',
+              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo bei kwenye ukurasa wa bei (/bei) ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499), na TZS 1,000 (500+), bila makato yoyote kwenye michango ya wageni. Kadi zote zina QR iliyosainiwa kidijitali ili kuzuia mtu kutumia picha ya kadi ya mwenzake.',
             },
             {
               t: 'p',
@@ -433,7 +433,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Every event starts with 5 free cards. Paid pricing on our pricing page (/bei) is TZS 2,400 (1–99), TZS 2,200 (100–499) and TZS 1,950 (500+), with 0% commission on contributions. Every QR is digitally signed and admits once.',
+              text: 'Every event starts with 5 free cards. Paid pricing on our pricing page (/bei) is TZS 1,500 (1–99), TZS 1,200 (100–499) and TZS 1,000 (500+), with 0% commission on contributions. Every QR is digitally signed and admits once.',
             },
             {
               t: 'p',
@@ -555,7 +555,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Hakuna malipo ya ziada kwa wageni wasio na smartphone: kila kadi unayolipia kwenye vifurushi vyetu (/bei — TZS 2,400 kwa 1–99, TZS 2,200 kwa 100–499, TZS 1,950 kwa 500+) tayari inajumuisha kiungo, SMS, vikumbusho 4 na PDF ya kuchapisha. Unaanza bure na kadi 5 za kwanza.',
+              text: 'Hakuna malipo ya ziada kwa wageni wasio na smartphone: kila kadi unayolipia kwenye vifurushi vyetu (/bei — TZS 1,500 kwa 1–99, TZS 1,200 kwa 100–499, TZS 1,000 kwa 500+) tayari inajumuisha kiungo, SMS, vikumbusho 4 na PDF ya kuchapisha. Unaanza bure na kadi 5 za kwanza.',
             },
             {
               t: 'p',
@@ -663,7 +663,7 @@ export const SWAHILI_ANSWER_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'There is no extra fee for non-smartphone guests. Every paid card on our pricing page (/bei — TZS 2,400 for 1–99, TZS 2,200 for 100–499, TZS 1,950 for 500+) includes WhatsApp/SMS delivery, 4 reminders and printable PDFs, starting with 5 free cards.',
+              text: 'There is no extra fee for non-smartphone guests. Every paid card on our pricing page (/bei — TZS 1,500 for 1–99, TZS 1,200 for 100–499, TZS 1,000 for 500+) includes WhatsApp/SMS delivery, 4 reminders and printable PDFs, starting with 5 free cards.',
             },
             {
               t: 'p',

@@ -95,9 +95,9 @@
 
 ### Creative 5 — "Ukweli Kuhusu Gharama (/bei)" (Audience A & B · Meta Static + Carousel · TZ)
 
-- **Visual / Video Brief (Clean Typography Card matching `.ks` green/gold)**: _"Kadi za Mwanzo: Bure (Kadi 5) · 1–99: TZS 2,400/kadi · 100–499: TZS 2,200/kadi · 500+: TZS 1,950/kadi · Makato ya Michango: 0%"_.
-- **Swahili Primary Copy**: _"Unajua gharama halisi ya kadi zako kabla hujaanza: kadi 5 za kwanza bure, kisha TZS 1,950–2,400 kwa kadi na 0% makato kwenye michango. Linganisha na karatasi leo."_
-- **English Primary Copy**: _"Clear pricing with zero surprises: 5 free starter cards, TZS 1,950–2,400/card, and 0% commission on contributions."_
+- **Visual / Video Brief (Clean Typography Card matching `.ks` green/gold)**: _"Kadi za Mwanzo: Bure (Kadi 5) · 1–99: TZS 1,500/kadi · 100–499: TZS 1,200/kadi · 500+: TZS 1,000/kadi · Makato ya Michango: 0%"_.
+- **Swahili Primary Copy**: _"Unajua gharama halisi ya kadi zako kabla hujaanza: kadi 5 za kwanza bure, kisha TZS 1,000–1,500 kwa kadi na 0% makato kwenye michango. Linganisha na karatasi leo."_
+- **English Primary Copy**: _"Clear pricing with zero surprises: 5 free starter cards, TZS 1,000–1,500/card, and 0% commission on contributions."_
 - **Destination**:
   - TZ Web: `https://kadisasa.com/gharama-halisi-za-huduma-ya-mialiko?utm_source=meta&utm_medium=paid_social&utm_campaign=test_c5_cost_tz`
   - Click-to-WhatsApp Opening Message: `"Habari! Nimeona gharama zenu kwenye /bei, nataka kujaribu kadi 5 bure. [c5_cost]"`

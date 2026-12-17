@@ -37,5 +37,12 @@ export default async function Page({ params }: Params) {
     const catalog = await getPricingOnServer();
     return <AboutPage page={page} locale={locale} catalog={catalog} />;
   }
-  return <ContentPage page={page} locale={locale} />;
+  const showsPrices = page[locale].sections.some((s) => s.blocks.some((b) => b.t === 'pricing'));
+  return (
+    <ContentPage
+      page={page}
+      locale={locale}
+      catalog={showsPrices ? await getPricingOnServer() : undefined}
+    />
+  );
 }

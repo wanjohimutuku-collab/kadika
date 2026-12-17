@@ -9,14 +9,14 @@ describe('JSON-LD schema helpers (Prompt 3 & 4)', () => {
       expect(node['@type']).toBe('AggregateOffer');
       expect(node.priceCurrency).toBe('TZS');
       expect(node.lowPrice).toBe(0);
-      expect(node.highPrice).toBe(2400);
+      expect(node.highPrice).toBe(1500);
       expect(node.offerCount).toBe(DEFAULT_PRICING.cardTiers.length + 1);
       expect(node.offers).toHaveLength(4);
       expect(node.offers[0]!.price).toBe(0);
       expect(node.offers[0]!.eligibleQuantity.maxValue).toBe(DEFAULT_PRICING.free.cards);
-      expect(node.offers[1]!.price).toBe(2400);
-      expect(node.offers[2]!.price).toBe(2200);
-      expect(node.offers[3]!.price).toBe(1950);
+      expect(node.offers[1]!.price).toBe(1500);
+      expect(node.offers[2]!.price).toBe(1200);
+      expect(node.offers[3]!.price).toBe(1000);
       const serialized = JSON.stringify(node);
       expect(serialized).not.toContain('undefined');
       expect(serialized).not.toContain('placeholder');

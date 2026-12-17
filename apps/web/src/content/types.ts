@@ -1,4 +1,8 @@
 import type { Locale } from '@harusi/i18n';
+import type { CardTemplate } from '@harusi/schemas/card-content';
+import type { THEME_GRADIENTS } from '@/lib/demo-card';
+
+type ThemeId = keyof typeof THEME_GRADIENTS;
 
 export type Block =
   | { t: 'p'; text: string }
@@ -6,7 +10,29 @@ export type Block =
   | { t: 'ul'; items: string[] }
   | { t: 'ol'; items: string[] }
   | { t: 'table'; head: string[]; rows: string[][] }
-  | { t: 'note'; text: string };
+  | { t: 'note'; text: string }
+  /** Sample card images drawn by the real card renderer. */
+  | { t: 'cards'; items: SampleCard[] }
+  /** Per-card tiers from the live price catalogue, so the page never quotes a stale price. */
+  | { t: 'pricing' }
+  /** Internal links by Swahili slug (same market), each with a short line of context. */
+  | { t: 'links'; items: { slug: string; label: string; text: string }[] };
+
+export interface SampleCard {
+  /** Caption under the card and the start of its alt text. */
+  label: string;
+  hosts: string;
+  eventKind: string;
+  dateISO: string;
+  venue: string;
+  guest: string;
+  template: CardTemplate;
+  theme: ThemeId;
+  /** Who invites; the default committee line when left out. */
+  sender?: string;
+  dress?: string;
+  seats?: 1 | 2;
+}
 
 export interface Section {
   id: string;

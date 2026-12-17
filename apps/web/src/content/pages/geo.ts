@@ -660,13 +660,17 @@ export const GEO_PAGES: ContentPageDef[] = [
           q: 'Mahari na michango ni kitu kimoja?',
           a: 'Hapana. Mahari inatolewa na familia ya bwana harusi kwa familia ya bibi harusi. Michango ni fedha za ndugu na marafiki za kugharamia sherehe.',
         },
+        {
+          q: 'Mchango wa harusi kwa Kiingereza ni nini?',
+          a: 'Kwa Kiingereza mchango wa harusi ni wedding contribution, na michango ni contributions. Ahadi ni pledge, kamati ni committee, na mweka hazina ni treasurer.',
+        },
       ],
     },
     en: {
       nav: 'Wedding glossary',
-      title: 'Tanzanian Wedding Glossary: Kamati, Michango, Send-off',
+      title: 'Swahili Wedding Words in English: Michango, Kamati, Mweka Hazina',
       description:
-        'What Tanzanian wedding words mean: kamati, kikao, michango, ahadi, send-off, kitchen party, nikah, walima, mahari and more, explained in plain English.',
+        'Michango in English means wedding contributions, kamati is the committee and mweka hazina the treasurer. Plain-English meanings of 20 Tanzanian wedding words.',
       h1: 'Tanzanian wedding glossary: the words every committee uses',
       answer:
         'Tanzanian weddings have their own vocabulary. A kamati is the group of relatives and friends who organise the wedding, a kikao is their meeting, michango are the contributions guests give, and an ahadi is the amount a guest pledges before paying. This glossary explains these words and more in brief.',
@@ -744,6 +748,10 @@ export const GEO_PAGES: ContentPageDef[] = [
         {
           q: 'Are mahari and michango the same thing?',
           a: 'No. Mahari is given by the groom’s family to the bride’s family. Michango is money from relatives and friends towards the cost of the celebration.',
+        },
+        {
+          q: 'What is mchango wa harusi in English?',
+          a: 'Mchango wa harusi means a wedding contribution: money a relative or friend gives towards the cost of the wedding. The plural is michango. A pledge is ahadi, and the committee treasurer who records them is the mweka hazina.',
         },
       ],
     },

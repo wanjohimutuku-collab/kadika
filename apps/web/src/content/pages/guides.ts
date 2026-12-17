@@ -553,7 +553,7 @@ export const GUIDE_PAGES: ContentPageDef[] = [
     ],
     sw: {
       nav: 'Maneno ya kadi ya harusi',
-      title: 'Maneno ya Kuandika Kwenye Kadi ya Harusi: Sampuli 8',
+      title: 'Maneno ya Kadi ya Harusi: Sampuli 8 za Kunakili (Rasmi na Kidini)',
       description:
         'Sampuli za maneno ya kadi ya mwaliko wa harusi, send-off na uchumba kwa Kiswahili: rasmi, ya kidini na ya kisasa, pamoja na vidokezo vya kuandika.',
       h1: 'Maneno ya kuandika kwenye kadi ya harusi (sampuli 8)',
@@ -654,9 +654,9 @@ export const GUIDE_PAGES: ContentPageDef[] = [
     },
     en: {
       nav: 'Invitation wording',
-      title: 'Wedding Invitation Wording in Swahili and English: 8 Samples',
+      title: 'Swahili Wedding Invitation Wording: 8 Samples to Copy (+ English)',
       description:
-        'Sample wording for wedding, send-off and engagement invitations in Swahili and English: formal, religious and modern, with tips for writing.',
+        'Copy-ready Swahili wedding invitation wording with English meanings: formal, Christian, Muslim, send-off and engagement samples, plus what every card must include.',
       h1: 'Wedding invitation wording (8 samples)',
       answer:
         'A good invitation has the names, date, time, place, a number to confirm and a reply-by date. Below are eight Swahili samples for weddings, send-offs and engagements you can copy and adapt, with English meaning notes.',

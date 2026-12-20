@@ -7,6 +7,7 @@ import {
   useState,
   type ChangeEvent,
   type ClipboardEvent,
+  type CSSProperties,
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
@@ -20,6 +21,7 @@ import { COUNTRY_INFO } from '@harusi/schemas/country';
 import { formatPhoneInternational } from '@harusi/schemas/phone';
 import { dialPrefix, parsePhone, usePhoneCountry } from '@/lib/country';
 import { cn } from '@/lib/cn';
+import { OtpFlower, useReducedMotion } from './otp-flower';
 
 const inputBase =
   'block w-full min-h-12 rounded-input border bg-surface px-3 text-base text-ink placeholder:text-muted/80 disabled:bg-bg disabled:text-muted aria-[invalid=true]:border-danger';
@@ -366,6 +368,8 @@ export interface OtpFieldProps {
   /** Defaults to `error` when an error is shown, else `idle`. */
   status?: OtpStatus;
   autoFocus?: boolean;
+  /** Turn the boxes into spinning petals while checking, then the brand hexagon (ADR 065). */
+  flower?: boolean;
 }
 
 /**
@@ -385,12 +389,17 @@ export function OtpField({
   disabled,
   status,
   autoFocus,
+  flower,
 }: OtpFieldProps) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const id = useId();
   const [focused, setFocused] = useState<number | null>(null);
   const [shaking, setShaking] = useState(false);
   const state: OtpStatus = status ?? (error ? 'error' : 'idle');
+  const rowRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  /** The petals or the hexagon stand in for the boxes. */
+  const away = !!flower && (state === 'success' || (state === 'busy' && !reduced));
   const prev = useRef(state);
   useEffect(() => {
     // A fresh rejection shakes the row and puts the cursor back on the first cell.
@@ -446,95 +455,114 @@ export function OtpField({
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={error ? `${id}-e` : undefined}>
       <legend className={cn('mb-1 text-sm font-semibold', hideLabel && 'sr-only')}>{label}</legend>
-      <div
-        className={cn('flex gap-2 sm:gap-2.5', shaking && 'otp-shake')}
-        onAnimationEnd={(e) => {
-          if (e.target === e.currentTarget) setShaking(false);
-        }}
-      >
-        {digits.map((d, i) => {
-          const active = focused === i && !disabled;
-          return (
-            <div
-              key={i}
-              className={cn(
-                'relative h-14 min-w-0 flex-1 sm:h-16',
-                state === 'success' && 'otp-done',
-              )}
-              style={state === 'success' ? { animationDelay: `${i * 45}ms` } : undefined}
-            >
-              <input
-                ref={(el) => {
-                  refs.current[i] = el;
-                }}
-                value={d}
-                onChange={(e) => onInput(i, e)}
-                onKeyDown={(e) => onKey(i, e)}
-                onPaste={onPaste}
-                onFocus={(e) => {
-                  // Cells fill left to right: a tap past the last digit lands on the next empty cell.
-                  const filled = latest.current.length;
-                  if (i > filled) refs.current[filled]?.focus();
-                  else {
-                    setFocused(i);
-                    e.target.select();
-                  }
-                }}
-                onBlur={() => setFocused((f) => (f === i ? null : f))}
-                inputMode="numeric"
-                autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                pattern="[0-9]*"
-                maxLength={length}
-                disabled={disabled}
-                aria-label={cellLabel(i)}
-                aria-invalid={state === 'error' ? true : undefined}
+      <div className="relative">
+        <div
+          ref={rowRef}
+          className={cn(
+            'flex gap-2 transition-opacity duration-150 sm:gap-2.5',
+            away && 'opacity-0',
+            shaking && 'otp-shake',
+          )}
+
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) setShaking(false);
+          }}
+        >
+          {digits.map((d, i) => {
+            const active = focused === i && !disabled;
+            return (
+              <div
+                key={i}
                 className={cn(
-                  // The digit is drawn by the overlay so it can animate; the input keeps the value.
-                  'tabular absolute inset-0 size-full rounded-input border-2 bg-surface text-center text-2xl font-semibold text-transparent caret-transparent outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-out selection:bg-transparent focus-visible:outline-none disabled:cursor-default',
-                  state === 'error'
-                    ? 'border-danger bg-danger/5'
-                    : state === 'success'
-                      ? 'border-success bg-success/10'
-                      : state === 'busy'
-                        ? 'border-primary/50'
-                        : active
-                          ? 'border-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--hp-primary)_15%,transparent)]'
-                          : d
-                            ? 'border-ink/30'
-                            : 'border-border hover:border-ink/25',
+                  'relative h-14 min-w-0 flex-1 sm:h-16',
+                  state === 'success' && !flower && 'otp-done',
+                  flower && 'otp-deal',
                 )}
-              />
-              {state === 'busy' ? (
-                <span
-                  aria-hidden="true"
-                  className="otp-wave pointer-events-none absolute inset-0 rounded-input"
-                  style={{ animationDelay: `${i * 90}ms` }}
-                />
-              ) : null}
-              {d ? (
-                <span
-                  key={d}
-                  aria-hidden="true"
+                style={
+                  flower
+                    ? ({
+                        '--deal-x': `${(2.5 - i) * 115}%`,
+                        animationDelay: `${i * 36}ms`,
+                      } as CSSProperties)
+                    : state === 'success'
+                      ? { animationDelay: `${i * 45}ms` }
+                      : undefined
+                }
+              >
+                <input
+                  ref={(el) => {
+                    refs.current[i] = el;
+                  }}
+                  value={d}
+                  onChange={(e) => onInput(i, e)}
+                  onKeyDown={(e) => onKey(i, e)}
+                  onPaste={onPaste}
+                  onFocus={(e) => {
+                    // Cells fill left to right: a tap past the last digit lands on the next empty cell.
+                    const filled = latest.current.length;
+                    if (i > filled) refs.current[filled]?.focus();
+                    else {
+                      setFocused(i);
+                      e.target.select();
+                    }
+                  }}
+                  onBlur={() => setFocused((f) => (f === i ? null : f))}
+                  inputMode="numeric"
+                  autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                  pattern="[0-9]*"
+                  maxLength={length}
+                  disabled={disabled}
+                  aria-label={cellLabel(i)}
+                  aria-invalid={state === 'error' ? true : undefined}
                   className={cn(
-                    'otp-pop tabular pointer-events-none absolute inset-0 grid place-items-center text-2xl font-semibold sm:text-[1.75rem]',
-                    state === 'success'
-                      ? 'text-success'
-                      : state === 'error'
-                        ? 'text-danger'
-                        : 'text-ink',
+                    // The digit is drawn by the overlay so it can animate; the input keeps the value.
+                    'tabular absolute inset-0 size-full scroll-mt-28 rounded-input border-2 bg-surface text-center text-2xl font-semibold text-transparent caret-transparent outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-out selection:bg-transparent focus-visible:outline-none disabled:cursor-default',
+                    state === 'error'
+                      ? 'border-danger bg-danger/5'
+                      : state === 'success'
+                        ? 'border-success bg-success/10'
+                        : state === 'busy'
+                          ? 'border-primary/50'
+                          : active
+                            ? 'border-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--hp-primary)_15%,transparent)]'
+                            : d
+                              ? 'border-ink/30'
+                              : 'border-border hover:border-ink/25',
                   )}
-                >
-                  {d}
-                </span>
-              ) : active ? (
-                <span
-                  aria-hidden="true"
-                  className="otp-caret pointer-events-none absolute left-1/2 top-1/2 h-7 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary"
                 />
-              ) : null}
-            </div>
-          );
-        })}
+                {state === 'busy' ? (
+                  <span
+                    aria-hidden="true"
+                    className="otp-wave pointer-events-none absolute inset-0 rounded-input"
+                    style={{ animationDelay: `${i * 90}ms` }}
+                  />
+                ) : null}
+                {d ? (
+                  <span
+                    key={d}
+                    aria-hidden="true"
+                    className={cn(
+                      'otp-pop tabular pointer-events-none absolute inset-0 grid place-items-center text-2xl font-semibold sm:text-[1.75rem]',
+                      state === 'success'
+                        ? 'text-success'
+                        : state === 'error'
+                          ? 'text-danger'
+                          : 'text-ink',
+                    )}
+                  >
+                    {d}
+                  </span>
+                ) : active ? (
+                  <span
+                    aria-hidden="true"
+                    className="otp-caret pointer-events-none absolute left-1/2 top-1/2 h-7 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary"
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+        {flower ? <OtpFlower status={state} rowRef={rowRef} reduced={reduced} /> : null}
       </div>
       {error ? (
         <p id={`${id}-e`} role="alert" className="text-sm font-medium text-danger">

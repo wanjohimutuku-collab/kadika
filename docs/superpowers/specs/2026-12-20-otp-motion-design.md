@@ -20,13 +20,13 @@ logo (`logo.svg` and the website icon), and any change to how codes are sent or 
 
 ## 2. Sequence
 
-| Phase | Starts when | What is seen | Duration |
-|---|---|---|---|
-| Enter | The screen opens | Six boxes deal out from the centre of the row | 500 ms in total; typing works from the first frame |
-| Idle | Boxes are in place | Current box outlined with a caret; typed digits pop in | 180 ms per digit |
-| Checking | The sixth digit is in and the request starts | Boxes fade into petals, curl into a ring and spin | 420 ms, then spins until the reply |
-| Rejected | The request fails for any reason | Petals return to empty red boxes, row shakes, focus goes to box 1 | 460 ms, then a 300 ms shake |
-| Accepted | The session is returned | Petals close into the red KadiSasa hexagon and a white tick appears; the heading turns green | 420 ms, then 200 ms |
+| Phase    | Starts when                                  | What is seen                                                                                 | Duration                                           |
+| -------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Enter    | The screen opens                             | Six boxes deal out from the centre of the row                                                | 500 ms in total; typing works from the first frame |
+| Idle     | Boxes are in place                           | Current box outlined with a caret; typed digits pop in                                       | 180 ms per digit                                   |
+| Checking | The sixth digit is in and the request starts | Boxes fade into petals, curl into a ring and spin                                            | 420 ms, then spins until the reply                 |
+| Rejected | The request fails for any reason             | Petals return to empty red boxes, row shakes, focus goes to box 1                            | 460 ms, then a 300 ms shake                        |
+| Accepted | The session is returned                      | Petals close into the red KadiSasa hexagon and a white tick appears; the heading turns green | 420 ms, then 200 ms                                |
 
 - A reply is never held back for the animation. If it lands while the boxes are still curling, the
   next phase starts from the current position.

@@ -8,12 +8,11 @@ import { resolveLogoSrc } from '@/lib/branding';
 import { cn } from '@/lib/cn';
 
 /**
- * The public site scope (`.ks`) pins `--hp-primary` to the site red. Sign-in is the business's own
- * door, so it takes the theme colours saved in /ops → Settings → Branding (ADR 036) when there are any,
- * and uses the Quickwork indigo accent otherwise.
+ * Sign-in is the business's own door, so it takes the theme colours saved in /ops → Settings →
+ * Branding (ADR 036) when there are any, and KadiSasa red otherwise.
  */
 const BRAND_SCOPE = {
-  '--hp-primary': 'var(--brand-primary, #5469d4)',
+  '--hp-primary': 'var(--brand-primary, #C81018)',
   '--hp-on-primary': 'var(--brand-on-primary, #ffffff)',
 } as CSSProperties;
 

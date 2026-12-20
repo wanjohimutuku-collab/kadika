@@ -31,29 +31,31 @@ function pnpm { & "C:\Program Files\nodejs\corepack.cmd" pnpm @args }
 
 ## File Structure
 
-| File | Responsibility |
-|---|---|
-| `packages/ui-tokens/src/otp-motion.ts` (new) | Durations and petal positions |
-| `packages/ui-tokens/src/otp-motion.test.ts` (new) | Its tests |
-| `apps/web/src/components/ui/otp-flower.tsx` (new) | Web petals, hexagon, tick |
-| `apps/web/src/components/ui/form.tsx` | `OtpField` gains `flower` |
-| `apps/web/src/components/public/login.tsx`, `auth-shell.tsx` | Red accents; turns the flower on |
-| `apps/web/e2e/login-otp.spec.ts` (new) | Code step behaviour |
-| `apps/mobile/src/lib/otp-code.ts` (new) | Pull a code out of typed or pasted text |
-| `apps/mobile/src/ui/otp-field.tsx` (new) | App boxes, petals, haptics |
-| `apps/mobile/app/(auth)/otp.tsx` | Uses the new field |
-| `docs/adr/065-sign-in-code-motion.md` (new), `docs/spec/ui.md` | Motion exception |
+| File                                                           | Responsibility                          |
+| -------------------------------------------------------------- | --------------------------------------- |
+| `packages/ui-tokens/src/otp-motion.ts` (new)                   | Durations and petal positions           |
+| `packages/ui-tokens/src/otp-motion.test.ts` (new)              | Its tests                               |
+| `apps/web/src/components/ui/otp-flower.tsx` (new)              | Web petals, hexagon, tick               |
+| `apps/web/src/components/ui/form.tsx`                          | `OtpField` gains `flower`               |
+| `apps/web/src/components/public/login.tsx`, `auth-shell.tsx`   | Red accents; turns the flower on        |
+| `apps/web/e2e/login-otp.spec.ts` (new)                         | Code step behaviour                     |
+| `apps/mobile/src/lib/otp-code.ts` (new)                        | Pull a code out of typed or pasted text |
+| `apps/mobile/src/ui/otp-field.tsx` (new)                       | App boxes, petals, haptics              |
+| `apps/mobile/app/(auth)/otp.tsx`                               | Uses the new field                      |
+| `docs/adr/065-sign-in-code-motion.md` (new), `docs/spec/ui.md` | Motion exception                        |
 
 ---
 
 ### Task 1: Shared motion module
 
 **Files:**
+
 - Create: `packages/ui-tokens/src/otp-motion.ts`
 - Test: `packages/ui-tokens/src/otp-motion.test.ts`
 - Modify: `packages/ui-tokens/package.json` (exports)
 
 **Interfaces:**
+
 - Produces: `OTP_CELLS: 6`, `PETAL: {width, height}`, `RING_DROP: number`, `otpMotion` (durations in ms), `Pose = {x, y, rotate}`, `rowX(i, width, gap): number`, `ringPose(i, radius): Pose`, `badgePose(i, radius): Pose`, `settleAngle(deg): number`. `x`/`y` are px from the row centre, with y down.
 
 - [ ] **Step 1: Install**
@@ -194,10 +196,12 @@ git commit -m "feat(ui-tokens): add shared sign-in code motion" -m "Co-Authored-
 ### Task 2: Brand red on every web sign-in step
 
 **Files:**
+
 - Modify: `apps/web/src/components/public/auth-shell.tsx:10-18`
 - Modify: `apps/web/src/components/public/login.tsx` (14 places)
 
 **Interfaces:**
+
 - Produces: inside `AuthShell`, Tailwind `primary` is `--brand-primary` or `#C81018`. Task 3 relies on it.
 
 - [ ] **Step 1: Change the default accent**
@@ -250,6 +254,7 @@ git commit -m "feat(web): use brand red on every sign-in step" -m "Co-Authored-B
 ### Task 3: Web petals and hexagon
 
 **Files:**
+
 - Create: `apps/web/src/components/ui/otp-flower.tsx`
 - Modify: `apps/web/src/components/ui/form.tsx` (`OtpField`)
 - Modify: `apps/web/app/globals.css` (after `.otp-shake`)
@@ -258,6 +263,7 @@ git commit -m "feat(web): use brand red on every sign-in step" -m "Co-Authored-B
 - Test: `apps/web/e2e/login-otp.spec.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1 module; `OtpStatus` from `form.tsx`.
 - Produces: `OtpFlower({ status, rowRef, reduced })`, `useReducedMotion(): boolean`, and `OtpField` prop `flower?: boolean`.
 
@@ -515,10 +521,10 @@ In `form.tsx`:
 3. Destructure `flower` and, after `const state`, add:
 
 ```tsx
-  const rowRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  /** The petals or the hexagon stand in for the boxes. */
-  const away = !!flower && (state === 'success' || (state === 'busy' && !reduced));
+const rowRef = useRef<HTMLDivElement>(null);
+const reduced = useReducedMotion();
+/** The petals or the hexagon stand in for the boxes. */
+const away = !!flower && (state === 'success' || (state === 'busy' && !reduced));
 ```
 
 4. Wrap the row in `<div className="relative">…</div>`. Give the row `ref={rowRef}` and this class:
@@ -554,7 +560,9 @@ style={
 6. After the row, inside the new wrapper:
 
 ```tsx
-{flower ? <OtpFlower status={state} rowRef={rowRef} reduced={reduced} /> : null}
+{
+  flower ? <OtpFlower status={state} rowRef={rowRef} reduced={reduced} /> : null;
+}
 ```
 
 - [ ] **Step 5: Turn it on in the code step of `login.tsx`**
@@ -669,11 +677,13 @@ git commit -m "feat(web): turn the sign-in code boxes into the KadiSasa hexagon"
 ### Task 4: App code field
 
 **Files:**
+
 - Create: `apps/mobile/src/lib/otp-code.ts`, `apps/mobile/src/ui/otp-field.tsx`
 - Test: `apps/mobile/src/lib/otp-code.test.ts`
 - Modify: `apps/mobile/app/(auth)/otp.tsx`
 
 **Interfaces:**
+
 - Consumes: Task 1 module; `useColors`, `radius`, `spacing` from `src/lib/theme`; `Txt` from `src/ui/kit`.
 - Produces: `readOtp(text: string): string`; `OtpField({ value, onChange, label, status, error, announcement, locked })` with `OtpStatus = 'idle' | 'busy' | 'success' | 'error'`.
 
@@ -1095,35 +1105,35 @@ export function OtpField({
 2. State, beside `busy`:
 
 ```tsx
-  const [verified, setVerified] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const c = useColors();
+const [verified, setVerified] = useState(false);
+const [locked, setLocked] = useState(false);
+const c = useColors();
 ```
 
 3. In `complete`, replace the body of `try` so the badge shows while the session loads:
 
 ```tsx
-      const s = await proof();
-      if (!s.user.name?.trim() || s.user.name === s.user.phoneE164) return setNeedName(true);
-      setVerified(true);
-      await refresh();
-      router.replace('/events');
+const s = await proof();
+if (!s.user.name?.trim() || s.user.name === s.user.phoneE164) return setNeedName(true);
+setVerified(true);
+await refresh();
+router.replace('/events');
 ```
 
 and in `catch (e)`, after `const err` and `const reason`:
 
 ```tsx
-      setVerified(false);
-      setCode('');
-      setLocked(err.code === 'locked');
+setVerified(false);
+setCode('');
+setLocked(err.code === 'locked');
 ```
 
 4. Move the resend button's inline `onPress` function, unchanged, into `const resend = async () => { … }` above the final `return`, and add `setLocked(false);` next to its `setWait(30);`.
 5. Before the final `return`:
 
 ```tsx
-  const status = verified ? 'success' : busy ? 'busy' : error ? 'error' : 'idle';
-  const away = status === 'busy' || status === 'success';
+const status = verified ? 'success' : busy ? 'busy' : error ? 'error' : 'idle';
+const away = status === 'busy' || status === 'success';
 ```
 
 6. Replace the contents of the final `Screen` (title, sent line, `Field`, both ghost buttons, `Banner`):
@@ -1183,6 +1193,7 @@ git commit -m "feat(mobile): six-box sign-in code with the KadiSasa hexagon" -m 
 ### Task 5: Decision record and final checks
 
 **Files:**
+
 - Create: `docs/adr/065-sign-in-code-motion.md`
 - Modify: `docs/spec/ui.md` §17.13
 

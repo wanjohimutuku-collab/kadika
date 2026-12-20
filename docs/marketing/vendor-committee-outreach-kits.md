@@ -129,7 +129,7 @@
 1. **"Mimi tayari natumia Google Drive au WeTransfer."** → _"Kumbukumbu haibadilishi nakala za asili za Drive — inawapa wageni picha bora 30 za kumbukumbu kwa uzuri moja kwa moja kwenye kadi yao ya harusi."_
 2. **"Nani anaweza kupakia picha?"** → _"Mmiliki wa tukio na kamati waliopewa ruhusa pekee — siyo mtu wa nje."_
 3. **"Wateja wanaogopa utapeli wa mitandaoni."** → _"Kadi zina jina la kamati na namba yao ya simu ya kupiga kuthibitisha, na hatuombi PIN ya simu wala akaunti."_
-4. **"Wateja watajua nini kuhusu gharama?"** → _"Bei zote ziko wazi kwenye `kadisasa.com/bei` (kuanzia TZS 1,950–2,400 kwa kadi Tanzania), na 0% makato ya michango."_
+4. **"Wateja watajua nini kuhusu gharama?"** → _"Bei zote ziko wazi kwenye `kadisasa.com/bei` (kuanzia TZS 1,000–1,500 kwa kadi Tanzania), na 0% makato ya michango."_
 5. **"Kama sherehe bado miezi 4 mbele?"** → *"Wanandoa wanaweza kufungua akaunti mapema, wakaanza kujenga orodha na kuweka picha ya uchumba."`
 
 ---
@@ -157,7 +157,7 @@
 
 ### Top 5 Objections & Answers
 
-1. **"Kitchen party ina wageni wachache (50–80), inafaa?"** → _"Ndiyo! Kuna kadi za mwanzo bure kuijaribu, na bei ya 1–99 ni TZS 2,400 kwa kadi tu — unaagiza kiasi kamili unachohitaji."_
+1. **"Kitchen party ina wageni wachache (50–80), inafaa?"** → _"Ndiyo! Kuna kadi za mwanzo bure kuijaribu, na bei ya 1–99 ni TZS 1,500 kwa kadi tu — unaagiza kiasi kamili unachohitaji."_
 2. **"Kina mama wengi wanapendelea kadi ya mkono."** → _"Unachapisha PDF yenye kadi 4 kwenye A4 moja (`4-up`) au A6 kwa gharama ndogo, huku wengine wakipokea WhatsApp na SMS."_
 3. **"Tukitaka kuzuia wanaume kwenye Kitchen Party au watoto?"** → _"Kadi inaonyesha wazi idadi ya watu wanaoruhusiwa (`Mgeni ×1`), na ukumbi unascan QR getini."_
 4. **"Michango inapitia kwenu kwanza?"** → _"Hapana — kwa chaguomsingi michango inaenda moja kwa moja kwenye namba za familia/kamati bila makato ya jukwaa (0%)."_

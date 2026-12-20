@@ -760,8 +760,9 @@ export const GEO_PAGES: ContentPageDef[] = [
     slug: 'kadi-za-kidijitali-tanzania',
     slugEn: 'ecards-tanzania',
     group: 'product',
-    schema: 'Article',
-    updated: '2026-11-21',
+    schema: 'WebPage',
+    published: '2026-11-21',
+    updated: '2026-12-16',
     related: [
       'kadi-ya-harusi-mtandaoni',
       'kadi-za-mwaliko-tanzania',
@@ -774,29 +775,141 @@ export const GEO_PAGES: ContentPageDef[] = [
     ),
     sw: {
       nav: 'E-cards Tanzania',
-      title: 'Kadi za Kidijitali (E-Cards) Tanzania | Kadi Sasa',
+      title: 'E-Cards Tanzania: Kadi za Mwaliko za Kidijitali | Kadi Sasa',
       description:
-        'Mwongozo wa e-cards Tanzania: tofauti ya kadi za mialiko na NFC business cards, bei ya kadi kwa kila mgeni, RSVP, michango na skani ya QR bila mtandao.',
-      h1: 'Kadi za kidijitali (e-cards) kwa harusi na matukio Tanzania',
+        'Tengeneza e-cards Tanzania kwa harusi, send-off, birthday na hafla za kampuni. Tuma kwa WhatsApp au SMS, pokea RSVP, skani QR. Kadi 5 za kwanza bure.',
+      h1: 'E-cards Tanzania: kadi za mwaliko za kidijitali kwa harusi na matukio',
       answer:
-        'E-card Tanzania ni kadi ya mwaliko ya kidijitali inayotumwa kwa WhatsApp au SMS ikiwa na jina la mgeni, RSVP, namba fupi na QR code ya langoni. Tofauti na NFC business cards za mawasiliano ya kibiashara, event e-cards zimeundwa kwa harusi, send-off, sherehe na hafla za kampuni.',
+        'E-card ni kadi ya mwaliko ya kidijitali yenye jina la mgeni, inayotumwa kwa WhatsApp au SMS. Kwenye Kadi Sasa kila e-card ina kitufe cha kuthibitisha (RSVP), namba fupi ya kadi na QR code ya mlangoni. Unaanza na kadi 5 bure, kisha unalipia kwa kila kadi kwa shilingi.',
       sections: [
         {
-          id: 'tofauti',
-          h2: 'Aina mbili za e-cards zinazotafutwa Afrika Mashariki',
+          id: 'mifano',
+          h2: 'Mifano ya e-cards kwa kila tukio',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Hizi ni kadi halisi zinazotengenezwa na Kadi Sasa, kwa majina ya mfano. Unabadilisha muundo, rangi, maneno na picha, na kila mgeni anapata kadi yenye jina lake.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'E-card ya harusi',
+                  hosts: 'Asha & Juma',
+                  eventKind: 'harusi',
+                  dateISO: '2027-02-20T14:00:00Z',
+                  venue: 'Mwanga Hall, Kibaha',
+                  guest: 'Mwanaidi Komba',
+                  template: 'family-invite',
+                  theme: 'emerald-gold',
+                  sender: 'Familia ya Bw. na Bi. Salim',
+                  dress: 'Kijani na dhahabu',
+                  seats: 2,
+                },
+                {
+                  label: 'E-card ya send-off',
+                  hosts: 'Neema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-06T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'family-invite',
+                  theme: 'rose-sage',
+                  sender: 'Familia ya Bw. na Bi. Mushi',
+                  dress: 'Dusty rose na sage',
+                  seats: 1,
+                },
+                {
+                  label: 'E-card ya kitchen party',
+                  hosts: 'Rehema',
+                  eventKind: 'kitchen-party',
+                  dateISO: '2027-03-13T12:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'floral-corner',
+                  theme: 'terracotta',
+                },
+                {
+                  label: 'E-card ya nikah',
+                  hosts: 'Zainab & Salim',
+                  eventKind: 'nikah',
+                  dateISO: '2027-04-03T10:00:00Z',
+                  venue: 'Forodhani Hall, Zanzibar',
+                  guest: 'Khadija Ali',
+                  template: 'mandala-arch',
+                  theme: 'emerald-gold',
+                },
+                {
+                  label: 'E-card ya birthday',
+                  hosts: 'Neema',
+                  eventKind: 'kuzaliwa',
+                  dateISO: '2027-04-17T15:00:00Z',
+                  venue: 'Capri Point, Mwanza',
+                  guest: 'Grace Mollel',
+                  template: 'modern',
+                  theme: 'terracotta',
+                },
+                {
+                  label: 'E-card ya kampuni',
+                  hosts: 'Serengeti Tech Summit',
+                  eventKind: 'biashara',
+                  dateISO: '2027-05-14T06:00:00Z',
+                  venue: 'Jakaya Kikwete Centre, Dodoma',
+                  guest: 'Daniel Massawe',
+                  template: 'classic',
+                  theme: 'navy-silver',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'bei',
+          h2: 'Bei ya e-cards Tanzania',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Unalipia kwa kila kadi, na bei inashuka unaponunua kadi nyingi kwa pamoja. Kila kadi inalipiwa mara moja inapotengenezwa; kuituma tena ni bure.',
+            },
+            { t: 'pricing' },
+          ],
+        },
+        {
+          id: 'hatua',
+          h2: 'Jinsi ya kutengeneza na kutuma e-card',
+          blocks: [
+            {
+              t: 'ol',
+              items: [
+                'Fungua tukio: andika majina, tarehe, ukumbi na aina ya sherehe.',
+                'Chagua muundo: weka rangi, maneno na picha yako.',
+                'Ongeza wageni: andika majina au pakia orodha ya wageni na namba zao za simu.',
+                'Tuma: kila mgeni anapata kadi yake kwa WhatsApp au SMS, au unachapisha PDF.',
+                'Fuatilia: ona nani amethibitisha, kisha skani QR mlangoni siku ya tukio.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'yaliyomo',
+          h2: 'Kila e-card inakuja na nini',
           blocks: [
             {
               t: 'ul',
               items: [
-                'Kadi za mialiko ya matukio (Event & Wedding E-Cards): hutumwa kwa wageni wa harusi, send-off, kitchen party, mahafali au mikutano kupitia WhatsApp, SMS au PDF yenye QR code.',
-                'Kadi za biashara za NFC (Digital Business Cards): kadi za kugusa simu kwa ajili ya kubadilishana namba za mawasiliano ya kazi.',
+                'Jina la mgeni na idadi ya watu walioalikwa.',
+                'Kitufe cha kuthibitisha kuhudhuria (RSVP) bila kufungua akaunti wala kupakua programu.',
+                'QR code ya mgeni mmoja na namba fupi ya kadi kwa simu za kawaida.',
+                'Vikumbusho kwa WhatsApp au SMS.',
+                'Rekodi ya ahadi na michango. Wageni hulipa wenye sherehe moja kwa moja; Kadi Sasa haikati asilimia.',
+                'Lango la Android linaloskani kadi hata mtandao ukikatika.',
               ],
             },
           ],
         },
         {
           id: 'ulinganisho',
-          h2: 'E-card yenye QR vs picha ya WhatsApp vs kadi ya karatasi',
+          h2: 'E-card yenye QR, picha ya WhatsApp au kadi ya karatasi?',
           blocks: [
             {
               t: 'table',
@@ -837,52 +950,226 @@ export const GEO_PAGES: ContentPageDef[] = [
           ],
         },
         {
-          id: 'afrika-mashariki',
-          h2: 'Huduma kwa Tanzania, Kenya na Uganda',
+          id: 'matukio',
+          h2: 'E-cards kwa aina ya tukio',
+          blocks: [
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-harusi-mtandaoni',
+                  label: 'E-card ya harusi',
+                  text: 'kadi, majibu na michango ya harusi sehemu moja',
+                },
+                {
+                  slug: 'kadi-ya-send-off',
+                  label: 'E-card ya send-off',
+                  text: 'mwaliko wa familia ya bibi harusi',
+                },
+                {
+                  slug: 'kadi-ya-kitchen-party',
+                  label: 'E-card ya kitchen party',
+                  text: 'rangi ya siku, zawadi na idadi ya wageni',
+                },
+                {
+                  slug: 'kadi-ya-nikah-na-walima',
+                  label: 'E-card ya nikah na walima',
+                  text: 'maneno na mpangilio unaofaa',
+                },
+                {
+                  slug: 'kadi-ya-kuzaliwa',
+                  label: 'E-card ya birthday',
+                  text: 'mwaliko wa haraka kwa familia na marafiki',
+                },
+                {
+                  slug: 'kadi-ya-mahafali',
+                  label: 'E-card ya mahafali',
+                  text: 'mwaliko wa mahafali na sherehe ya nyumbani',
+                },
+                {
+                  slug: 'kadi-za-mwaliko-biashara',
+                  label: 'E-card ya kampuni',
+                  text: 'mikutano, uzinduzi na hafla za ofisi',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'tofauti',
+          h2: 'E-card ya mwaliko si business card ya NFC',
           blocks: [
             {
               t: 'p',
-              text: 'Kadi Sasa iko kwenye majaribio nchini Tanzania (Dar es Salaam, Arusha, Mwanza, Dodoma, Zanzibar) kwa TZS, huku msaada wa Kenya (KES, M-Pesa) na Uganda (UGX, Kwanjula na Kuhingira) ukipangwa.',
+              text: 'Baadhi ya watu hutafuta “e-card” wakimaanisha business card ya kidijitali, yaani kadi ya NFC ya kubadilishana mawasiliano ya kazi. Kadi Sasa haitengenezi hizo. Tunatengeneza e-cards za mwaliko wa matukio, kwa Kiswahili na Kiingereza.',
             },
           ],
         },
       ],
       faq: [
         {
-          q: 'Bei ya e-cards za harusi Tanzania ni kiasi gani?',
-          a: 'Wakati wa majaribio huduma ya Kadi Sasa ni bure. Mfumo wa bei ni kwa kila kadi (kuanzia takriban TZS 1,950 hadi TZS 2,400 kulingana na idadi) badala ya kulipia kifurushi kikubwa kisichotumika chote, na michango ya wageni haina makato.',
+          q: 'E-card moja inagharimu kiasi gani Tanzania?',
+          a: 'Kwenye Kadi Sasa kadi 5 za kwanza ni bure. Baada ya hapo ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499) au TZS 1,000 (500+), na kila kadi ina vikumbusho 4.',
+        },
+        {
+          q: 'Nawezaje kutengeneza e-card bure?',
+          a: 'Fungua akaunti, andika tukio lako na uchague muundo. Kila tukio lina kadi 5 bure, kwa hiyo unaweza kutuma kadi halisi kwa kamati kabla ya kulipa.',
+        },
+        {
+          q: 'Je, mgeni anahitaji programu ili kufungua e-card?',
+          a: 'Hapana. Mgeni anafungua kiungo kwenye simu yake na kuthibitisha hapo hapo. Hahitaji akaunti, programu wala neno la siri.',
+        },
+        {
+          q: 'Mgeni asiye na smartphone anapataje kadi?',
+          a: 'Anapokea SMS yenye namba fupi ya kadi, au unamchapishia kadi ya PDF yenye QR. Zote zinakubalika mlangoni.',
+        },
+        {
+          q: 'Je, mtu anaweza kuforward e-card na kuingia?',
+          a: 'Kila QR inaingiza mara moja. Ikiskaniwa tena, lango linaonyesha kuwa kadi hiyo imeshatumika na saa iliyotumika.',
         },
         {
           q: 'Je, Kadi Sasa ni kwa harusi tu?',
-          a: 'Hapana. Inafaa kwa harusi, send-off, kitchen party, nikah, mahafali, siku za kuzaliwa na hafla za biashara au taasisi.',
+          a: 'Hapana. Inafaa pia kwa send-off, kitchen party, nikah, mahafali, birthday, matukio ya kanisa na hafla za kampuni.',
         },
       ],
     },
     en: {
-      nav: 'E-cards Tanzania',
-      title: 'E-Cards Tanzania: Digital Invitation Cards & Pricing | Kadi Sasa',
+      nav: 'E-cards in Tanzania',
+      title: 'E-Cards in Tanzania: Digital Invitation Cards | Kadi Sasa',
       description:
-        'Complete guide to e-cards in Tanzania: event e-cards vs NFC business cards, WhatsApp and SMS QR invitations, per-card pricing in TZS, and East Africa coverage.',
+        'Create e-cards in Tanzania for weddings, send-offs, birthdays and company events. Send by WhatsApp or SMS, track RSVPs, scan QR codes. First 5 cards free.',
       h1: 'E-cards in Tanzania: digital invitation cards for weddings and events',
       answer:
-        'An event e-card in Tanzania is a personalised digital invitation sent via WhatsApp or SMS with guest RSVP, a short card number and a QR code for door check-in. Unlike NFC business cards for networking, event e-cards are built for weddings, send-offs, graduations and corporate events.',
+        'An e-card is a digital invitation card with the guest’s own name, sent by WhatsApp or SMS. On Kadi Sasa every e-card has an RSVP button, a short card number and a QR code for the door. You start with 5 free cards, then pay per card in Tanzanian shillings.',
       sections: [
         {
-          id: 'tofauti',
-          h2: 'Event e-cards vs NFC digital business cards',
+          id: 'mifano',
+          h2: 'E-card designs for every event',
+          blocks: [
+            {
+              t: 'p',
+              text: 'These are real cards drawn by Kadi Sasa, using sample names. You change the design, colours, wording and photo, and every guest gets a card in their own name.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Wedding e-card',
+                  hosts: 'Asha & Juma',
+                  eventKind: 'harusi',
+                  dateISO: '2027-02-20T14:00:00Z',
+                  venue: 'Mwanga Hall, Kibaha',
+                  guest: 'Mwanaidi Komba',
+                  template: 'family-invite',
+                  theme: 'emerald-gold',
+                  sender: 'The Salim family',
+                  dress: 'Green and gold',
+                  seats: 2,
+                },
+                {
+                  label: 'Send-off e-card',
+                  hosts: 'Neema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-06T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'family-invite',
+                  theme: 'rose-sage',
+                  sender: 'The Mushi family',
+                  dress: 'Dusty rose and sage',
+                  seats: 1,
+                },
+                {
+                  label: 'Kitchen party e-card',
+                  hosts: 'Rehema',
+                  eventKind: 'kitchen-party',
+                  dateISO: '2027-03-13T12:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'floral-corner',
+                  theme: 'terracotta',
+                },
+                {
+                  label: 'Nikah e-card',
+                  hosts: 'Zainab & Salim',
+                  eventKind: 'nikah',
+                  dateISO: '2027-04-03T10:00:00Z',
+                  venue: 'Forodhani Hall, Zanzibar',
+                  guest: 'Khadija Ali',
+                  template: 'mandala-arch',
+                  theme: 'emerald-gold',
+                },
+                {
+                  label: 'Birthday e-card',
+                  hosts: 'Neema',
+                  eventKind: 'kuzaliwa',
+                  dateISO: '2027-04-17T15:00:00Z',
+                  venue: 'Capri Point, Mwanza',
+                  guest: 'Grace Mollel',
+                  template: 'modern',
+                  theme: 'terracotta',
+                },
+                {
+                  label: 'Corporate event e-card',
+                  hosts: 'Serengeti Tech Summit',
+                  eventKind: 'biashara',
+                  dateISO: '2027-05-14T06:00:00Z',
+                  venue: 'Jakaya Kikwete Centre, Dodoma',
+                  guest: 'Daniel Massawe',
+                  template: 'classic',
+                  theme: 'navy-silver',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'bei',
+          h2: 'E-card prices in Tanzania',
+          blocks: [
+            {
+              t: 'p',
+              text: 'You pay per card, and the price drops when you buy more cards in one order. A card is charged once, when it is first made. Sending it again is free.',
+            },
+            { t: 'pricing' },
+          ],
+        },
+        {
+          id: 'hatua',
+          h2: 'How to make and send an e-card',
+          blocks: [
+            {
+              t: 'ol',
+              items: [
+                'Create the event: enter the names, date, venue and type of celebration.',
+                'Choose a design: set your colours, wording and photo.',
+                'Add your guests: type the names or import a list with phone numbers.',
+                'Send: each guest gets their own card by WhatsApp or SMS, or you print the PDF.',
+                'Follow up: see who has confirmed, then scan QR codes at the door on the day.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'yaliyomo',
+          h2: 'What every e-card includes',
           blocks: [
             {
               t: 'ul',
               items: [
-                'Event & Wedding E-Cards: personalised invitation links or QR passes sent to guests for weddings, send-offs, kitchen parties, Kwanjula and corporate conferences.',
-                'NFC Digital Business Cards: tap-to-share contact cards used by sales teams and professionals to exchange phone numbers and LinkedIn profiles.',
+                'The guest’s name and the number of people invited.',
+                'An RSVP button that needs no account and no app.',
+                'A QR code for that guest only, and a short card number for basic phones.',
+                'Reminders by WhatsApp or SMS.',
+                'A record of pledges and contributions (michango). Guests pay the hosts directly and Kadi Sasa takes no percentage.',
+                'An Android gate app that keeps scanning when the network drops.',
               ],
             },
           ],
         },
         {
           id: 'ulinganisho',
-          h2: 'QR e-card platform vs plain WhatsApp image vs paper cards',
+          h2: 'QR e-card, WhatsApp image or paper card?',
           blocks: [
             {
               t: 'table',
@@ -918,24 +1205,86 @@ export const GEO_PAGES: ContentPageDef[] = [
           ],
         },
         {
-          id: 'afrika-mashariki',
-          h2: 'Coverage across Tanzania, Kenya and Uganda',
+          id: 'matukio',
+          h2: 'E-cards by type of event',
+          blocks: [
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-harusi-mtandaoni',
+                  label: 'Wedding e-cards',
+                  text: 'cards, replies and contributions in one place',
+                },
+                {
+                  slug: 'kadi-ya-send-off',
+                  label: 'Send-off e-cards',
+                  text: 'the bride’s family celebration',
+                },
+                {
+                  slug: 'kadi-ya-kitchen-party',
+                  label: 'Kitchen party e-cards',
+                  text: 'dress colour, gifts and guest numbers',
+                },
+                {
+                  slug: 'kadi-ya-nikah-na-walima',
+                  label: 'Nikah and walima e-cards',
+                  text: 'wording and layout that suit the occasion',
+                },
+                {
+                  slug: 'kadi-ya-kuzaliwa',
+                  label: 'Birthday e-cards',
+                  text: 'a quick invitation for family and friends',
+                },
+                {
+                  slug: 'kadi-ya-mahafali',
+                  label: 'Graduation e-cards',
+                  text: 'the ceremony and the party at home',
+                },
+                {
+                  slug: 'kadi-za-mwaliko-biashara',
+                  label: 'Corporate e-cards',
+                  text: 'conferences, launches and office events',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'tofauti',
+          h2: 'Event e-cards are not NFC business cards',
           blocks: [
             {
               t: 'p',
-              text: 'Kadi Sasa is live in pilot across Tanzania (Dar es Salaam, Arusha, Mwanza, Dodoma and Zanzibar) in TZS. Support for Kenya (KES, Nairobi/Mombasa, harambee & ruracio) and Uganda (UGX, Kampala, Kwanjula & Kuhingira) is planned, with free committee guides live today.',
+              text: 'Some people search for “e-cards” or “electronic cards” and mean a digital business card: an NFC card that shares work contacts with a tap. Kadi Sasa does not make those. We make e-cards that invite guests to events, in Swahili and English.',
             },
           ],
         },
       ],
       faq: [
         {
-          q: 'How much do digital wedding e-cards cost in Tanzania?',
-          a: 'Kadi Sasa is free during the Tanzania pilot. When billing opens, pricing is pay-per-card (scaling down with guest count from TZS 2,400 to TZS 1,950 per card) with 0% commission on guest michango.',
+          q: 'How much does an e-card cost in Tanzania?',
+          a: 'On Kadi Sasa the first 5 cards are free. After that a card costs TZS 1,500 (1–99 cards), TZS 1,200 (100–499) or TZS 1,000 (500+), with 4 reminders included per card.',
         },
         {
-          q: 'Can we use e-cards for corporate events and graduations, not just weddings?',
-          a: 'Yes. Organisers use Kadi Sasa for corporate galas, conferences, church events, graduations, birthdays, send-offs and nikah ceremonies.',
+          q: 'How can I make a free e-card?',
+          a: 'Open an account, enter your event and pick a design. Every event has 5 free cards, so you can send real cards to your committee before paying.',
+        },
+        {
+          q: 'Do guests need an app to open an e-card?',
+          a: 'No. The guest opens a link on their phone and confirms there. They need no account, app or password.',
+        },
+        {
+          q: 'How does a guest without a smartphone get a card?',
+          a: 'They receive an SMS with a short card number, or you print a PDF card with a QR code for them. Both are accepted at the door.',
+        },
+        {
+          q: 'Can someone forward an e-card and get in?',
+          a: 'Each QR code admits once. If it is scanned again, the gate shows that the card was already used and at what time.',
+        },
+        {
+          q: 'Are e-cards only for weddings?',
+          a: 'No. They also suit send-offs, kitchen parties, nikah ceremonies, graduations, birthdays, church events and company events.',
         },
       ],
     },

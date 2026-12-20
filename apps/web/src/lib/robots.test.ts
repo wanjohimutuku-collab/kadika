@@ -67,6 +67,13 @@ describe('robots.txt', () => {
     }
   });
 
+  it('lets crawlers fetch sample cards but never a guest card image', () => {
+    const rules = rulesFor('Googlebot');
+    expect(allowed(rules, '/api/card-image?preview=1&template=classic')).toBe(true);
+    expect(allowed(rules, '/api/card-image?token=abc')).toBe(false);
+    expect(allowed(rules, '/api/card-image?code=KH-4826')).toBe(false);
+  });
+
   it.each([
     '/app',
     '/app/events',

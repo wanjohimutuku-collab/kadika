@@ -184,6 +184,8 @@ function BuyCards({ b, onBuy }: { b: EventBillingView; onBuy: (i: BuyItem) => vo
   const each = priceFor(b.cardTiers, n);
   const total = n * each;
   const tiers = b.cardTiers;
+  // Just under a cheaper tier, the bigger order costs less in total: say so before they pay more.
+  const better = tiers.find((x) => n > 0 && x.minCards > n && x.minCards * x.price < total);
   return (
     <Card title={t('buyCardsTitle')} titleId="bill-cards">
       <p className="mb-4 text-muted">{t('buyCardsIntro', { per: b.messagesPerCard })}</p>
@@ -258,6 +260,24 @@ function BuyCards({ b, onBuy }: { b: EventBillingView; onBuy: (i: BuyItem) => vo
           {t('buy')}
         </Button>
       </div>
+      {better ? (
+        <Banner tone="info" className="mt-4">
+          <span data-testid="better-tier">
+            {t('betterTier', {
+              n: formatNumber(better.minCards),
+              total: formatMoney(better.minCards * better.price, b.currency),
+              save: formatMoney(total - better.minCards * better.price, b.currency),
+            })}
+          </span>{' '}
+          <button
+            type="button"
+            className="min-h-11 font-semibold underline underline-offset-4"
+            onClick={() => setRaw(String(better.minCards))}
+          >
+            {t('betterTierAction', { n: formatNumber(better.minCards) })}
+          </button>
+        </Banner>
+      ) : null}
     </Card>
   );
 }

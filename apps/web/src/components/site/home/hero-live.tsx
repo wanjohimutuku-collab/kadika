@@ -119,7 +119,7 @@ export function HeroLive(props: HeroLiveProps) {
     coverGradient: THEME_GRADIENTS[themeId],
     guestName: view.guest?.displayName ?? 'Guest',
     shortCode: view.guest?.shortCode ?? 'KH-4826',
-    template: 'classic',
+    template: eventType === 'biashara' ? 'classic' : 'family-invite',
     seats: eventType === 'biashara' ? 1 : 2,
     locale: props.locale,
   });

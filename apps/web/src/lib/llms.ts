@@ -147,6 +147,17 @@ function blockMd(b: Block): string {
       return b.items.map((i, n) => `${n + 1}. ${i}`).join('\n');
     case 'note':
       return `> ${b.text}`;
+    case 'cards':
+      return b.items.map((i) => `- ${i.label}`).join('\n');
+    case 'pricing':
+      return pricingMarkdownTable().split('\n').slice(2).join('\n');
+    case 'links':
+      return b.items
+        .map((i) => {
+          const p = getPage(i.slug, 'tz');
+          return `- ${p ? `[${i.label}](${enUrl(p)})` : i.label}: ${i.text}`;
+        })
+        .join('\n');
     case 'table':
       return [
         `| ${b.head.join(' | ')} |`,

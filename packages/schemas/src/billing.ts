@@ -55,22 +55,22 @@ export interface PricingCatalog {
 export const CARD_DELIVERY_KINDS = ['invite', 'fallback', 'test'] as const;
 
 /**
- * Starting prices (ADR 042), from the business: under 100 cards TZS 2,400 each, 100 to 499 TZS 2,200,
- * 500 and more TZS 1,950, each with 4 reminder credits. KES prices, the free allowance and the credit
+ * Starting prices (ADR 042), from the business: under 100 cards TZS 1,500 each, 100 to 499 TZS 1,200,
+ * 500 and more TZS 1,000, each with 4 reminder credits. KES prices, the free allowance and the credit
  * packs are assumptions until confirmed (Kenya is not open yet).
  */
 export const DEFAULT_PRICING: PricingCatalog = {
   enforced: false,
-  free: { cards: 5, messages: 40 },
+  free: { cards: 5, messages: 20 },
   messagesPerCard: 4,
   cardTiers: [
-    { minCards: 1, price: { TZS: 2_400, KES: 120 } },
-    { minCards: 100, price: { TZS: 2_200, KES: 110 } },
-    { minCards: 500, price: { TZS: 1_950, KES: 100 } },
+    { minCards: 1, price: { TZS: 1_500, KES: 120 } },
+    { minCards: 100, price: { TZS: 1_200, KES: 110 } },
+    { minCards: 500, price: { TZS: 1_000, KES: 100 } },
   ],
   packs: [
-    { key: 'credits100', messages: 100, price: { TZS: 3_000, KES: 150 } },
-    { key: 'credits500', messages: 500, price: { TZS: 14_000, KES: 700 } },
+    { key: 'credits100', messages: 100, price: { TZS: 5_000, KES: 250 } },
+    { key: 'credits500', messages: 500, price: { TZS: 20_000, KES: 1_000 } },
   ],
 };
 

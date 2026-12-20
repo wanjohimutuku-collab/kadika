@@ -23,6 +23,7 @@ export const cardKindSchema = z.enum(CARD_KINDS);
  */
 export const CARD_TEMPLATES = [
   'classic',
+  'family-invite',
   'modern',
   'script',
   'botanical',
@@ -44,6 +45,7 @@ export const cardTemplateOf = (
     : 'classic';
 /** Templates that print the organiser's custom `design` text. */
 export const TEXT_TEMPLATES: readonly CardTemplate[] = [
+  'family-invite',
   'script',
   'botanical',
   'floral-corner',

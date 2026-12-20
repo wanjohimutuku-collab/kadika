@@ -55,3 +55,16 @@ they buy, and each card carries reminder messages (open decision 5 in CLAUDE.md 
 - Two sends running at the same moment can each see the same remaining credit and together exceed it by
   up to one send's size. Acceptable for v1; a row lock on the event would close it.
 - The mobile app has no buying screen yet: owners buy from the web console, and the app shows the 402.
+
+## Addendum (2026-12-16): launch prices
+
+- New prices: **1–99 cards TZS 1,500, 100–499 TZS 1,200, 500 and more TZS 1,000**, still with 4 reminder
+  credits per card. Reminder packs: TZS 5,000 (100) and TZS 20,000 (500). Free: 5 cards, 20 credits.
+- Why: few paid orders so far, and Tanzanian e-card services publish TZS 1,000–1,500 per card for their entry
+  packages (Twins 1,000, AJ Events 1,000, RedPoint 1,500, EzyCard 1,500; checked 2026-12-16). Ours were
+  2,400 / 2,200 / 1,950.
+- Orders already placed keep their price (decision 5). KES card prices are unchanged.
+- The order page points out when the next tier costs less in total (81–99 and 417–499 cards).
+- The saved row in `/ops/billing` overrides the defaults in code, so production changes only when staff
+  save the new prices there. Save them before releasing copy that quotes them.
+- Review after the first 10 paid events, against real SMS and WhatsApp cost per card.

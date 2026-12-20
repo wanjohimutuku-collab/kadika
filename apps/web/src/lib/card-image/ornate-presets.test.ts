@@ -3,6 +3,7 @@ import { resolvePalette } from '@harusi/ui-tokens/palette';
 import { ornateStudioPreset, type OrnatePresetId } from './ornate-presets';
 
 const PRESETS: OrnatePresetId[] = [
+  'familyInvite',
   'floralCorner',
   'wildflowerArch',
   'mandalaArch',

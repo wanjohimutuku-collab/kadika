@@ -1,10 +1,14 @@
 import { SiteLink as Link } from '@/components/site/site-link';
 import type { Locale } from '@harusi/i18n';
+import { sortedTiers, type PricingCatalog } from '@harusi/schemas/billing';
 import { DEFAULT_BRANDING } from '@harusi/schemas/branding';
 import { ArrowUpRight } from 'lucide-react';
 import { FaqList, PillLink } from '@/components/site/blocks';
 import { cn } from '@/lib/cn';
-import { formatDate } from '@/lib/format';
+import { cardImageUrl } from '@/lib/card-canvas';
+import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH } from '@/lib/card-image/size';
+import { THEME_GRADIENTS } from '@/lib/demo-card';
+import { formatDate, formatMoney, formatNumber } from '@/lib/format';
 import {
   ORG_ID,
   SITE_URL,
@@ -12,9 +16,10 @@ import {
   localeUrl,
   ogImages,
   organizationNode,
+  pricingOffersNode,
 } from '@/lib/seo';
 import { ALL_PAGES, getPage, marketOf, pagePath, resolveRelated, textOf } from '@/content';
-import type { Block, ContentPageDef } from '@/content/types';
+import type { Block, ContentPageDef, SampleCard } from '@/content/types';
 
 const UI = {
   sw: {
@@ -27,6 +32,12 @@ const UI = {
     cta: 'Anza bure',
     ctaBody: 'Anza na kadi 5 za kwanza bure.',
     ctaCard: 'Nina namba ya kadi',
+    tryDemo: 'Jaribu kadi ya mfano',
+    priceHead: ['Idadi ya kadi', 'Bei kwa kadi', 'Mfano'],
+    priceFirst: 'Kadi za kwanza',
+    priceFree: 'bure',
+    priceLink: 'Angalia bei zote',
+    cards: 'kadi',
     kenya: 'Kenya',
     uganda: 'Uganda',
     ctaKe: 'Unataka huduma hii Kenya? Tuambie.',
@@ -51,6 +62,12 @@ const UI = {
     cta: 'Start free',
     ctaBody: 'Start with 5 free cards.',
     ctaCard: 'I have a card number',
+    tryDemo: 'Try a demo card',
+    priceHead: ['Cards', 'Price per card', 'Example'],
+    priceFirst: 'First',
+    priceFree: 'free',
+    priceLink: 'See full pricing',
+    cards: 'cards',
     kenya: 'Kenya',
     uganda: 'Uganda',
     ctaKe: 'Want this in Kenya? Tell us.',
@@ -67,7 +84,88 @@ const UI = {
   },
 } as const;
 
-function Blocks({ blocks }: { blocks: Block[] }) {
+function SampleCards({ items, locale }: { items: SampleCard[]; locale: Locale }) {
+  return (
+    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      {items.map((c) => {
+        const [partnerA = c.hosts, partnerB = ''] = c.hosts.split(' & ');
+        return (
+          <li key={c.label}>
+            <figure className="flex flex-col gap-2">
+              <img
+                src={cardImageUrl({
+                  coupleNames: c.hosts,
+                  partnerA,
+                  partnerB,
+                  eventKind: c.eventKind,
+                  dateStart: c.dateISO,
+                  venueName: c.venue,
+                  themeId: c.theme,
+                  coverGradient: THEME_GRADIENTS[c.theme],
+                  guestName: c.guest,
+                  shortCode: 'KH-4826',
+                  template: c.template,
+                  senderName: c.sender,
+                  dressCode: c.dress,
+                  seats: c.seats,
+                  locale,
+                })}
+                alt={`${c.label}: ${c.hosts}, ${c.venue}`}
+                width={CARD_IMAGE_WIDTH}
+                height={CARD_IMAGE_HEIGHT}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full rounded-xl border border-[#e3e8ee] shadow-xs"
+              />
+              <figcaption className="text-sm font-medium text-[#0a2640]">{c.label}</figcaption>
+            </figure>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The live per-card tiers as an ordinary table block, plus a link to the full price page. */
+function PriceTable({ catalog, locale }: { catalog: PricingCatalog; locale: Locale }) {
+  const ui = UI[locale];
+  const tiers = sortedTiers(catalog.cardTiers);
+  const rows = [
+    [`${ui.priceFirst} ${formatNumber(catalog.free.cards)}`, ui.priceFree, formatMoney(0, 'TZS')],
+    ...tiers.map((x, i) => {
+      const next = tiers[i + 1]?.minCards;
+      const n = next ? Math.max(x.minCards, 50) : x.minCards;
+      return [
+        next
+          ? `${formatNumber(x.minCards)}–${formatNumber(next - 1)}`
+          : `${formatNumber(x.minCards)}+`,
+        formatMoney(x.price.TZS, 'TZS'),
+        `${formatNumber(n)} ${ui.cards} = ${formatMoney(n * x.price.TZS, 'TZS')}`,
+      ];
+    }),
+  ];
+  return (
+    <>
+      <Blocks blocks={[{ t: 'table', head: [...ui.priceHead], rows }]} locale={locale} />
+      <Link
+        href={localeUrl('/bei', locale)}
+        className="inline-flex min-h-11 w-fit items-center font-semibold text-[#5469d4] underline underline-offset-4"
+      >
+        {ui.priceLink}
+      </Link>
+    </>
+  );
+}
+
+function Blocks({
+  blocks,
+  locale,
+  catalog,
+}: {
+  blocks: Block[];
+  locale: Locale;
+  catalog?: PricingCatalog;
+}) {
   return (
     <>
       {blocks.map((b, i) => {
@@ -114,6 +212,30 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               >
                 {b.text}
               </blockquote>
+            );
+          case 'cards':
+            return <SampleCards key={i} items={b.items} locale={locale} />;
+          case 'pricing':
+            return catalog ? <PriceTable key={i} catalog={catalog} locale={locale} /> : null;
+          case 'links':
+            return (
+              <ul key={i} className="list-disc space-y-2 pl-6 leading-[1.7] text-[#494d59]">
+                {b.items.map((x) => {
+                  const target = getPage(x.slug);
+                  if (!target) return null;
+                  return (
+                    <li key={x.slug}>
+                      <Link
+                        href={localeUrl(pagePath(target, locale), locale)}
+                        className="font-semibold text-[#5469d4] underline underline-offset-4"
+                      >
+                        {x.label}
+                      </Link>
+                      : {x.text}
+                    </li>
+                  );
+                })}
+              </ul>
             );
           case 'table':
             return (
@@ -168,7 +290,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-function jsonLd(page: ContentPageDef, locale: Locale) {
+function jsonLd(page: ContentPageDef, locale: Locale, catalog?: PricingCatalog) {
   const t = textOf(page, locale);
   const path = pagePath(page, locale);
   const market = marketOf(page);
@@ -209,6 +331,7 @@ function jsonLd(page: ContentPageDef, locale: Locale) {
             provider: org,
             areaServed: market === 'ke' ? 'KE' : 'TZ',
             availableLanguage: market === 'tz' ? ['sw', 'en'] : ['en', 'sw'],
+            ...(catalog?.enforced ? { offers: pricingOffersNode(catalog, 'TZS', locale) } : {}),
           },
         ]
       : []),
@@ -271,7 +394,15 @@ function jsonLd(page: ContentPageDef, locale: Locale) {
 }
 
 /** Server-rendered content page: answer-first, sectioned, with FAQ and structured data. */
-export function ContentPage({ page, locale }: { page: ContentPageDef; locale: Locale }) {
+export function ContentPage({
+  page,
+  locale,
+  catalog,
+}: {
+  page: ContentPageDef;
+  locale: Locale;
+  catalog?: PricingCatalog;
+}) {
   const t = textOf(page, locale);
   const ui = UI[locale];
   const market = marketOf(page);
@@ -305,7 +436,7 @@ export function ContentPage({ page, locale }: { page: ContentPageDef; locale: Lo
         type="application/ld+json"
         // Static, server-built object; `<` is escaped so the JSON cannot close the tag.
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd(page, locale)).replace(/</g, '\\u003c'),
+          __html: JSON.stringify(jsonLd(page, locale, catalog)).replace(/</g, '\\u003c'),
         }}
       />
       <header className="relative overflow-hidden border-b border-[#e3e8ee] bg-white">
@@ -366,6 +497,14 @@ export function ContentPage({ page, locale }: { page: ContentPageDef; locale: Lo
             </p>
             <p className="text-lg leading-relaxed text-[#0a2640] md:text-xl">{t.answer}</p>
           </section>
+          {page.group === 'product' && market === 'tz' ? (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <PillLink href="/login">{ui.cta}</PillLink>
+              <PillLink href={localeUrl('/jaribu', locale)} kind="secondary">
+                {ui.tryDemo}
+              </PillLink>
+            </div>
+          ) : null}
         </div>
       </header>
 
@@ -417,7 +556,7 @@ export function ContentPage({ page, locale }: { page: ContentPageDef; locale: Lo
               <h2 className="text-[26px] leading-[1.15] font-bold tracking-[-0.02em] text-[#0a2640] md:text-[32px]">
                 {s.h2}
               </h2>
-              <Blocks blocks={s.blocks} />
+              <Blocks blocks={s.blocks} locale={locale} catalog={catalog} />
             </section>
           ))}
           {t.faq?.length ? (

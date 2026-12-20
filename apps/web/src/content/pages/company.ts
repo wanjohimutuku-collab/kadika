@@ -35,7 +35,7 @@ export const COMPANY_PAGES: ContentPageDef[] = [
         },
         {
           q: 'Gharama ni kiasi gani?',
-          a: 'Wakati wa majaribio ni bure. Gharama za SMS zinaonyeshwa kabla ya kutuma, na bei za baadaye zitatangazwa kabla ya kuanza kutozwa.',
+          a: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499) au TZS 1,000 (500+), na kila kadi ina vikumbusho 4.',
         },
         {
           q: 'Je, wageni wanahitaji akaunti au programu?',
@@ -107,7 +107,7 @@ export const COMPANY_PAGES: ContentPageDef[] = [
         },
         {
           q: 'How much does it cost?',
-          a: 'It is free during the pilot. SMS costs are shown before you send, and future prices will be published before charging starts.',
+          a: 'Every event starts with 5 free cards. After that a card costs TZS 1,500 (1–99), TZS 1,200 (100–499) or TZS 1,000 (500+), with 4 reminders included per card.',
         },
         {
           q: 'Do guests need an account or an app?',
@@ -236,7 +236,7 @@ export const COMPANY_PAGES: ContentPageDef[] = [
         },
         {
           q: 'Inagharimu kiasi gani kuanza?',
-          a: 'Unaanza bure na kadi 5 za mwanzo Tanzania, kisha unalipia vifurushi vya uwazi vya TZS 2,400 (1–99), TZS 2,200 (100–499) au TZS 1,950 (500+) kwa kadi. Kenya iko kwenye majaribio ya bure.',
+          a: 'Unaanza bure na kadi 5 za mwanzo Tanzania, kisha unalipia vifurushi vya uwazi vya TZS 1,500 (1–99), TZS 1,200 (100–499) au TZS 1,000 (500+) kwa kadi. Kenya iko kwenye majaribio ya bure.',
         },
       ],
     },
@@ -309,7 +309,7 @@ export const COMPANY_PAGES: ContentPageDef[] = [
         },
         {
           q: 'How much does it cost to get started?',
-          a: 'In Tanzania you start with 5 free cards, followed by transparent TZS tiers (TZS 2,400 for 1–99, TZS 2,200 for 100–499, and TZS 1,950 for 500+ per card). Kenya is currently in free early pilot testing.',
+          a: 'In Tanzania you start with 5 free cards, followed by transparent TZS tiers (TZS 1,500 for 1–99, TZS 1,200 for 100–499, and TZS 1,000 for 500+ per card). Kenya is currently in free early pilot testing.',
         },
       ],
     },

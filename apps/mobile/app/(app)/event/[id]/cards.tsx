@@ -50,6 +50,11 @@ const blobToBase64 = (b: Blob): Promise<string> =>
 
 const TEMPLATE_INFO: { id: CardTemplate; labelKey: string; hintKey: string }[] = [
   { id: 'classic', labelKey: 'cards.templateClassic', hintKey: 'cards.templateClassicHint' },
+  {
+    id: 'family-invite',
+    labelKey: 'cards.templateFamilyInvite',
+    hintKey: 'cards.templateFamilyInviteHint',
+  },
   { id: 'modern', labelKey: 'cards.templateModern', hintKey: 'cards.templateModernHint' },
   { id: 'script', labelKey: 'cards.templateScript', hintKey: 'cards.templateScriptHint' },
   { id: 'botanical', labelKey: 'cards.templateBotanical', hintKey: 'cards.templateBotanicalHint' },

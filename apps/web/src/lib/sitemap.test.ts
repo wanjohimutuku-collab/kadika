@@ -37,11 +37,12 @@ describe('sitemaps', () => {
     }
   });
 
-  it('indexes one child sitemap per edition with latest 2026-11-26 lastmod dates', () => {
+  it('indexes one child sitemap per edition with its latest lastmod date', () => {
     const xml = renderIndex();
-    for (const e of ['sw', 'en', 'ke', 'ug']) {
+    const latest = { sw: '2026-12-16', en: '2026-12-16', ke: '2026-11-26', ug: '2026-11-26' };
+    for (const e of ['sw', 'en', 'ke', 'ug'] as const) {
       expect(xml).toContain(
-        `<loc>https://kadisasa.com/sitemaps/${e}.xml</loc><lastmod>2026-11-26</lastmod>`,
+        `<loc>https://kadisasa.com/sitemaps/${e}.xml</loc><lastmod>${latest[e]}</lastmod>`,
       );
     }
   });

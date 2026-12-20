@@ -16,6 +16,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'kadi-ya-harusi-mtandaoni',
       'kadi-ya-kuzaliwa',
       'kadi-ya-mahafali',
@@ -84,7 +85,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'Wakati wa majaribio huduma ni bure. Gharama za SMS zinaonyeshwa kabla hujatuma, na bei za baadaye zitatangazwa hapa kabla ya kuanza kutozwa.',
+              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499) au TZS 1,000 (500+), na kila kadi ina vikumbusho 4.',
             },
           ],
         },
@@ -166,7 +167,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
           blocks: [
             {
               t: 'p',
-              text: 'It is free during the pilot. SMS costs are shown before you send, and future prices will be published here before any charge starts.',
+              text: 'Every event starts with 5 free cards. After that a card costs TZS 1,500 (1–99), TZS 1,200 (100–499) or TZS 1,000 (500+), with 4 reminders included per card.',
             },
           ],
         },
@@ -195,6 +196,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'kadi-za-mwaliko-mtandaoni',
       'kutuma-kadi-za-mwaliko-whatsapp',
       'kusimamia-majibu-ya-rsvp',
@@ -313,6 +315,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'kadi-ya-send-off',
       'kadi-ya-uchumba',
       'michango-ya-harusi',
@@ -422,6 +425,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'kadi-za-mwaliko-mtandaoni',
       'kadi-ya-kuzaliwa',
       'kutuma-kadi-za-mwaliko-whatsapp',
@@ -528,6 +532,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
     schema: 'WebPage',
     updated: UPDATED,
     related: [
+      'kadi-za-kidijitali-tanzania',
       'kadi-za-mwaliko-mtandaoni',
       'lango-la-harusi-qr',
       'kusimamia-majibu-ya-rsvp',

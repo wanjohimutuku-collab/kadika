@@ -80,16 +80,16 @@ async function setup() {
 
 describe('card prices (ADR 042)', () => {
   it('charges per card by order size, with 4 reminder credits per card', () => {
-    expect(unitPrice(DEFAULT_PRICING, 1, 'TZS')).toBe(2_400);
-    expect(unitPrice(DEFAULT_PRICING, 99, 'TZS')).toBe(2_400);
-    expect(unitPrice(DEFAULT_PRICING, 100, 'TZS')).toBe(2_200);
-    expect(unitPrice(DEFAULT_PRICING, 499, 'TZS')).toBe(2_200);
-    expect(unitPrice(DEFAULT_PRICING, 500, 'TZS')).toBe(1_950);
+    expect(unitPrice(DEFAULT_PRICING, 1, 'TZS')).toBe(1_500);
+    expect(unitPrice(DEFAULT_PRICING, 99, 'TZS')).toBe(1_500);
+    expect(unitPrice(DEFAULT_PRICING, 100, 'TZS')).toBe(1_200);
+    expect(unitPrice(DEFAULT_PRICING, 499, 'TZS')).toBe(1_200);
+    expect(unitPrice(DEFAULT_PRICING, 500, 'TZS')).toBe(1_000);
     expect(quote(DEFAULT_PRICING, { cards: 250 }, 'TZS')).toMatchObject({
       kind: 'cards',
       adds: { cards: 250, messages: 1_000 },
-      unitPrice: 2_200,
-      amount: 550_000,
+      unitPrice: 1_200,
+      amount: 300_000,
     });
     expect(quote(DEFAULT_PRICING, { cards: 0 }, 'TZS')).toBeNull();
   });
@@ -202,13 +202,13 @@ describe('enforced allowances', () => {
     });
     expect(o.status).toBe(201);
     const p = (await o.json()) as { reference: string; status: string; unitPrice: number };
-    expect(p).toMatchObject({ status: 'pending', unitPrice: 2_400 });
-    expect(ctx.payments.started.at(-1)).toMatchObject({ reference: p.reference, amount: 12_000 });
+    expect(p).toMatchObject({ status: 'pending', unitPrice: 1_500 });
+    expect(ctx.payments.started.at(-1)).toMatchObject({ reference: p.reference, amount: 7_500 });
 
     const body = ctx.payments.webhookBody({
       reference: p.reference,
       status: 'success',
-      amount: 12_000,
+      amount: 7_500,
     });
     const hook = () =>
       ctx.app.request('/v1/payments/webhook/fake', {
@@ -222,7 +222,7 @@ describe('enforced allowances', () => {
       expect(await (await hook()).json()).toMatchObject({ applied: false, duplicate: true });
     const receiptSms = ctx.sms.sent.slice(smsBefore);
     expect(receiptSms).toHaveLength(1);
-    expect(receiptSms[0]!.body).toContain('TZS 12,000');
+    expect(receiptSms[0]!.body).toContain('TZS 7,500');
     expect(receiptSms[0]!.body).toContain('5 cards and 20 SMS credits');
     expect(await s.billing()).toMatchObject({
       allowance: { cards: 7, messages: 21 },
@@ -354,7 +354,7 @@ describe('selling cards (ADR 042)', () => {
     // Earlier in this file: a credit pack confirmed by staff (2,000) and 5 cards paid by phone (12,000).
     // (the legacy-name compatibility layer adds `amountTzs` beside `amount`, so match a subset)
     expect(o.revenue30d).toHaveLength(1);
-    expect(o.revenue30d[0]).toMatchObject({ currency: 'TZS', amount: 14_000, orders: 2 });
+    expect(o.revenue30d[0]).toMatchObject({ currency: 'TZS', amount: 9_500, orders: 2 });
     expect(o.pendingOrders).toBeGreaterThanOrEqual(1);
   });
 });

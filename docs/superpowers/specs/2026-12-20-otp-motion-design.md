@@ -3,6 +3,7 @@
 - Status: proposed
 - Date: 2026-12-20
 - Scope: the phone code step of sign-in, on web (`/login/otp`) and in the app (`(auth)/otp`)
+- Preview: `2026-12-20-otp-motion-preview.html` (open in a browser)
 
 ## 1. Goal
 
@@ -17,11 +18,11 @@ change to how codes are sent or verified. No new dependencies.
 
 | Phase | Starts when | What is seen | Duration |
 |---|---|---|---|
-| Enter | The screen opens | Envelope drops in, six boxes deal out from under it | 600 ms in total; typing works from the first frame |
+| Enter | The screen opens | Six boxes deal out from the centre of the row | 500 ms in total; typing works from the first frame |
 | Idle | Boxes are in place | Current box outlined with a caret; typed digits pop in | 180 ms per digit |
 | Checking | The sixth digit is in and the request starts | Boxes fade into petals, curl into a ring and spin | 420 ms, then spins until the reply |
 | Rejected | The request fails for any reason | Petals return to red boxes, row shakes, digits clear, focus goes to box 1 | 460 ms, then a 300 ms shake |
-| Accepted | The session is returned | Petals close into a green badge and a tick appears | 420 ms, then 200 ms |
+| Accepted | The session is returned | Petals close into the red KadiSasa hexagon and a white tick appears; the heading turns green | 420 ms, then 200 ms |
 
 - A reply is never held back for the animation. If it lands while the boxes are still curling, the
   next phase starts from the current position.
@@ -44,13 +45,14 @@ Pure numbers and functions, with no React or DOM: phase durations, stagger, peta
 
 A decorative, `aria-hidden` overlay taking `status` and the row size. `OtpField` gains an opt-in
 `flower` prop; only the phone code step sets it, so the staff step looks as it does now. Motion is
-CSS in `globals.css`. The envelope replaces the round message icon in `login.tsx`.
+CSS in `globals.css`. The round message
+icon above the heading in `login.tsx` is removed.
 
 ### App: `apps/mobile/src/ui/otp-field.tsx`
 
 A new `OtpField` with the same states as web. One transparent `TextInput` covers the six drawn
 boxes, which keeps SMS autofill, paste and the number pad on one native field. Motion uses React
-Native's built-in `Animated` with the native driver; the envelope and tick use the installed
+Native's built-in `Animated` with the native driver; the hexagon and tick use the installed
 `react-native-svg`. `expo-haptics` gives a success or error vibration. `otp.tsx` keeps its sign-in
 logic and passes a `status`.
 
@@ -61,11 +63,15 @@ logic and passes a `status`.
 - The ring uses space reserved below the boxes. The resend line fades out while checking and cannot
   be pressed, so nothing on the page moves.
 - The row fits a 320 px wide screen.
-- Colours come from the current sign-in palette and the success and danger tokens.
+- KadiSasa branding: six petals, one per digit, close into the six-sided logo badge. Petals, badge
+  and the active box use the theme's `primary` (`#C81018` on web, `#ED1C24` in the app), so a saved
+  brand theme still applies. The app keeps its dark background.
+- Brand red is close to the error red, so a rejection is never shown by colour alone: it always has
+  the box shape, the shake and the written message.
 
 ## 5. Accessibility
 
-- With reduced motion on, there is no envelope drop, ring, spin or shake: boxes stay put, the
+- With reduced motion on, there is no deal-out, ring, spin or shake: boxes stay put, the
   status text shows, and a tick appears on acceptance. Web uses `prefers-reduced-motion`; the app
   uses `AccessibilityInfo`.
 - Web keeps its labelled boxes, `role="status"` line and `role="alert"` error. The app field has

@@ -2,7 +2,8 @@
 
 - Status: proposed
 - Date: 2026-12-20
-- Scope: the phone code step of sign-in, on web (`/login/otp`) and in the app (`(auth)/otp`)
+- Scope: the phone code step of sign-in, on web (`/login/otp`) and in the app (`(auth)/otp`);
+  brand red accents on every web sign-in step
 - Preview: `2026-12-20-otp-motion-preview.html` (open in a browser)
 
 ## 1. Goal
@@ -11,8 +12,11 @@ Make the code step feel finished and make its state obvious: waiting for a code,
 rejected, accepted. Both clients play the same sequence. Today web has six animated boxes; the app
 has one plain text field.
 
-Out of scope: the staff second-factor step, the name step, the phone-number step, the API, and any
-change to how codes are sent or verified. No new dependencies.
+All web sign-in steps (phone, code, staff second factor, name) use brand red for buttons, links and
+active boxes instead of indigo. The navy side panel stays.
+
+Out of scope: motion on the staff second-factor, name and phone-number steps, the API, the old round
+logo (`logo.svg` and the website icon), and any change to how codes are sent or verified. No new dependencies.
 
 ## 2. Sequence
 
@@ -21,7 +25,7 @@ change to how codes are sent or verified. No new dependencies.
 | Enter | The screen opens | Six boxes deal out from the centre of the row | 500 ms in total; typing works from the first frame |
 | Idle | Boxes are in place | Current box outlined with a caret; typed digits pop in | 180 ms per digit |
 | Checking | The sixth digit is in and the request starts | Boxes fade into petals, curl into a ring and spin | 420 ms, then spins until the reply |
-| Rejected | The request fails for any reason | Petals return to red boxes, row shakes, digits clear, focus goes to box 1 | 460 ms, then a 300 ms shake |
+| Rejected | The request fails for any reason | Petals return to empty red boxes, row shakes, focus goes to box 1 | 460 ms, then a 300 ms shake |
 | Accepted | The session is returned | Petals close into the red KadiSasa hexagon and a white tick appears; the heading turns green | 420 ms, then 200 ms |
 
 - A reply is never held back for the animation. If it lands while the boxes are still curling, the
@@ -30,8 +34,8 @@ change to how codes are sent or verified. No new dependencies.
   existing 600 ms pause on web before the name and second-factor steps stays.
 - Errors keep their current wording (wrong code, expired, too many tries, offline). On a lockout
   the boxes return but stay disabled.
-- After a rejection the message stays until the next digit is typed. Digits clear on both clients;
-  web keeps them today.
+- After a rejection the message stays until the next digit is typed. Digits clear as soon as the
+  reply arrives, on both clients. Web already does this; the app does not.
 
 ## 3. Units
 

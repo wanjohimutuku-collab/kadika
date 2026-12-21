@@ -437,7 +437,7 @@ export function createApp(deps: Deps) {
   app.get('/ready', async (c) => {
     try {
       await deps.db.execute(sql`select 1`);
-      // Pool numbers (ADR 065): `waiting` above 0 for long means DB_POOL_MAX is too low.
+      // Pool numbers (ADR 066): `waiting` above 0 for long means DB_POOL_MAX is too low.
       const pool = deps.dbPoolStats?.();
       return c.json({ status: 'ready', time: deps.now().toISOString(), ...(pool ? { pool } : {}) });
     } catch {

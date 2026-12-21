@@ -28,7 +28,7 @@ const reportError = initObservability(
   config.sentryDsn ?? undefined,
   process.env.NODE_ENV ?? 'development',
 );
-// One shared connection pool for the whole process (ADR 065): every request, the worker and the
+// One shared connection pool for the whole process (ADR 066): every request, the worker and the
 // scheduler borrow from it, so Postgres sees at most DB_POOL_MAX connections from this API.
 const { db, pool, poolOptions } = createDb(config.databaseUrl, {
   ...config.dbPool,

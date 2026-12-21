@@ -3,7 +3,7 @@ import { SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
 
 export interface Config {
   databaseUrl: string;
-  /** Database connection pool limits, from the DB_POOL_* variables (ADR 065). */
+  /** Database connection pool limits, from the DB_POOL_* variables (ADR 066). */
   dbPool: PoolOptions;
   jwtSecret: string;
   /** 32-byte key, base64. Encrypts event signing keys at rest (§9). */

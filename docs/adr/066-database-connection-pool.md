@@ -1,4 +1,4 @@
-# 065 — One bounded database connection pool, with timeouts
+# 066 — One bounded database connection pool, with timeouts
 
 Date: 2026-12-21 · Status: accepted
 

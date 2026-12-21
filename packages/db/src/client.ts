@@ -7,7 +7,7 @@ import * as schema from './schema';
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 /**
- * Connection pool limits (ADR 065). One API process shares one pool, so the number of Postgres
+ * Connection pool limits (ADR 066). One API process shares one pool, so the number of Postgres
  * connections stays at `max` however many requests arrive; extra requests wait for a free one.
  */
 export interface PoolOptions {

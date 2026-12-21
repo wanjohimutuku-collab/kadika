@@ -45,7 +45,7 @@ services:
       # Kumbukumbu photos (ADR 050), on the photofiles volume. Back it up with the database.
       PHOTO_FILES_DIR: /data/photo-files
       DATABASE_URL: postgres://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/harusi
-      # Connection pool (ADR 065): one shared pool, at most DB_POOL_MAX connections to Postgres (which
+      # Connection pool (ADR 066): one shared pool, at most DB_POOL_MAX connections to Postgres (which
       # allows 100). A request waits up to DB_POOL_CONNECT_TIMEOUT_MS for a free one, then fails fast;
       # a single query is cancelled after DB_STATEMENT_TIMEOUT_MS (0 = never). /ready shows the numbers.
       DB_POOL_MAX: ${DB_POOL_MAX:-10}

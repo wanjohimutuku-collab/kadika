@@ -1,7 +1,10 @@
+import { poolOptionsFromEnv, type PoolOptions } from '@harusi/db';
 import { SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
 
 export interface Config {
   databaseUrl: string;
+  /** Database connection pool limits, from the DB_POOL_* variables (ADR 065). */
+  dbPool: PoolOptions;
   jwtSecret: string;
   /** 32-byte key, base64. Encrypts event signing keys at rest (§9). */
   keyEncSecret: string;
@@ -245,6 +248,7 @@ export function loadConfig(input: Record<string, string | undefined> = process.e
       : (env.SMS_PROVIDER_KE ?? 'fake');
   return {
     databaseUrl: required(env, 'DATABASE_URL'),
+    dbPool: poolOptionsFromEnv(env, 'kadisasa-api'),
     jwtSecret,
     keyEncSecret,
     appBaseUrl: env.APP_BASE_URL ?? 'http://localhost:3000',

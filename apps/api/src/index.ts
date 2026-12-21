@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server';
-import { createDb } from '@harusi/db';
+import { createDb, poolStats } from '@harusi/db';
 import { FakeMessagingProvider, type MessagingProvider } from '@harusi/messaging';
 import {
   AggregatorPaymentProvider,
@@ -24,7 +24,25 @@ import { SignInSettingsService } from './services/signin-settings';
 import { ContributionRecords } from './services/contribution-records';
 
 const config = loadConfig();
-const { db } = createDb(config.databaseUrl);
+const reportError = initObservability(
+  config.sentryDsn ?? undefined,
+  process.env.NODE_ENV ?? 'development',
+);
+// One shared connection pool for the whole process (ADR 065): every request, the worker and the
+// scheduler borrow from it, so Postgres sees at most DB_POOL_MAX connections from this API.
+const { db, pool, poolOptions } = createDb(config.databaseUrl, {
+  ...config.dbPool,
+  onPoolError: (err) => {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        msg: 'idle database connection failed',
+        err: safeErrorMessage(err),
+      }),
+    );
+    reportError?.(err);
+  },
+});
 // Contribution records written before ADR 043 are sealed in the background; reads cope either way.
 void ContributionRecords.of({ config })
   .sealLegacy(db)
@@ -100,10 +118,6 @@ if (config.kenyaEnabled) {
   }
 }
 
-const reportError = initObservability(
-  config.sentryDsn ?? undefined,
-  process.env.NODE_ENV ?? 'development',
-);
 // Errors outside a request (timers, background promises) reach the error tracker too; an uncaught
 // exception still stops the process (Docker restarts it), after it has been reported.
 process.on('unhandledRejection', (reason) => {
@@ -125,6 +139,7 @@ if (!config.sentryDsn && process.env.NODE_ENV === 'production')
 
 const deps: Deps = {
   db,
+  dbPoolStats: () => poolStats(pool, poolOptions.max),
   sms: new FakeMessagingProvider('sms'),
   payments,
   paymentsByCountry,
@@ -194,6 +209,19 @@ const siteHost = (() => {
   }
 })();
 const stopScheduler = startScheduler(deps, { siteHost });
+// Requests queueing for a database connection mean DB_POOL_MAX is too low for the traffic (or a slow
+// query is holding connections). Checked every 15 s, logged at most once a minute.
+let lastPoolWarning = 0;
+setInterval(() => {
+  const stats = poolStats(pool, poolOptions.max);
+  if (stats.waiting === 0 || Date.now() - lastPoolWarning < 60_000) return;
+  lastPoolWarning = Date.now();
+  log({
+    level: 'warn',
+    msg: 'database pool busy: requests are waiting for a connection',
+    ...stats,
+  });
+}, 15_000).unref();
 const app = createApp(deps);
 
 const server = serve({ fetch: app.fetch, port: config.port, hostname: '0.0.0.0' }, (info) => {
@@ -211,7 +239,11 @@ const shutdown = (signal: string) => {
   stopScheduler();
   setTimeout(() => process.exit(0), 9_000).unref();
   server.close();
-  void (worker?.close() ?? Promise.resolve()).catch(() => undefined).finally(() => process.exit(0));
+  void (worker?.close() ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(() => pool.end()) // hand every connection back to Postgres before the container stops
+    .catch(() => undefined)
+    .finally(() => process.exit(0));
 };
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

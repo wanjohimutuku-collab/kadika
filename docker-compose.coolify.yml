@@ -45,6 +45,13 @@ services:
       # Kumbukumbu photos (ADR 050), on the photofiles volume. Back it up with the database.
       PHOTO_FILES_DIR: /data/photo-files
       DATABASE_URL: postgres://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/harusi
+      # Connection pool (ADR 065): one shared pool, at most DB_POOL_MAX connections to Postgres (which
+      # allows 100). A request waits up to DB_POOL_CONNECT_TIMEOUT_MS for a free one, then fails fast;
+      # a single query is cancelled after DB_STATEMENT_TIMEOUT_MS (0 = never). /ready shows the numbers.
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      DB_POOL_IDLE_MS: ${DB_POOL_IDLE_MS:-30000}
+      DB_POOL_CONNECT_TIMEOUT_MS: ${DB_POOL_CONNECT_TIMEOUT_MS:-5000}
+      DB_STATEMENT_TIMEOUT_MS: ${DB_STATEMENT_TIMEOUT_MS:-60000}
       REDIS_URL: redis://default:${SERVICE_PASSWORD_REDIS}@redis:6379
       JWT_SECRET: ${SERVICE_PASSWORD_64_JWT}
       # Decrypts every event's signing key. Never regenerate or edit it once events exist.

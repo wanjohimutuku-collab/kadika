@@ -50,6 +50,20 @@ function view(over: Partial<CardView> = {}): CardView {
   } as CardView;
 }
 
+describe('page heading', () => {
+  it('names the card in one H1, for screen readers and search', () => {
+    const html = renderCard(view(), { ...opts, locale: 'en' });
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1 class="sr">[^<]*Asha &amp; Juma[^<]*<\/h1>/);
+  });
+
+  it('escapes names in the H1', () => {
+    const v = view();
+    v.event!.coupleNames = '<b>Asha</b>';
+    expect(renderCard(v, opts)).toMatch(/<h1 class="sr">[^<]*&lt;b&gt;Asha/);
+  });
+});
+
 describe('business brand on the guest card (ADR 036)', () => {
   const brand = { name: 'Kadi Sasa', logoSrc: '/brand/logo.svg' };
 

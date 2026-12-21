@@ -595,7 +595,7 @@ export function ContentPage({
                   {ui.faq}
                 </h2>
               )}
-              <FaqList items={t.faq} />
+              <FaqList items={t.faq} heading={t.h1 === ui.faq ? 'h2' : 'h3'} />
             </section>
           ) : null}
         </article>

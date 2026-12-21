@@ -44,7 +44,7 @@ const BANNERS = {
   en: {
     text: 'This is a demo card. Make yours — ',
     cta: 'Start free',
-    href: '/en/login',
+    href: '/login',
   },
 };
 

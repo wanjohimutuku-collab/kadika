@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_PRICING } from '@harusi/schemas/billing';
+import { homeCopy } from './home';
 import { ALL_PAGES, counterpartOf, getPage, marketOf, pagePath, resolveRelated } from './index';
 
 const words = (s: string) => s.trim().split(/\s+/).length;
@@ -26,9 +28,9 @@ describe('content pages', () => {
     (_slug, p) => {
       for (const l of ['sw', 'en'] as const) {
         const t = p[l];
-        expect(t.title.length, `${l} title`).toBeLessThanOrEqual(70);
+        expect(t.title.length, `${l} title`).toBeLessThanOrEqual(60);
         expect(t.description.length, `${l} description`).toBeGreaterThanOrEqual(80);
-        expect(t.description.length, `${l} description`).toBeLessThanOrEqual(175);
+        expect(t.description.length, `${l} description`).toBeLessThanOrEqual(160);
         expect(words(t.answer), `${l} answer words`).toBeGreaterThanOrEqual(25);
         expect(words(t.answer), `${l} answer words`).toBeLessThanOrEqual(75);
         const ids = t.sections.map((s) => s.id);
@@ -38,6 +40,13 @@ describe('content pages', () => {
       expect(p.sw.faq?.length ?? 0).toBe(p.en.faq?.length ?? 0);
     },
   );
+
+  it.each(['sw', 'en', 'ke', 'ug'] as const)('%s home title and description fit search', (e) => {
+    const c = homeCopy(e, DEFAULT_PRICING, 'kadisasa.com');
+    expect(c.title.length).toBeLessThanOrEqual(60);
+    expect(c.description.length).toBeGreaterThanOrEqual(80);
+    expect(c.description.length).toBeLessThanOrEqual(160);
+  });
 
   it('makes counterparts reciprocal', () => {
     for (const p of ALL_PAGES) {

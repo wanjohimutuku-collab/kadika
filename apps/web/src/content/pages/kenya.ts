@@ -28,7 +28,7 @@ export const KENYA_PAGES: ContentPageDef[] = [
       nav: 'Kenya home',
       title: 'Digital Wedding Invitations Kenya | Kadi Sasa',
       description:
-        'How digital wedding invitations with RSVP, QR gate check-in and contribution tracking work, plus free guides for Kenyan wedding committees. Kenya is being prepared.',
+        'How digital wedding invitations with RSVP, QR gate check-in and contribution tracking work, plus free guides for Kenyan committees. Kenya is being prepared.',
       h1: 'Digital wedding invitations for Kenyan weddings and committees',
       answer:
         'Kadi Sasa gives each guest their own invitation with RSVP, a QR and a short number, tracks pledges and admits guests at the gate even offline. It is live as a pilot in Tanzania; Kenya support is being planned. The free guides here work with any tool.',
@@ -759,9 +759,9 @@ export const KENYA_PAGES: ContentPageDef[] = [
     related: ['wedding-committee-guide', '', 'tz:maneno-ya-kadi-ya-harusi'],
     en: {
       nav: 'Invitation wording for Kenyan weddings',
-      title: 'Kenyan Wedding Invitation Wording: Samples in English & Swahili',
+      title: 'Kenyan Wedding Invitation Wording: English & Swahili Samples',
       description:
-        'Sample wording for Kenyan wedding, ruracio, introduction, kitchen party and bridal shower invitations in English and Swahili, with a checklist of details to include.',
+        'Sample wording for Kenyan wedding, ruracio, introduction, kitchen party and bridal shower invitations in English and Swahili, with a checklist of details.',
       h1: 'Wedding invitation wording for Kenya: samples in English and Swahili',
       answer:
         'A Kenyan invitation should name the hosts, say what the event is, give the date, time, venue and a map, list dress if any, and give a number to confirm and a reply-by date. Below are samples for a wedding, ruracio, introduction, kitchen party and bridal shower.',
@@ -848,7 +848,7 @@ export const KENYA_PAGES: ContentPageDef[] = [
       nav: 'Maneno ya kadi ya harusi Kenya',
       title: 'Maneno ya Kadi ya Harusi Kenya: Sampuli za Ruracio na Zaidi',
       description:
-        'Sampuli za maneno ya kadi za harusi, ruracio, utambulisho, kitchen party na bridal shower Kenya kwa Kiswahili na Kiingereza, pamoja na orodha ya maelezo ya kujumuisha.',
+        'Sampuli za maneno ya kadi za harusi, ruracio, utambulisho, kitchen party na bridal shower Kenya kwa Kiswahili na Kiingereza, na orodha ya maelezo ya kuweka.',
       h1: 'Maneno ya kadi ya harusi Kenya: sampuli kwa Kiswahili na Kiingereza',
       answer:
         'Kadi ya Kenya inapaswa kutaja wenyeji, kusema ni tukio gani, kutoa tarehe, saa, ukumbi na ramani, kutaja mavazi kama yapo, na kutoa namba ya kuthibitisha na tarehe ya mwisho ya kujibu. Hapa kuna sampuli za harusi, ruracio, utambulisho, kitchen party na bridal shower.',
@@ -1024,7 +1024,7 @@ export const KENYA_PAGES: ContentPageDef[] = [
       nav: 'Je, kadi ya mtandaoni ni salama?',
       title: 'Je, Kadi ya Harusi Mtandaoni ni Salama? Ulaghai Kenya',
       description:
-        'Jinsi ya kutofautisha kadi halali ya harusi ya mtandaoni na ulaghai Kenya: ishara hatari, ukaguzi salama, na vitu usivyopaswa kutuma, ikiwemo PIN za M-Pesa na OTP.',
+        'Jinsi ya kutofautisha kadi halali ya harusi ya mtandaoni na ulaghai Kenya: ishara hatari, ukaguzi salama, na vitu usivyopaswa kutuma, kama PIN za M-Pesa na OTP.',
       h1: 'Je, kadi ya harusi ya mtandaoni ni salama? Jinsi ya kutambua ulaghai',
       answer:
         'Kadi halali ya harusi ya mtandaoni inaonyesha aliyeituma na namba ya kamati unayoweza kupiga, na haiombi nenosiri, PIN wala OTP, wala kukutaka usakinishe programu. Thibitisha kwa kumpigia mwenyeji au kamati kwa namba uliyonayo kabla ya kubonyeza, kulipa au kujibu.',

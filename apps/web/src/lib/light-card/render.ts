@@ -530,8 +530,16 @@ ${venueNote ? paras(venueNote, ' class="muted mt"') : ''}</section>`;
 
   const enc = encodeURIComponent(view.token);
   const cardImgPath = `/api/card-image?token=${enc}&locale=${locale}`;
+  const title = isContribution
+    ? fmt(t.contribMeta!, {
+        couple: event.coupleNames,
+        kind: kindLower,
+        kindOf: kindOfName.toLowerCase(),
+      })
+    : fmt(t.metaTitle!, { couple: event.coupleNames, kind: kindName, kindOf: kindOfName });
   const body = `<div id="hp-offline" class="offline-bar" role="status" hidden>${esc(m.states.offlineCached)}</div>
 <main class="card" data-testid="guest-card" data-card-kind="${isContribution ? 'contribution' : 'invitation'}">
+<h1 class="sr">${esc(title)}</h1>
 <div class="card-hero"><img src="${esc(cardImgPath)}" alt="${esc(event.coupleNames)}" width="${CARD_IMAGE_WIDTH}" height="${CARD_IMAGE_HEIGHT}" loading="eager" decoding="async" data-testid="guest-card-image"></div>
 ${lead}
 ${message}
@@ -590,13 +598,6 @@ ${closingSection}
     },
   };
 
-  const title = isContribution
-    ? fmt(t.contribMeta!, {
-        couple: event.coupleNames,
-        kind: kindLower,
-        kindOf: kindOfName.toLowerCase(),
-      })
-    : fmt(t.metaTitle!, { couple: event.coupleNames, kind: kindName, kindOf: kindOfName });
   const description = isContribution
     ? fmt(t.contribMetaDescription!, { sender })
     : fmt(t.metaDescription!, {

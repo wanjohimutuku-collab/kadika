@@ -21,7 +21,7 @@ export const KENYA_LEGAL_PAGES: ContentPageDef[] = [
       nav: 'Privacy policy (Kenya)',
       title: 'Privacy Policy for Kenya | Kadi Sasa',
       description:
-        'How Kadi Sasa handles personal data for events in Kenya under the Data Protection Act, 2019: what we collect, who decides, sharing, retention, your rights and the ODPC.',
+        'How Kadi Sasa handles personal data for events in Kenya under the Data Protection Act, 2019: what we collect, who decides, sharing, retention and your rights.',
       h1: 'Privacy policy for Kenya',
       answer:
         'Kadi Sasa collects the minimum needed to send invitations, receive replies and contributions, and admit guests. We do not sell data or use advertising. You can ask for a copy, a correction or deletion, and you can complain to the Office of the Data Protection Commissioner (ODPC). Kenya is not yet open for use.',
@@ -178,7 +178,7 @@ export const KENYA_LEGAL_PAGES: ContentPageDef[] = [
       nav: 'Sera ya faragha (Kenya)',
       title: 'Sera ya Faragha kwa Kenya | Kadi Sasa',
       description:
-        'Jinsi Kadi Sasa inavyoshughulikia data binafsi kwa matukio ya Kenya chini ya Sheria ya Ulinzi wa Data ya 2019: tunachokusanya, nani anaamua, kushiriki, muda na haki zako.',
+        'Jinsi Kadi Sasa inavyoshughulikia data binafsi kwa matukio ya Kenya chini ya Sheria ya Ulinzi wa Data ya 2019: tunachokusanya, nani anaamua, muda na haki zako.',
       h1: 'Sera ya faragha kwa Kenya',
       answer:
         'Kadi Sasa inakusanya kiwango cha chini kinachohitajika kutuma mialiko, kupokea majibu na michango, na kuingiza wageni. Hatuuzi data wala hatutumii matangazo. Unaweza kuomba nakala, marekebisho au kufutwa, na unaweza kulalamika kwa Ofisi ya Kamishna wa Ulinzi wa Data (ODPC). Kenya bado haijafunguliwa.',
@@ -342,7 +342,7 @@ export const KENYA_LEGAL_PAGES: ContentPageDef[] = [
       nav: 'Terms of use (Kenya)',
       title: 'Terms of Use for Kenya | Kadi Sasa',
       description:
-        'Terms for using Kadi Sasa for events in Kenya: accounts, host duties, messages, voluntary mobile-money contributions, no custody of funds, liability and governing law.',
+        'Kadi Sasa terms for events in Kenya: accounts, host duties, messages, voluntary mobile-money contributions, no custody of funds, liability and governing law.',
       h1: 'Terms of use for Kenya',
       answer:
         'By using Kadi Sasa you accept these terms and the privacy policy. The host is responsible for the guest list and messages. Contributions are voluntary and are paid through a mobile-money provider; Kadi Sasa does not hold the money. The service for Kenya is not open yet and is provided as is.',
@@ -463,7 +463,7 @@ export const KENYA_LEGAL_PAGES: ContentPageDef[] = [
       nav: 'Masharti ya matumizi (Kenya)',
       title: 'Masharti ya Matumizi kwa Kenya | Kadi Sasa',
       description:
-        'Masharti ya kutumia Kadi Sasa kwa matukio ya Kenya: akaunti, wajibu wa mwenyeji, ujumbe, michango ya hiari kwa pesa za simu, kutoshika fedha, dhima na sheria inayotumika.',
+        'Masharti ya Kadi Sasa kwa matukio Kenya: akaunti, wajibu wa mwenyeji, ujumbe, michango ya hiari kwa pesa za simu, kutoshika fedha, dhima na sheria inayotumika.',
       h1: 'Masharti ya matumizi kwa Kenya',
       answer:
         'Kwa kutumia Kadi Sasa unakubali masharti haya na sera ya faragha. Mwenyeji anawajibika kwa orodha ya wageni na ujumbe. Michango ni ya hiari na inalipwa kupitia mtoa huduma wa pesa za simu; Kadi Sasa haishiki pesa. Huduma kwa Kenya bado haijafunguliwa na inatolewa kama ilivyo.',

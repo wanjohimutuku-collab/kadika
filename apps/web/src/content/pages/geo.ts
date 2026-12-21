@@ -108,7 +108,7 @@ export const GEO_PAGES: ContentPageDef[] = [
       nav: 'Nikah and walima invitations',
       title: 'Nikah and Walima Invitations Online | Kadi Sasa',
       description:
-        'Send nikah or walima invitations by WhatsApp, SMS or on paper. Put men and women guests in separate groups, and check guests in with a QR gate that works offline.',
+        'Send nikah or walima invitations by WhatsApp, SMS or on paper. Put men and women in separate groups, and check guests in with a QR gate that works offline.',
       h1: 'Nikah and walima invitations',
       answer:
         'Kadi Sasa sends every guest their own nikah and walima invitation by WhatsApp, SMS or on paper. You put guests into groups, such as men and women, see who has confirmed and for how many people, and scan the QR or short card number at the door even with no network.',
@@ -203,7 +203,7 @@ export const GEO_PAGES: ContentPageDef[] = [
       nav: 'Kadi za mwaliko Tanzania',
       title: 'Kadi za Mwaliko za Kidijitali Tanzania | Kadi Sasa',
       description:
-        'Kadi za mwaliko za kidijitali kwa sherehe za Tanzania: harusi, send-off, kitchen party na mahafali. WhatsApp, SMS au karatasi, bei kwa TZS na lango bila mtandao.',
+        'Kadi za mwaliko za kidijitali Tanzania: harusi, send-off, kitchen party na mahafali. WhatsApp, SMS au karatasi, bei kwa TZS na lango bila mtandao.',
       h1: 'Kadi za mwaliko za kidijitali Tanzania',
       answer:
         'Kadi Sasa ni huduma ya kadi za mwaliko za kidijitali iliyojengwa Tanzania. Inatuma kadi ya kila mgeni kwa WhatsApp, SMS au karatasi, inaonyesha bei kwa shilingi za Kitanzania, na lango lake la QR linafanya kazi hata ukumbi usipokuwa na mtandao, kuanzia Dar es Salaam hadi Kigoma.',
@@ -684,7 +684,7 @@ export const GEO_PAGES: ContentPageDef[] = [
     },
     en: {
       nav: 'Wedding glossary',
-      title: 'Swahili Wedding Words in English: Michango, Kamati, Mweka Hazina',
+      title: 'Swahili Wedding Words in English: Michango, Kamati & More',
       description:
         'Michango in English means wedding contributions, kamati is the committee and mweka hazina the treasurer. Plain-English meanings of 20 Tanzanian wedding words.',
       h1: 'Tanzanian wedding glossary: the words every committee uses',

@@ -257,9 +257,9 @@ function sw(p: PriceFacts, domain: string): HomeCopy {
     ? `Kila tukio linaanza na kadi ${p.free} bure. Baada ya hapo ni ${p.from} kwa kadi, na bei inashuka hadi ${p.lowest} ukinunua kadi ${p.lowestMin} au zaidi. SMS za ziada zina vifurushi vyake.`
     : `Wakati wa majaribio huduma ni bure. Malipo yakianza, kadi itakuwa ${p.from}, na bei inashuka hadi ${p.lowest} ukinunua kadi ${p.lowestMin} au zaidi. Tutatangaza kabla.`;
   return {
-    title: 'Kadi za Mwaliko kwa Kila Tukio, Harusi na Kampuni | Kadi Sasa',
+    title: 'Kadi za Mwaliko: Harusi, Kampuni na Kila Tukio | Kadi Sasa',
     description:
-      'Tengeneza kadi za mwaliko wa harusi, matukio ya kampuni, makongamano, birthday na mahafali Tanzania. Tuma kwa WhatsApp, SMS au PDF, fuatilia RSVP na skani QR bila mtandao.',
+      'Kadi za mwaliko wa harusi, matukio ya kampuni, makongamano, birthday na mahafali Tanzania. Tuma kwa WhatsApp, SMS au PDF, fuatilia RSVP, skani QR bila mtandao.',
     // Headline options (SW):
     // 1 (active): "Mialiko kamati inayoiamini. Kila mgeni anaingia bila shida."
     // 2: "Kadi za mwaliko kwa kila mgeni, michango bila makato."
@@ -1099,9 +1099,9 @@ function en(p: PriceFacts, domain: string): HomeCopy {
 
 function ke(p: PriceFacts, domain: string): HomeCopy {
   return {
-    title: 'Digital Invitations for All Events, Weddings & Corporate in Kenya | Kadi Sasa',
+    title: 'Digital Invitations Kenya: Weddings & Corporate | Kadi Sasa',
     description:
-      'Send digital invitations in Kenya for corporate events, weddings, ruracio, birthdays & graduations by WhatsApp, SMS or print. Track RSVPs, harambee pledges & scan QR offline.',
+      'Digital invitations in Kenya for weddings, ruracio, graduations and corporate events by WhatsApp, SMS or print. Track RSVPs and pledges, scan QR offline.',
     hero: {
       h1: 'Digital invitations Kenyan committees trust. Every guest gets in.',
       sub: 'Send QR cards by WhatsApp, SMS or paper, check guests in offline at the gate, and track harambee pledges via M-Pesa Paybill or Till with 0% cut.',

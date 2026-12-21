@@ -827,7 +827,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
       nav: 'Kadi za kanisa',
       title: 'Kadi za Mwaliko kwa Matukio ya Kanisa | Kadi Sasa',
       description:
-        'Tengeneza kadi za mwaliko mtandaoni kwa makongamano, sherehe za kanisa na mikutano ya wakristo. Kila mgeni ana kadi yake, majibu yanakusanywa, na mapokezi yanaskani QR.',
+        'Kadi za mwaliko mtandaoni kwa makongamano, sherehe za kanisa na mikutano ya wakristo. Kila mgeni ana kadi yake, majibu yanakusanywa, na mapokezi yanaskani QR.',
       h1: 'Kadi za mwaliko kwa matukio ya kanisa',
       answer:
         'Kwa kongamano, ubatizo, kuthibitishwa, ibada ya shukrani au sherehe ya kanisa, unaunda tukio, unaingiza orodha ya waalikwa na kila mmoja anapata kadi yake yenye QR. Majibu yanakusanywa mahali pamoja, na watu wa milangoni wanaingiza wageni kwa kuskani QR au kuandika namba.',
@@ -918,7 +918,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
       nav: 'Church invitations',
       title: 'Church Event Invitations & Guest Management | Kadi Sasa',
       description:
-        'Create digital invitations for conferences, baptisms, thanksgivings and other church events. Every guest gets their own card, replies are collected and QR scans at the door.',
+        'Digital invitations for conferences, baptisms, thanksgivings and other church events. Every guest gets their own card, with replies and QR check-in at the door.',
       h1: 'Invitations for church events',
       answer:
         'For a conference, baptism, confirmation, thanksgiving service or church celebration, you create an event, add your guest list and each person receives their own card with a QR. Replies are collected in one place, and ushers admit guests by scanning the QR or typing the guest number.',

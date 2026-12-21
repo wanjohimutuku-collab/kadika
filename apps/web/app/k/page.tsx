@@ -6,7 +6,11 @@ import { CodeEntry } from '@/components/card/code-entry';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('short');
-  return { title: t('enterTitle'), robots: { index: false } };
+  return {
+    title: t('enterTitle'),
+    description: `${t('enterBody')}. ${t('enterHelp')}`,
+    robots: { index: false },
+  };
 }
 
 export default async function CodePage() {

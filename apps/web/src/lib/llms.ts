@@ -21,6 +21,7 @@ const TIERS = sortedTiers(DEFAULT_PRICING.cardTiers);
 
 const SW_CORE_SLUGS = [
   'kadi-ya-harusi-mtandaoni',
+  'kadi-ya-mchango',
   'michango-ya-harusi',
   'kadi-za-harusi-online',
   'kadi-sasa-vs-karatasi-na-zana-za-kubuni',

@@ -64,6 +64,7 @@ const TZ_EVENTS = [
 /** Pillar guides and comparison articles linked from the home page to pass internal PageRank. */
 const TZ_GUIDES = [
   'kadi-za-harusi-online',
+  'kadi-ya-mchango',
   'michango-ya-harusi',
   'kadi-ya-send-off-kitchen-party',
   'mwaliko-bila-smartphone',

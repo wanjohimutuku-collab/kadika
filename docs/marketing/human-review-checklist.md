@@ -55,6 +55,7 @@ Code updates:
 | ------ | ---------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
 | `tz`   | `/kadi-ya-harusi-mtandaoni`                    | `/online-wedding-invitation`                      | `ke:digital-wedding-invitations-kenya` (from KE side)    |
 | `tz`   | `/michango-ya-harusi`                          | `/wedding-contributions`                          | `ke:wedding-contributions-guide` (from KE side)          |
+| `tz`   | `/kadi-ya-mchango`                             | `/contribution-card`                              | —                                                        |
 | `tz`   | `/kadi-ya-send-off`                            | `/send-off-invitation`                            | —                                                        |
 | `tz`   | `/kadi-ya-uchumba`                             | `/engagement-invitation`                          | —                                                        |
 | `tz`   | `/kadi-za-mwaliko-mtandaoni`                   | `/online-invitations`                             | —                                                        |
@@ -129,6 +130,7 @@ Pages created/expanded in natural Tanzanian Kiswahili (`647–853` Swahili words
 4. `mwaliko-bila-smartphone` ([swahili-answers.ts](file:///c:/Users/yusuf/Documents/github/kadika/apps/web/src/content/pages/swahili-answers.ts))
 
 - [ ] **Native Kiswahili Reviewer**: Read through all 4 pages plus [apps/web/src/content/home.ts](file:///c:/Users/yusuf/Documents/github/kadika/apps/web/src/content/home.ts) `sw()` hero copy and [docs/marketing/social-whatsapp-content-engine.md](file:///c:/Users/yusuf/Documents/github/kadika/docs/marketing/social-whatsapp-content-engine.md) elder templates (`Shikamoo`, `kamati`, `mweka hazina`, `ukumbi`, `mchango`, `kadi za mwanzo`). Flag any stiff phrasing before publishing.
+- [ ] **Native Kiswahili Reviewer (December 2026 card pages)**: Read the new Swahili on `kadi-ya-mchango`, `kadi-ya-harusi-mtandaoni` and `kadi-ya-send-off` in [products.ts](file:///c:/Users/yusuf/Documents/github/kadika/apps/web/src/content/pages/products.ts), and `kadi-za-mwaliko-biashara` in [occasions.ts](file:///c:/Users/yusuf/Documents/github/kadika/apps/web/src/content/pages/occasions.ts): titles, first paragraphs and the sample card captions.
 
 ---
 

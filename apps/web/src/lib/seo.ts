@@ -143,10 +143,11 @@ export function localesFor(market: Market): readonly Locale[] {
 /**
  * The URL of a site page in a language. Tanzania: English at the plain path, Swahili under `/sw`.
  * Kenya and Uganda: always the plain `/ke` or `/ug` path. The caller is responsible for passing a
- * slug-correct path via `pagePath(p, locale)`.
+ * slug-correct path via `pagePath(p, locale)`. The card-number page `/k` belongs to the guest card, not
+ * the site, so it has one address for both languages (`/sw/k` does not exist).
  */
 export function localeUrl(path: string, locale: Locale): string {
-  if (marketOfPath(path) !== 'tz' || locale === 'en') return path;
+  if (marketOfPath(path) !== 'tz' || locale === 'en' || path === '/k') return path;
   return swPath(path);
 }
 

@@ -570,7 +570,8 @@ export const GEO_PAGES: ContentPageDef[] = [
     slugEn: 'wedding-glossary',
     group: 'guide',
     schema: 'Article',
-    updated: UPDATED,
+    published: UPDATED,
+    updated: '2026-12-20',
     related: [
       'michango-ya-harusi',
       'kadi-ya-send-off',
@@ -612,7 +613,22 @@ export const GEO_PAGES: ContentPageDef[] = [
                 'Michango: fedha wanazochangia ndugu na marafiki kugharamia harusi.',
                 'Ahadi: kiasi mgeni anachoahidi kuchangia, kinachorekodiwa kabla hajalipa.',
                 'Salio: tofauti kati ya ahadi na kiasi kilicholipwa tayari.',
-                'Kadi ya michango: kadi inayomwonyesha mgeni ahadi yake, salio na namba za kamati za kulipia.',
+                'Kadi ya mchango: kadi inayomwomba mgeni kuchangia na kumwonyesha ahadi yake, salio na namba za kutuma mchango.',
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Kadi ya mchango',
+                  text: 'tazama mifano ya kadi ya mchango wa harusi na send-off.',
+                },
+                {
+                  slug: 'michango-ya-harusi',
+                  label: 'Michango ya harusi',
+                  text: 'jinsi ya kufuatilia ahadi, malipo na salio.',
+                },
               ],
             },
           ],
@@ -701,7 +717,22 @@ export const GEO_PAGES: ContentPageDef[] = [
                 'Michango (contributions): money relatives and friends give towards the cost of the wedding.',
                 'Ahadi (pledge): the amount a guest promises to contribute, recorded before they pay.',
                 'Salio (balance): the difference between the pledge and what has been paid so far.',
-                'Contribution card: a card showing the guest their pledge, balance and the committee’s payment numbers.',
+                'Kadi ya mchango (contribution card): a card that asks the guest to contribute and shows their pledge, balance and where to send the money.',
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Contribution cards',
+                  text: 'see wedding and send-off samples.',
+                },
+                {
+                  slug: 'michango-ya-harusi',
+                  label: 'Wedding contributions',
+                  text: 'how to track pledges, payments and balances.',
+                },
               ],
             },
           ],

@@ -12,7 +12,7 @@ describe('sitemaps', () => {
   it('serves a unified flat urlset with canonical root URL and all 4 editions', () => {
     const entries = allSitemapEntries();
     const xml = renderUrlset(entries);
-    expect(entries).toHaveLength(93);
+    expect(entries).toHaveLength(95);
     expect(new Set(entries.map((e) => e.loc)).size).toBe(entries.length);
     expect(xml).toContain('<urlset ');
     expect(xml).not.toContain('<sitemapindex');
@@ -39,7 +39,7 @@ describe('sitemaps', () => {
 
   it('indexes one child sitemap per edition with its latest lastmod date', () => {
     const xml = renderIndex();
-    const latest = { sw: '2026-12-16', en: '2026-12-16', ke: '2026-11-26', ug: '2026-11-26' };
+    const latest = { sw: '2026-12-20', en: '2026-12-20', ke: '2026-11-26', ug: '2026-11-26' };
     for (const e of ['sw', 'en', 'ke', 'ug'] as const) {
       expect(xml).toContain(
         `<loc>https://kadisasa.com/sitemaps/${e}.xml</loc><lastmod>${latest[e]}</lastmod>`,

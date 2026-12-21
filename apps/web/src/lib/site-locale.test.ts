@@ -158,6 +158,7 @@ describe('localeUrl and hreflang — English-default', () => {
     expect(localeUrl('/', 'en')).toBe('/');
     expect(localeUrl('/', 'sw')).toBe('/sw');
     expect(localeUrl('/bei', 'sw')).toBe('/sw/bei');
+    expect(localeUrl('/k', 'sw')).toBe('/k');
     expect(localeUrl('/ke/pricing', 'en')).toBe('/ke/pricing');
     expect(localeUrl('/ke/pricing', 'sw')).toBe('/ke/pricing');
   });

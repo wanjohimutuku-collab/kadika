@@ -32,6 +32,10 @@ export interface SampleCard {
   sender?: string;
   dress?: string;
   seats?: 1 | 2;
+  /** The organiser's own message line; the built-in one when left out. */
+  message?: string;
+  /** Draws a contribution card (kadi ya mchango) instead of an invitation. */
+  contribution?: boolean;
 }
 
 export interface Section {

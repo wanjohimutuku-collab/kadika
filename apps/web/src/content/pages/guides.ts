@@ -544,7 +544,8 @@ export const GUIDE_PAGES: ContentPageDef[] = [
     slugEn: 'wedding-invitation-wording',
     group: 'guide',
     schema: 'Article',
-    updated: UPDATED,
+    published: UPDATED,
+    updated: '2026-12-20',
     related: [
       'kadi-ya-uchumba',
       'kadi-ya-send-off',
@@ -623,6 +624,16 @@ export const GUIDE_PAGES: ContentPageDef[] = [
             {
               t: 'note',
               text: 'Mchango wowote utapokelewa kwa shukrani. Unaweza kuchangia moja kwa moja kupitia kadi yako. Mungu akubariki.',
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Kadi ya mchango',
+                  text: 'tazama mifano ya kadi inayoomba mchango.',
+                },
+              ],
             },
           ],
         },
@@ -724,6 +735,16 @@ export const GUIDE_PAGES: ContentPageDef[] = [
             {
               t: 'note',
               text: 'Any contribution will be received with gratitude. You can contribute directly through your card. God bless you.',
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Contribution cards',
+                  text: 'see samples of a card that asks for a contribution.',
+                },
+              ],
             },
           ],
         },

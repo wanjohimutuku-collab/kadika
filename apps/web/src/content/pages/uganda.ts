@@ -14,7 +14,7 @@ export const UGANDA_PAGES: ContentPageDef[] = [
     slugEn: '',
     group: 'product',
     schema: 'WebPage',
-    updated: '2026-11-26',
+    updated: '2026-12-22',
     related: [
       'kwanjula-kuhingira-digital-invitation',
       'uganda-wedding-pledge-cards-guide',

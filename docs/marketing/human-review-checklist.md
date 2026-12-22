@@ -26,13 +26,13 @@ All 6 headline options documented in [apps/web/src/content/home.ts](file:///c:/U
 
 ### Kiswahili Options (`sw()`)
 
-1. **(Active)** `"Mialiko kamati inayoiamini. Kila mgeni anaingia bila shida."`
+1. **(Active)** `"Kadi za mwaliko za kidijitali Tanzania. Kila mgeni anaingia bila shida."`
 2. `"Kadi za mwaliko kwa kila mgeni, michango bila makato."`
 3. `"Mialiko ya kuaminika kwa familia, kamati na kila mgeni."`
 
 ### English Options (`en()`)
 
-1. **(Active)** `"Digital invitations committees trust. Every guest gets in."`
+1. **(Active)** `"Digital invitation cards in Tanzania. Every guest gets in."`
 2. `"Invitations every guest receives, with 0% cut on michango."`
 3. `"Trusted event invitations for families, committees, and every guest."`
 

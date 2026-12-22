@@ -18,6 +18,7 @@ export interface SitemapEntry {
   alternates: Record<string, string>;
 }
 
+const HOME_UPDATED = '2026-12-22';
 const CORE_UPDATED = '2026-11-26';
 
 const weight = (p: ContentPageDef) =>
@@ -36,7 +37,7 @@ export function sitemapEntries(edition: SiteEdition): SitemapEntry[] {
   }[] =
     market === 'tz'
       ? [
-          { path: '/', counterpart: ['/ke', '/ug'], updated: CORE_UPDATED, priority: 1 },
+          { path: '/', counterpart: ['/ke', '/ug'], updated: HOME_UPDATED, priority: 1 },
           { path: PRICING_PATH, updated: CORE_UPDATED, priority: 0.8 },
           { path: APP_DOWNLOAD_PATH, updated: CORE_UPDATED, priority: 0.6 },
         ]

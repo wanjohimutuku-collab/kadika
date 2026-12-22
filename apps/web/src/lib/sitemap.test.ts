@@ -39,7 +39,7 @@ describe('sitemaps', () => {
 
   it('indexes one child sitemap per edition with its latest lastmod date', () => {
     const xml = renderIndex();
-    const latest = { sw: '2026-12-20', en: '2026-12-20', ke: '2026-11-26', ug: '2026-11-26' };
+    const latest = { sw: '2026-12-22', en: '2026-12-22', ke: '2026-12-22', ug: '2026-12-22' };
     for (const e of ['sw', 'en', 'ke', 'ug'] as const) {
       expect(xml).toContain(
         `<loc>https://kadisasa.com/sitemaps/${e}.xml</loc><lastmod>${latest[e]}</lastmod>`,
@@ -50,7 +50,8 @@ describe('sitemaps', () => {
   it('gives core and refreshed company pages explicit 2026-11-26 lastmod dates', () => {
     const en = sitemapEntries('en');
     const sw = sitemapEntries('sw');
-    for (const path of ['/', '/bei', '/programu', '/about']) {
+    expect(en.find((e) => new URL(e.loc).pathname === '/')?.lastmod).toBe('2026-12-22');
+    for (const path of ['/bei', '/programu', '/about']) {
       const hit = en.find((e) => new URL(e.loc).pathname === path);
       expect(hit?.lastmod, path).toBe('2026-11-26');
     }

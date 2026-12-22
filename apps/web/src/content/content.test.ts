@@ -48,6 +48,18 @@ describe('content pages', () => {
     expect(c.description.length).toBeLessThanOrEqual(160);
   });
 
+  it.each([
+    ['sw', 'Kadi za mwaliko', 'Tanzania'],
+    ['en', 'invitation cards', 'Tanzania'],
+    ['ke', 'invitations', 'Kenya'],
+    ['ug', 'e-cards', 'Uganda'],
+  ] as const)('%s home headline names the product and the country', (e, product, country) => {
+    const c = homeCopy(e, DEFAULT_PRICING, 'kadisasa.com');
+    expect(c.hero.h1).toContain(product);
+    expect(c.hero.h1).toContain(country);
+    expect(c.hero.h1).toContain(c.heroAccent);
+  });
+
   it('makes counterparts reciprocal', () => {
     for (const p of ALL_PAGES) {
       const c = counterpartOf(p);

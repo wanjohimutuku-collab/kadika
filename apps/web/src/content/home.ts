@@ -129,6 +129,7 @@ export interface HeroStatCardsCopy {
 export interface HomeCopy {
   title: string;
   description: string;
+  /** `h1` names the product and country: Google and AI answers often show it as the page title. */
   hero: { h1: string; sub: string; primary: string; secondary: string };
   /** One word inside hero.h1 that gets the gold-accent treatment; case-sensitive. */
   heroAccent: string;
@@ -261,11 +262,11 @@ function sw(p: PriceFacts, domain: string): HomeCopy {
     description:
       'Kadi za mwaliko wa harusi, matukio ya kampuni, makongamano, birthday na mahafali Tanzania. Tuma kwa WhatsApp, SMS au PDF, fuatilia RSVP, skani QR bila mtandao.',
     // Headline options (SW):
-    // 1 (active): "Mialiko kamati inayoiamini. Kila mgeni anaingia bila shida."
+    // 1 (active): "Kadi za mwaliko za kidijitali Tanzania. Kila mgeni anaingia bila shida."
     // 2: "Kadi za mwaliko kwa kila mgeni, michango bila makato."
     // 3: "Mialiko ya kuaminika kwa familia, kamati na kila mgeni."
     hero: {
-      h1: 'Mialiko kamati inayoiamini. Kila mgeni anaingia bila shida.',
+      h1: 'Kadi za mwaliko za kidijitali Tanzania. Kila mgeni anaingia bila shida.',
       sub: 'Tuma kadi za QR kwa WhatsApp, SMS au karatasi, skani wageni mlangoni bila mtandao, na michango iende moja kwa moja kwa wenye sherehe bila makato.',
       primary: 'Anza bure',
       secondary: 'Nina namba ya kadi',
@@ -685,11 +686,11 @@ function en(p: PriceFacts, domain: string): HomeCopy {
     description:
       'Create digital e-cards and wedding invitations in Tanzania. Send via WhatsApp, SMS or PDF, track RSVPs & michango, and scan QR codes offline.',
     // Headline options (EN):
-    // 1 (active): "Digital invitations committees trust. Every guest gets in."
+    // 1 (active): "Digital invitation cards in Tanzania. Every guest gets in."
     // 2: "Invitations every guest receives, with 0% cut on michango."
     // 3: "Trusted event invitations for families, committees, and every guest."
     hero: {
-      h1: 'Digital invitations committees trust. Every guest gets in.',
+      h1: 'Digital invitation cards in Tanzania. Every guest gets in.',
       sub: 'Send personalised QR cards by WhatsApp, SMS or paper, check guests in offline at the gate, and keep 100% of michango straight with the hosts.',
       primary: 'Start free',
       secondary: 'I have a card number',
@@ -1103,7 +1104,7 @@ function ke(p: PriceFacts, domain: string): HomeCopy {
     description:
       'Digital invitations in Kenya for weddings, ruracio, graduations and corporate events by WhatsApp, SMS or print. Track RSVPs and pledges, scan QR offline.',
     hero: {
-      h1: 'Digital invitations Kenyan committees trust. Every guest gets in.',
+      h1: 'Digital invitations in Kenya. Every guest gets in.',
       sub: 'Send QR cards by WhatsApp, SMS or paper, check guests in offline at the gate, and track harambee pledges via M-Pesa Paybill or Till with 0% cut.',
       primary: 'Join the Kenya pilot',
       secondary: 'I have a card number',
@@ -1531,7 +1532,7 @@ function ug(p: PriceFacts, domain: string): HomeCopy {
       'Send digital wedding and Kwanjula e-cards in Uganda by WhatsApp, SMS or print. Track RSVPs, digital pledge cards in UGX & scan QR codes offline at the gate.',
     hero: {
       ...base.hero,
-      h1: 'Digital e-cards Ugandan committees trust. Every guest gets in.',
+      h1: 'Digital e-cards in Uganda. Every guest gets in.',
       sub: 'Send QR e-cards by WhatsApp, SMS or paper, check guests in offline at the gate, and track UGX pledge cards for Kwanjula, Kuhingira, and weddings.',
       primary: 'Join the Uganda pilot',
     },

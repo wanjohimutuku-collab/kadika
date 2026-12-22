@@ -545,7 +545,7 @@ export const GUIDE_PAGES: ContentPageDef[] = [
     group: 'guide',
     schema: 'Article',
     published: UPDATED,
-    updated: '2026-12-20',
+    updated: '2026-12-22',
     related: [
       'kadi-ya-uchumba',
       'kadi-ya-send-off',
@@ -638,6 +638,36 @@ export const GUIDE_PAGES: ContentPageDef[] = [
           ],
         },
         {
+          id: 'misemo',
+          h2: 'Maneno muhimu ya mwaliko kwa Kiingereza',
+          blocks: [
+            {
+              t: 'table',
+              head: ['Kiswahili', 'Kiingereza'],
+              rows: [
+                ['Mwaliko / kadi ya mwaliko', 'Invitation / invitation card'],
+                ['Umealikwa', 'You are invited'],
+                ['Karibu sana', 'You are most welcome'],
+                ['Tenga tarehe hii', 'Save the date'],
+                ['Tafadhali thibitisha kuhudhuria', 'Please confirm attendance (RSVP)'],
+                ['Jibu kabla ya [tarehe]', 'Reply by [date]'],
+                ['Harusi', 'Wedding'],
+                ['Mchango wa harusi', 'Wedding contribution'],
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kamusi-ya-harusi',
+                  label: 'Kamusi ya harusi',
+                  text: 'maneno zaidi ya harusi na maana yake kwa Kiingereza.',
+                },
+              ],
+            },
+          ],
+        },
+        {
           id: 'vidokezo',
           h2: 'Vidokezo vya kuandika vizuri',
           blocks: [
@@ -662,16 +692,24 @@ export const GUIDE_PAGES: ContentPageDef[] = [
           q: 'Maneno yanawekwa wapi kwenye Kadi Sasa?',
           a: 'Salamu yako inaonekana juu ya kadi, na maelezo mengine yanaingia kwenye sehemu ya tukio.',
         },
+        {
+          q: '“Umealikwa” kwa Kiingereza ni nini?',
+          a: 'Umealikwa ni “you are invited”. Mwaliko ni “invitation”, na kadi ya mwaliko ni “invitation card”.',
+        },
+        {
+          q: '“Save the date” kwa Kiswahili ni nini?',
+          a: 'Unaweza kuandika “Tenga tarehe hii”, ikifuatwa na majina ya wanandoa, tarehe na mahali. Kadi kamili ya mwaliko inafuata baadaye.',
+        },
       ],
     },
     en: {
       nav: 'Invitation wording',
-      title: 'Swahili Wedding Invitation Wording: 8 Samples (+ English)',
+      title: 'Swahili Wedding Invitation Wording: 8 Samples + Phrases',
       description:
-        'Copy-ready Swahili wedding invitation wording with English meanings: formal, Christian, Muslim, send-off and engagement samples, plus what a card must include.',
+        'Copy-ready Swahili wedding invitation wording with English meanings: 8 samples, plus key phrases like umealikwa (you are invited) and save the date.',
       h1: 'Wedding invitation wording (8 samples)',
       answer:
-        'A good invitation has the names, date, time, place, a number to confirm and a reply-by date. Below are eight Swahili samples for weddings, send-offs and engagements you can copy and adapt, with English meaning notes.',
+        'A good Swahili invitation has the names, date (tarehe), time (saa), place (mahali), a number to confirm and a reply-by date. Below are eight Swahili samples for weddings, send-offs and engagements you can copy and adapt, each with its English meaning, plus the key phrases.',
       sections: [
         {
           id: 'must',
@@ -699,42 +737,74 @@ export const GUIDE_PAGES: ContentPageDef[] = [
             { t: 'h3', text: '1. Wedding (formal)' },
             {
               t: 'note',
-              text: 'We are delighted to invite you to the wedding of [name] and [name]. Date: [date]. Time: [time]. Venue: [venue]. Please confirm by [date]. You are most welcome.',
+              text: 'Tunayo furaha kubwa kukualika kwenye harusi ya [jina] na [jina]. Tarehe: [tarehe]. Saa: [saa]. Mahali: [mahali]. Tafadhali thibitisha kuhudhuria kabla ya [tarehe]. Karibu sana.',
+            },
+            {
+              t: 'p',
+              text: 'In English: We are delighted to invite you to the wedding of [name] and [name]. Date: [date]. Time: [time]. Venue: [venue]. Please confirm by [date]. You are most welcome.',
             },
             { t: 'h3', text: '2. Wedding (Christian)' },
             {
               t: 'note',
-              text: 'By the grace of God, [name] and [name] invite you to witness their marriage service. Date: [date]. Time: [time]. Church: [name]. A reception follows at [venue].',
+              text: 'Kwa neema ya Mungu, [jina] na [jina] wanakualika kushuhudia ibada ya ndoa yao. Tarehe: [tarehe]. Saa: [saa]. Kanisa: [jina]. Karamu itafuata katika [ukumbi].',
+            },
+            {
+              t: 'p',
+              text: 'In English: By the grace of God, [name] and [name] invite you to witness their marriage service. Date: [date]. Time: [time]. Church: [name]. A reception follows at [venue].',
             },
             { t: 'h3', text: '3. Wedding (Muslim)' },
             {
               t: 'note',
-              text: 'Bismillah. We invite you to the nikah and celebration of [name] and [name]. Date: [date]. Time: [time]. Place: [mosque/venue]. May God bless them.',
+              text: 'Bismillahi. Tunakualika kwenye nikah na hafla ya [jina] na [jina]. Tarehe: [tarehe]. Saa: [saa]. Mahali: [msikiti/ukumbi]. Mwenyezi Mungu awabariki.',
+            },
+            {
+              t: 'p',
+              text: 'In English: Bismillah. We invite you to the nikah and celebration of [name] and [name]. Date: [date]. Time: [time]. Place: [mosque/venue]. May God bless them.',
             },
             { t: 'h3', text: '4. Wedding (modern)' },
             {
               t: 'note',
-              text: '[name] and [name] are getting married! Join us on [date] at [time], [venue]. Your presence is the greatest gift.',
+              text: '[jina] na [jina] wanaoana! Jiunge nasi kusherehekea tarehe [tarehe] saa [saa], [ukumbi]. Uwepo wako ndiyo zawadi kubwa.',
+            },
+            {
+              t: 'p',
+              text: 'In English: [name] and [name] are getting married! Join us on [date] at [time], [venue]. Your presence is the greatest gift.',
             },
             { t: 'h3', text: '5. Send-off' },
             {
               t: 'note',
-              text: 'The family of [name] invites you to a send-off celebration for [name] before her marriage. Date: [date]. Time: [time]. Venue: [venue]. Please confirm on [number].',
+              text: 'Familia ya [jina] inakualika kwenye sherehe ya kumuaga [jina] kabla ya ndoa yake. Tarehe: [tarehe]. Saa: [saa]. Mahali: [mahali]. Tafadhali thibitisha kwa [namba].',
+            },
+            {
+              t: 'p',
+              text: 'In English: The family of [name] invites you to a send-off celebration for [name] before her marriage. Date: [date]. Time: [time]. Venue: [venue]. Please confirm on [number].',
             },
             { t: 'h3', text: '6. Engagement' },
             {
               t: 'note',
-              text: 'Our families are happy to invite you to the engagement celebration of [name] and [name]. Date: [date]. Time: [time]. Venue: [venue].',
+              text: 'Familia zetu zinafurahi kukualika kwenye sherehe ya uchumba wa [jina] na [jina]. Tarehe: [tarehe]. Saa: [saa]. Mahali: [mahali].',
+            },
+            {
+              t: 'p',
+              text: 'In English: Our families are happy to invite you to the engagement celebration of [name] and [name]. Date: [date]. Time: [time]. Venue: [venue].',
             },
             { t: 'h3', text: '7. Kitchen party' },
             {
               t: 'note',
-              text: 'You are welcome at [name]’s kitchen party. Date: [date]. Time: [time]. Venue: [venue]. A kitchen gift is welcome. Confirm on [number].',
+              text: 'Karibu kwenye kitchen party ya [jina]. Tarehe: [tarehe]. Saa: [saa]. Mahali: [mahali]. Zawadi ya jikoni inakaribishwa. Thibitisha kwa [namba].',
+            },
+            {
+              t: 'p',
+              text: 'In English: You are welcome at [name]’s kitchen party. Date: [date]. Time: [time]. Venue: [venue]. A kitchen gift is welcome. Confirm on [number].',
             },
             { t: 'h3', text: '8. Contribution request' },
             {
               t: 'note',
-              text: 'Any contribution will be received with gratitude. You can contribute directly through your card. God bless you.',
+              text: 'Mchango wowote utapokelewa kwa shukrani. Unaweza kuchangia moja kwa moja kupitia kadi yako. Mungu akubariki.',
+            },
+            {
+              t: 'p',
+              text: 'In English: Any contribution will be received with gratitude. You can contribute directly through your card. God bless you.',
             },
             {
               t: 'links',
@@ -743,6 +813,36 @@ export const GUIDE_PAGES: ContentPageDef[] = [
                   slug: 'kadi-ya-mchango',
                   label: 'Contribution cards',
                   text: 'see samples of a card that asks for a contribution.',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'phrases',
+          h2: 'Key invitation phrases in Swahili',
+          blocks: [
+            {
+              t: 'table',
+              head: ['English', 'Swahili'],
+              rows: [
+                ['Invitation / invitation card', 'Mwaliko / kadi ya mwaliko'],
+                ['You are invited', 'Umealikwa'],
+                ['You are most welcome', 'Karibu sana'],
+                ['Save the date', 'Tenga tarehe hii'],
+                ['Please confirm attendance (RSVP)', 'Tafadhali thibitisha kuhudhuria'],
+                ['Reply by [date]', 'Jibu kabla ya [tarehe]'],
+                ['Wedding', 'Harusi'],
+                ['Wedding contribution', 'Mchango wa harusi'],
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kamusi-ya-harusi',
+                  label: 'Wedding glossary',
+                  text: 'more Swahili wedding words with their English meaning.',
                 },
               ],
             },
@@ -772,6 +872,14 @@ export const GUIDE_PAGES: ContentPageDef[] = [
         {
           q: 'Where does my wording go in Kadi Sasa?',
           a: 'Your greeting shows at the top of the card, and other details go in the event section.',
+        },
+        {
+          q: 'How do you say “you are invited” in Swahili?',
+          a: 'You are invited is “umealikwa”. An invitation is “mwaliko” and an invitation card is “kadi ya mwaliko”.',
+        },
+        {
+          q: 'How do you write “save the date” in Swahili?',
+          a: 'Write “Tenga tarehe hii”, followed by the couple’s names, the date and the place. The full invitation card follows later.',
         },
       ],
     },

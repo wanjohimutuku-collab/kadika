@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Smartphone } from 'lucide-react';
@@ -17,6 +18,7 @@ import { useToast } from '@/components/ui/toast';
 import { getRepository } from '@/lib/repo';
 import { qk, useEventCountry } from '@/lib/queries';
 import { formatMoney } from '@/lib/format';
+import { purchasePath } from '@/lib/purchase-outcome';
 
 const NETWORK_LABEL: Record<MobileMoneyMethodId, string> = {
   mpesa: 'M-Pesa',
@@ -35,8 +37,9 @@ export interface BuyItem {
 
 /**
  * Paying for cards or reminders: by phone (a mobile-money prompt, then a short wait while the host
- * approves it) or by bank or cash (an order staff confirm). Shared by the Plan page and the welcome
- * flow after creating an event.
+ * approves it) or by bank or cash (an order staff confirm). Shared by the Plan page, SMS credits and
+ * the welcome flow after creating an event. Every order ends on its own page (billing/asante), except
+ * a phone payment that fails while the host waits: they stay here to try again.
  */
 export function BuySheet({
   eventId,
@@ -44,21 +47,19 @@ export function BuySheet({
   currency,
   mobilePayAvailable,
   onClose,
-  onPaid,
 }: {
   eventId: string;
   item: BuyItem | null;
   currency: Currency;
   mobilePayAvailable: boolean;
   onClose: () => void;
-  /** Called once the order is paid, or placed for staff to confirm (`manual`). */
-  onPaid?: (p: PurchaseView) => void;
 }) {
   const t = useTranslations('billing');
   const ts = useTranslations('states');
   const tc = useTranslations('common');
   const toast = useToast();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const country = useEventCountry(eventId);
   const networks = paymentMethodsFor(country);
   const [method, setMethod] = useState<'mobile' | 'manual'>(
@@ -77,9 +78,9 @@ export function BuySheet({
   }, [e164, networks]);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: qk.billing(eventId) });
-  const done = async (p: PurchaseView) => {
-    await refresh();
-    onPaid?.(p);
+  const showOrder = (p: PurchaseView) => {
+    void refresh();
+    router.push(purchasePath(eventId, p.id));
   };
   const order = useMutation({
     mutationFn: () =>
@@ -90,15 +91,14 @@ export function BuySheet({
           : { ...item!.order, method },
         key,
       ),
-    onSuccess: async (p) => {
+    onSuccess: (p) => {
       onClose();
       setKey(crypto.randomUUID());
       if (p.status === 'pending' && p.method === 'mobile') {
         setWaiting(p);
         return;
       }
-      toast({ tone: 'success', title: p.status === 'paid' ? t('paidToast') : t('manualToast') });
-      await done(p);
+      showOrder(p);
     },
     onError: () => toast({ tone: 'error', title: ts('errorTitle') }),
   });
@@ -107,26 +107,29 @@ export function BuySheet({
   useEffect(() => {
     if (!waiting) return;
     const started = Date.now();
+    let live = true;
     const timer = setInterval(async () => {
       const p = await getRepository()
         .getPurchase(eventId, waiting.id)
         .catch(() => null);
+      if (!live) return;
       if (p && p.status !== 'pending') {
         setWaiting(null);
         if (p.status === 'paid') {
-          toast({ tone: 'success', title: t('paidToast') });
-          await done(p);
+          showOrder(p);
         } else {
           toast({ tone: 'error', title: t('failedToast') });
           await refresh();
         }
       } else if (Date.now() - started > 90_000) {
         setWaiting(null);
-        toast({ tone: 'info', title: t('slowToast') });
-        await refresh();
+        showOrder(waiting);
       }
     }, 3_000);
-    return () => clearInterval(timer);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
     // One poll per waiting order: re-running on every render would restart the 90 s window.
   }, [waiting?.id]);
 
@@ -201,7 +204,11 @@ export function BuySheet({
 
       <BottomSheet
         open={!!waiting}
-        onOpenChange={(o) => !o && setWaiting(null)}
+        onOpenChange={(o) => {
+          if (o || !waiting) return;
+          setWaiting(null);
+          showOrder(waiting);
+        }}
         closeLabel={tc('close')}
         title={t('waitingTitle')}
         description={t('waitingBody')}

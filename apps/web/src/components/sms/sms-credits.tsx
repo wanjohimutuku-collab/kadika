@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageSquareText, ShieldAlert } from 'lucide-react';
@@ -22,6 +23,7 @@ import { useToast } from '@/components/ui/toast';
 import { getRepository } from '@/lib/repo';
 import { qk, useSession } from '@/lib/queries';
 import { formatDateShort, formatMoney, formatNumber } from '@/lib/format';
+import { purchasePath } from '@/lib/purchase-outcome';
 
 const STATUS_TONE = {
   pending: 'warning',
@@ -139,11 +141,14 @@ export function SmsCredits({ id }: { id: string }) {
                     {b.purchases.map((p) => (
                       <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold">
+                          <Link
+                            href={purchasePath(id, p.id)}
+                            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                          >
                             {p.kind === 'grant'
                               ? tb('grant')
                               : t('pack', { count: formatNumber(p.adds.messages) })}
-                          </p>
+                          </Link>
                           <p className="text-sm text-muted">
                             {formatDateShort(p.createdAt, locale)}
                             {p.kind === 'grant' ? '' : ` · ${formatMoney(p.amount, p.currency)}`}

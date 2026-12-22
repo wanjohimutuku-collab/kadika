@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { cardTemplateOf, pick } from '@harusi/schemas';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +38,6 @@ export default function WelcomePage({ params }: { params: Promise<{ id: string }
   const t = useTranslations('welcome');
   const tb = useTranslations('billing');
   const locale = useLocale() === 'en' ? 'en' : 'sw';
-  const router = useRouter();
   const event = useEvent(id);
   const billing = useQuery({
     queryKey: qk.billing(id),
@@ -259,7 +257,6 @@ export default function WelcomePage({ params }: { params: Promise<{ id: string }
                   currency={b.currency}
                   mobilePayAvailable={b.mobilePayAvailable}
                   onClose={() => setItem(null)}
-                  onPaid={() => router.push(`/app/e/${id}/guests/import`)}
                 />
               </div>
             );

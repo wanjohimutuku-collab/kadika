@@ -2427,7 +2427,6 @@
     "waitingTitle": "Thibitisha kwenye simu yako",
     "waitingBody": "Fungua ombi la malipo kwenye simu na uweke PIN yako.",
     "paidToast": "Malipo yamepokelewa. Salio limeongezwa.",
-    "manualToast": "Oda imewekwa. Itaongezwa ukishalipa na tukathibitisha.",
     "failedToast": "Malipo hayakufanikiwa. Jaribu tena.",
     "slowToast": "Bado tunasubiri jibu la malipo. Tutaongeza salio likifika.",
     "history": "Oda zako",
@@ -2457,7 +2456,50 @@
     "betterTierAction": "Chagua kadi {n}",
     "howMany": "Idadi ya kadi",
     "orderDetail": "Kadi {n} × {price}, pamoja na vikumbusho {credits}",
-    "creditPack": "Vikumbusho {n}"
+    "creditPack": "Vikumbusho {n}",
+    "thanks": {
+      "paid": {
+        "title": "Asante! Malipo yamepokelewa",
+        "body": "Salio lako limeongezwa na liko tayari kutumika."
+      },
+      "gift": {
+        "title": "Umepokea zawadi",
+        "body": "Timu yetu imeongeza salio hili kwenye tukio lako."
+      },
+      "waiting": {
+        "title": "Tunasubiri malipo yako",
+        "body": "Thibitisha ombi la malipo kwenye simu yako. Kama umeshathibitisha, usilipe tena: ukurasa huu utajisasisha wenyewe."
+      },
+      "ordered": {
+        "title": "Oda yako imepokelewa",
+        "body": "Timu yetu itawasiliana nawe kuhusu jinsi ya kulipa. Tumia namba ya kumbukumbu hapa chini unapolipa; salio litaongezwa tukishathibitisha malipo."
+      },
+      "failed": {
+        "title": "Malipo hayakufanikiwa",
+        "body": "Hakuna salio lililoongezwa. Unaweza kujaribu tena au kuchagua njia nyingine ya kulipa."
+      },
+      "cancelled": {
+        "title": "Oda hii imeghairiwa",
+        "body": "Hakuna salio lililoongezwa. Unaweza kuweka oda mpya wakati wowote."
+      },
+      "summary": "Oda yako",
+      "added": "Salio lililoongezwa",
+      "item": "Ulichoagiza",
+      "amount": "Kiasi",
+      "amountPaid": "Kiasi kilicholipwa",
+      "date": "Tarehe",
+      "referenceLabel": "Namba ya kumbukumbu",
+      "copy": "Nakili",
+      "copyFailed": "Imeshindikana kunakili. Chagua namba uinakili mwenyewe.",
+      "next": {
+        "addGuests": "Ongeza wageni",
+        "sendCards": "Tuma kadi",
+        "sendReminders": "Tuma vikumbusho",
+        "writeSms": "Andika SMS"
+      },
+      "tryAgain": "Jaribu tena",
+      "viewOrders": "Tazama oda zako"
+    }
   },
   "pricing": {
     "metaTitle": "Bei za kadi za harusi za kidijitali | {brand}",

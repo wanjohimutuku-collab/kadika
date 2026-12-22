@@ -571,7 +571,7 @@ export const GEO_PAGES: ContentPageDef[] = [
     group: 'guide',
     schema: 'Article',
     published: UPDATED,
-    updated: '2026-12-20',
+    updated: '2026-12-22',
     related: [
       'michango-ya-harusi',
       'kadi-ya-send-off',
@@ -580,12 +580,12 @@ export const GEO_PAGES: ContentPageDef[] = [
     ],
     sw: {
       nav: 'Kamusi ya harusi',
-      title: 'Kamusi ya Harusi: Maneno ya Kamati, Michango na Sherehe',
+      title: 'Kamusi ya Harusi: Mchango, Kamati na Ahadi kwa Kiingereza',
       description:
         'Maana ya maneno ya harusi za Kitanzania: kamati, kikao, michango, ahadi, send-off, kitchen party, nikah, walima, mahari na mengine, kwa Kiswahili rahisi.',
       h1: 'Kamusi ya harusi: maneno ambayo kila kamati inatumia',
       answer:
-        'Harusi za Tanzania zina maneno yake. Kamati ni kundi la ndugu na marafiki wanaoandaa sherehe, kikao ni mkutano wao, michango ni fedha wanazochangia wageni, na ahadi ni kiasi mgeni anachoahidi kabla ya kulipa. Kamusi hii inaeleza maneno hayo na mengine kwa ufupi.',
+        'Mchango wa harusi kwa Kiingereza ni wedding contribution. Kamati ni kundi la ndugu na marafiki wanaoandaa sherehe, kikao ni mkutano wao, michango ni fedha wanazochangia wageni, na ahadi ni kiasi mgeni anachoahidi kabla ya kulipa. Kamusi hii inaeleza maneno hayo na mengine kwa Kiswahili rahisi, pamoja na maana yake kwa Kiingereza.',
       sections: [
         {
           id: 'kamati',
@@ -689,7 +689,7 @@ export const GEO_PAGES: ContentPageDef[] = [
         'Michango in English means wedding contributions, kamati is the committee and mweka hazina the treasurer. Plain-English meanings of 20 Tanzanian wedding words.',
       h1: 'Tanzanian wedding glossary: the words every committee uses',
       answer:
-        'Tanzanian weddings have their own vocabulary. A kamati is the group of relatives and friends who organise the wedding, a kikao is their meeting, michango are the contributions guests give, and an ahadi is the amount a guest pledges before paying. This glossary explains these words and more in brief.',
+        'Mchango wa harusi in English means wedding contribution, and michango are the contributions guests give to pay for the wedding. A kamati is the group of relatives and friends who organise it, a kikao is their meeting, and an ahadi is the amount a guest pledges before paying. This glossary explains these words and more.',
       sections: [
         {
           id: 'committee',

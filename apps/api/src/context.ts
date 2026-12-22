@@ -1,5 +1,5 @@
 import type { JWTVerifyGetKey } from 'jose';
-import type { Db } from '@harusi/db';
+import type { Db, PoolStats } from '@harusi/db';
 import type { Country } from '@harusi/schemas/country';
 import type { DeliveryState } from '@harusi/messaging';
 import type { PaymentProvider } from '@harusi/payments';
@@ -15,6 +15,8 @@ import type { SignInSettingsService, SignInState } from './services/signin-setti
 /** Everything a service needs. Tests pass fakes (PGlite, fake SMS, fixed clock). */
 export interface Deps {
   db: Db;
+  /** Connection pool numbers for /ready (ADR 066); absent in tests (PGlite has no pool). */
+  dbPoolStats?: () => PoolStats;
   /** SMS for Tanzanian numbers (and the default route). Other countries: `smsByCountry`. */
   sms: MessagingProvider;
   smsByCountry?: Partial<Record<Country, MessagingProvider>>;

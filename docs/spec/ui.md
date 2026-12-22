@@ -228,7 +228,7 @@ Tone: warm, respectful (use "Karibu", "Tafadhali"), no slang, no emoji in system
 
 ## 17.13 Motion
 
-Duration 150–200 ms, ease-out; sheets slide up; list changes fade. Gate overlay appears instantly (≤ 50 ms) with no transition. Respect reduced-motion on web and OS settings on mobile.
+Duration 150–200 ms, ease-out; sheets slide up; list changes fade. Gate overlay appears instantly (≤ 50 ms) with no transition. Respect reduced-motion on web and OS settings on mobile. One exception: checking a sign-in code (ADR 065).
 
 ## 17.14 UI acceptance criteria (add to the phase "Done when")
 

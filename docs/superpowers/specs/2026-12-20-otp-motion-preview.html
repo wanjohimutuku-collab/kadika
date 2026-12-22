@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="sw">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>KadiSasa sign-in code motion</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #efe9df;
+      font-family: system-ui, 'Segoe UI', sans-serif;
+      color: #0a0a07;
+    }
+    .ctl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    button {
+      font: inherit;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid #cfc6b8;
+      background: #fff;
+      cursor: pointer;
+    }
+    #ok {
+      background: #c81018;
+      color: #fff;
+      border-color: #c81018;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .web {
+      width: 350px;
+      box-sizing: border-box;
+      background: #fff;
+      border: 1px solid #e6dfd3;
+      border-radius: 24px;
+      padding: 28px 25px 20px;
+    }
+    .ph {
+      width: 290px;
+      box-sizing: border-box;
+      background: #0a0a07;
+      color: #fff;
+      border: 7px solid #2a2a26;
+      border-radius: 38px;
+      padding: 34px 12px 24px;
+    }
+    h3 {
+      font-size: 25px;
+      line-height: 1.2;
+      margin: 0 0 4px;
+      min-height: 30px;
+    }
+    .ph h3 {
+      font-size: 23px;
+    }
+    .s {
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 42px;
+      margin: 0 0 16px;
+    }
+    .st {
+      position: relative;
+      height: 210px;
+      margin: 0 auto;
+    }
+    .c {
+      position: absolute;
+      left: 0;
+      top: 0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid;
+      font-weight: 600;
+    }
+    .f {
+      position: absolute;
+      left: 0;
+      right: 0;
+      font-size: 14px;
+    }
+    .hx {
+      position: absolute;
+      width: 108px;
+      height: 108px;
+    }
+  </style>
+  <div class="ctl">
+    <button id="ok">Right code</button><button id="bad">Wrong code</button
+    ><button id="lang">English</button
+    ><label
+      >Server reply <input id="net" type="range" min=".3" max="4" step=".1" value="1.6" />
+      <span id="no">1.6 s</span></label
+    ><label><input id="rm" type="checkbox" /> Reduced motion</label>
+  </div>
+  <div class="row">
+    <div class="web">
+      <h3></h3>
+      <p class="s" aria-live="polite"></p>
+      <div class="st" data-w="296" data-cw="42" data-ch="54" data-r="52"></div>
+    </div>
+    <div class="ph">
+      <h3></h3>
+      <p class="s"></p>
+      <div class="st" data-w="248" data-cw="35" data-ch="50" data-r="48" data-dark="1"></div>
+    </div>
+  </div>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      $$ = (s) => [...document.querySelectorAll(s)];
+    const T = {
+      sw: {
+        idle: 'Thibitisha simu yako',
+        busy: 'Inathibitisha…',
+        bad: 'Jaribu tena',
+        ok: 'Imethibitishwa',
+        sent: 'Namba ya tarakimu 6 imetumwa kwa +255 712 345 678',
+        err: 'Namba si sahihi. Majaribio 4 yamebaki.',
+        re: 'Tuma tena baada ya 0:28',
+      },
+      en: {
+        idle: 'Verify your phone',
+        busy: 'Confirming…',
+        bad: 'Try again',
+        ok: 'Verified',
+        sent: '6-digit code sent to +255 712 345 678',
+        err: 'The code is not correct. 4 attempts left.',
+        re: 'Resend in 0:28',
+      },
+    };
+    const LT = {
+        bg: '#ffffff',
+        ink: '#0A0A07',
+        mut: '#5F6368',
+        line: '#E6DFD3',
+        fill: '#a9a39a',
+        pri: '#C81018',
+        bad: '#B3261E',
+        badbg: '#fdf3f2',
+        ok: '#1E7D3A',
+      },
+      DK = {
+        bg: '#161614',
+        ink: '#ffffff',
+        mut: '#A7ADA9',
+        line: '#2A2A26',
+        fill: '#5c5c55',
+        pri: '#ED1C24',
+        bad: '#FF5A5F',
+        badbg: '#2a1516',
+        ok: '#1FE086',
+      };
+    let lang = 'sw',
+      phase = 'idle',
+      run = 0;
+    const S = { enter: 1, m: 0, spin: 0, close: 0, tick: 0, shake: 0, foot: 1, d: '' };
+    const stages = $$('.st').map((el) => {
+      const n = (k) => +el.dataset[k],
+        w = n('w'),
+        cw = n('cw'),
+        ch = n('ch'),
+        p = el.dataset.dark ? DK : LT;
+      el.style.width = w + 'px';
+      const cells = [0, 1, 2, 3, 4, 5].map(() => {
+        const d = document.createElement('div');
+        d.className = 'c';
+        d.style.fontSize = cw > 38 ? '25px' : '22px';
+        el.append(d);
+        return d;
+      });
+      const h = document.createElement('div');
+      h.className = 'hx';
+      h.style.left = w / 2 - 54 + 'px';
+      h.style.top = '68px';
+      h.innerHTML = `<svg viewBox="0 0 108 108" width="108" height="108"><path d="M54 14 88.6 34V74L54 94 19.4 74V34Z" fill="${p.pri}" stroke="${p.pri}" stroke-width="18" stroke-linejoin="round"/><path class="tk" d="M36 55l13 13 24-27" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="56"/></svg>`;
+      el.append(h);
+      const f = document.createElement('div');
+      f.className = 'f';
+      f.style.cssText = `top:${ch + 16}px;color:${p.mut}`;
+      el.append(f);
+      return {
+        w,
+        cw,
+        ch,
+        r: n('r'),
+        p,
+        cells,
+        h,
+        tk: h.querySelector('.tk'),
+        f,
+        gap: (w - 6 * cw) / 5,
+        title: el.parentNode.querySelector('h3'),
+        sub: el.parentNode.querySelector('.s'),
+      };
+    });
+    const L = (a, b, t) => a + (b - a) * t,
+      cl = (v) => Math.max(0, Math.min(1, v)),
+      io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+      out = (t) => 1 - Math.pow(1 - t, 3);
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
+      mix = (a, b, t) => {
+        a = hex(a);
+        b = hex(b);
+        return `rgb(${a.map((v, i) => Math.round(L(v, b[i], t)))})`;
+      };
+    function draw() {
+      for (const s of stages) {
+        const p = s.p;
+        s.cells.forEach((c, i) => {
+          const m = io(cl(S.m * 1.5 - i * 0.1)),
+            e = out(cl(S.enter * 1.6 - i * 0.12)),
+            k = S.close,
+            a = ((i * 60 - 90 + S.spin) * Math.PI) / 180,
+            r = s.r * (1 - 0.5 * k);
+          const x =
+              L(L(s.w / 2, i * (s.cw + s.gap) + s.cw / 2, e), s.w / 2 + Math.cos(a) * r, m) +
+              (S.shake ? Math.sin(S.shake * Math.PI * 5) * 6 * (1 - S.shake) : 0),
+            y = L(s.ch / 2, 122 + Math.sin(a) * r, m) - Math.sin(m * Math.PI) * 10;
+          const w = L(s.cw, L(28, 44, k), m),
+            h = L(s.ch, L(42, 46, k), m);
+          let d = (((i * 60 + S.spin) % 180) + 180) % 180;
+          if (d > 90) d -= 180;
+          const edge =
+            phase == 'bad'
+              ? p.bad
+              : phase == 'idle' && S.d.length == i
+                ? p.pri
+                : S.d[i]
+                  ? p.fill
+                  : p.line;
+          Object.assign(c.style, {
+            width: w + 'px',
+            height: h + 'px',
+            borderRadius: L(9, w / 2, m) + 'px',
+            transform: `translate(${x - w / 2}px,${y - h / 2}px) rotate(${d * m}deg) scale(${L(0.4, 1, e)})`,
+            opacity: cl(e * 2) * (1 - cl(k * 3 - 2)),
+            background: mix(phase == 'bad' ? p.badbg : p.bg, p.pri, m),
+            borderColor: mix(edge, p.pri, m),
+            color: phase == 'bad' ? p.bad : p.ink,
+          });
+          c.textContent = m > 0.3 ? '' : S.d[i] || '';
+        });
+        s.h.style.opacity = cl(S.close * 2 - 0.8);
+        s.h.style.transform = `scale(${L(0.6, 1, out(S.close))})`;
+        s.tk.style.strokeDashoffset = 56 * (1 - S.tick);
+        s.tk.style.opacity = S.tick ? 1 : 0;
+        s.f.style.opacity = S.foot;
+      }
+    }
+    function text() {
+      const t = T[lang];
+      for (const s of stages) {
+        s.title.textContent = t[phase];
+        s.title.style.color = phase == 'ok' ? s.p.ok : '';
+        s.sub.textContent = phase == 'bad' ? t.err : phase == 'idle' ? t.sent : '';
+        s.sub.style.color = phase == 'bad' ? s.p.bad : s.p.mut;
+        s.f.textContent = t.re;
+      }
+    }
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    function tw(id, to, ms) {
+      if ($('#rm').checked) ms = 1;
+      const o = { ...S },
+        t0 = performance.now();
+      return new Promise((res) => {
+        (function f() {
+          if (id != run) return res();
+          const q = cl((performance.now() - t0) / ms);
+          for (const k in to) S[k] = L(o[k], to[k], q);
+          draw();
+          q < 1 ? requestAnimationFrame(f) : res();
+        })();
+      });
+    }
+    async function play(good) {
+      const id = ++run,
+        live = () => id == run,
+        rm = $('#rm').checked;
+      Object.assign(S, {
+        enter: rm ? 1 : 0,
+        m: 0,
+        spin: 0,
+        close: 0,
+        tick: 0,
+        shake: 0,
+        foot: 1,
+        d: '',
+      });
+      phase = 'idle';
+      text();
+      draw();
+      await tw(id, { enter: 1 }, 500);
+      for (const d of good ? '090801' : '187594') {
+        await wait(150);
+        if (!live()) return;
+        S.d += d;
+        draw();
+      }
+      await wait(180);
+      if (!live()) return;
+      phase = 'busy';
+      text();
+      let on = true,
+        last = performance.now();
+      (function sp() {
+        if (!live() || !on) return;
+        const n = performance.now();
+        S.spin += (n - last) * 0.16 * S.m;
+        last = n;
+        draw();
+        requestAnimationFrame(sp);
+      })();
+      const net = wait($('#net').value * 1000);
+      if (!rm) await tw(id, { m: 1, foot: 0 }, 480);
+      await net;
+      if (!live()) return;
+      if (good) {
+        phase = 'ok';
+        text();
+        if (rm) ((S.m = 1), (S.foot = 0));
+        await tw(id, { close: 1 }, 420);
+        on = false;
+        await tw(id, { tick: 1 }, 240);
+      } else {
+        on = false;
+        phase = 'bad';
+        text();
+        await tw(id, { m: 0 }, 460);
+        if (!rm) await tw(id, { shake: 1 }, 300);
+        S.shake = 0;
+        await wait(600);
+        if (!live()) return;
+        S.d = '';
+        await tw(id, { foot: 1 }, 180);
+      }
+    }
+    $('#ok').onclick = () => play(true);
+    $('#bad').onclick = () => play(false);
+    $('#lang').onclick = (e) => {
+      lang = lang == 'sw' ? 'en' : 'sw';
+      e.target.textContent = lang == 'sw' ? 'English' : 'Kiswahili';
+      text();
+    };
+    $('#net').oninput = (e) => ($('#no').textContent = (+e.target.value).toFixed(1) + ' s');
+    text();
+    draw();
+    play(true);
+  </script>
+</html>

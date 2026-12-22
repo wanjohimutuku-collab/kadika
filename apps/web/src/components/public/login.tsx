@@ -3,23 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import {
-  ArrowUpRight,
-  Briefcase,
-  Check,
-  Gift,
-  Heart,
-  Lock,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowUpRight, Briefcase, Gift, Heart, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { isRepositoryError } from '@harusi/api-client';
 import { countryOfE164, SIGN_IN_COUNTRIES, type Country } from '@harusi/schemas/country';
 import { parsePhone } from '@/lib/country';
 import type { Locale } from '@harusi/i18n';
 import { SiteLink as Link } from '@/components/site/site-link';
-import { Button, Spinner } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Banner } from '@/components/ui/display';
 import { QrBlock } from '@/components/ui/qr-block';
 import { OtpField, PhoneField, Select, TextField, type OtpStatus } from '@/components/ui/form';
@@ -197,7 +187,7 @@ export function LoginPhone() {
                   'min-h-10 rounded-full px-3 text-sm font-semibold transition-all duration-200',
                   active
                     ? 'bg-white text-[#0a2640] shadow-xs ring-1 ring-[#e3e8ee]'
-                    : 'text-[#494d59] hover:text-[#5469d4]',
+                    : 'text-[#494d59] hover:text-primary',
                 )}
               >
                 {tab.label}
@@ -207,7 +197,7 @@ export function LoginPhone() {
         </div>
 
         {mode === 'login' ? (
-          <p className="mb-1 text-xs font-semibold tracking-[0.16em] text-[#3b4cc0] uppercase">
+          <p className="mb-1 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
             {t('loginWelcome')}
           </p>
         ) : null}
@@ -318,8 +308,8 @@ export function LoginPhone() {
                         className={cn(
                           'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
                           active
-                            ? 'border-[#5469d4] bg-[#eef2ff] text-[#3b4cc0]'
-                            : 'border-[#e3e8ee] bg-white text-[#494d59] hover:border-[#5469d4]/40 hover:text-[#0a2640]',
+                            ? 'border-primary bg-primary/5 text-primary'
+                            : 'border-[#e3e8ee] bg-white text-[#494d59] hover:border-primary/40 hover:text-[#0a2640]',
                         )}
                       >
                         <Icon className="size-3.5" aria-hidden="true" />
@@ -384,7 +374,7 @@ export function LoginPhone() {
             size="lg"
             block
             loading={busy}
-            className="qw-btn-primary rounded-full! border-0!"
+            className="rounded-full!"
             data-testid="send-code"
           >
             {mode === 'signup' ? t('signupCta') : t('loginCta')}
@@ -396,14 +386,14 @@ export function LoginPhone() {
 
       <div className="flex flex-col gap-2.5 px-1">
         <p className="flex items-start gap-2 text-sm text-[#494d59]">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#5469d4]" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <span>{t('trust')}</span>
         </p>
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-[#494d59]">
           <span>{t('guestPrompt')}</span>
           <Link
             href="/k"
-            className="inline-flex items-center gap-1 font-semibold text-[#5469d4] underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
           >
             <span>{t('guestAction')}</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -652,7 +642,7 @@ export function LoginOtp() {
               size="lg"
               block
               loading={busy}
-              className="qw-btn-primary rounded-full! border-0!"
+              className="rounded-full!"
               disabled={code.length !== 6 || locked}
             >
               {t('verify')}
@@ -693,7 +683,7 @@ export function LoginOtp() {
               size="lg"
               block
               loading={busy}
-              className="qw-btn-primary rounded-full! border-0!"
+              className="rounded-full!"
               disabled={name.trim().length < 2}
             >
               {t('continue')}
@@ -704,6 +694,7 @@ export function LoginOtp() {
     );
   }
 
+  const heading = firstName ? t('otpHeadingNamed', { name: firstName }) : t('otpHeading');
   const status: OtpStatus = verified ? 'success' : busy ? 'busy' : error ? 'error' : 'idle';
   const timer = `${Math.floor(resendIn / 60)}:${String(resendIn % 60).padStart(2, '0')}`;
 
@@ -714,22 +705,19 @@ export function LoginOtp() {
       previewOccasion={occasionLabel}
     >
       <AuthCard>
-        <div
-          key={verified ? 'ok' : 'wait'}
+        <h1
           className={cn(
-            'mb-5 grid size-12 place-items-center rounded-full',
-            verified ? 'otp-done bg-success/15 text-success' : 'bg-[#eef2ff] text-[#5469d4]',
+            'grid text-[28px] leading-tight font-bold tracking-[-0.02em] sm:text-[32px]',
+            verified ? 'text-success' : 'text-[#0a2640]',
           )}
-          aria-hidden="true"
         >
-          {verified ? (
-            <Check className="size-6" strokeWidth={2.5} />
-          ) : (
-            <MessageSquare className="size-6" />
-          )}
-        </div>
-        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#0a2640] sm:text-[32px]">
-          {firstName ? t('otpHeadingNamed', { name: firstName }) : t('otpHeading')}
+          {/* Holds the resting height, so a shorter "Confirming…" does not pull the card up. */}
+          <span className="invisible [grid-area:1/1]" aria-hidden="true">
+            {heading}
+          </span>
+          <span className="[grid-area:1/1]">
+            {verified ? t('otpVerified') : busy ? t('verifying') : heading}
+          </span>
         </h1>
         {phone ? (
           <p className="mt-1.5 text-[#494d59]">
@@ -743,7 +731,7 @@ export function LoginOtp() {
               type="button"
               onClick={() => router.push('/login')}
               disabled={busy || verified}
-              className="font-semibold text-[#5469d4] underline-offset-4 hover:underline disabled:opacity-50"
+              className="font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
             >
               {t('otpEdit')}
             </button>
@@ -774,32 +762,24 @@ export function LoginOtp() {
             onComplete={(v) => void verify(v)}
             label={t('otpLabel')}
             hideLabel
+            flower
             cellLabel={(i) => t('otpCell', { n: i + 1 })}
             error={error ?? undefined}
             status={status}
             disabled={locked || busy || verified}
             autoFocus
           />
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-3 flex min-h-6 items-center gap-2 text-sm font-medium"
-            data-testid="otp-status"
-          >
-            {busy ? (
-              <span className="fade-in flex items-center gap-2 text-[#5469d4]">
-                <Spinner className="size-4" />
-                {t('verifying')}
-              </span>
-            ) : verified ? (
-              <span className="fade-in flex items-center gap-2 text-success">
-                <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
-                {t('otpVerified')}
-              </span>
-            ) : null}
+          <p role="status" aria-live="polite" className="sr-only" data-testid="otp-status">
+            {busy ? t('verifying') : verified ? t('otpVerified') : null}
           </p>
         </form>
-        <div className="mt-2 flex flex-wrap items-center gap-x-1 border-t border-[#e3e8ee] pt-4 text-sm">
+        <div
+          inert={busy || verified}
+          className={cn(
+            'mt-11 flex min-h-[90px] flex-wrap content-start items-center gap-x-1 border-t border-[#e3e8ee] pt-4 text-sm transition-opacity duration-150',
+            (busy || verified) && 'opacity-0',
+          )}
+        >
           <span className="text-[#494d59]">{t('otpNoCode')}</span>
           {resendIn > 0 ? (
             <span className="tabular text-[#494d59]">{t('otpResendTimer', { time: timer })}</span>
@@ -807,7 +787,7 @@ export function LoginOtp() {
             <button
               type="button"
               disabled={locked || verified}
-              className="-mx-2 min-h-12 px-2 font-semibold text-[#5469d4] underline-offset-4 hover:underline disabled:opacity-50"
+              className="-mx-2 min-h-12 px-2 font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
               onClick={async () => {
                 if (!phone) return;
                 setNotice(null);
@@ -836,12 +816,12 @@ export function LoginOtp() {
       </AuthCard>
       <div className="flex flex-col gap-2 px-1 text-sm text-[#494d59]" lang={locale}>
         <p className="flex items-start gap-2">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#5469d4]" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           {t('otpTrust')}
         </p>
         {host ? (
           <p className="flex items-start gap-2">
-            <Lock className="mt-0.5 size-4 shrink-0 text-[#5469d4]" aria-hidden="true" />
+            <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             {t('otpSecure', { host })}
           </p>
         ) : null}

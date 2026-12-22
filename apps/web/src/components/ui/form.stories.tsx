@@ -63,6 +63,25 @@ export const OtpLocked: StoryObj = {
   render: () => <OtpDemo disabled error="Umejaribu mara nyingi. Subiri dakika 10." />,
 };
 
+function OtpFlowerDemo({ status }: { status: 'busy' | 'success' | 'error' }) {
+  return (
+    <div className="max-w-sm pb-32">
+      <OtpField
+        flower
+        value={status === 'error' ? '' : '123456'}
+        onChange={() => {}}
+        label="Weka namba ya uthibitisho"
+        cellLabel={(i) => `Tarakimu ${i + 1} kati ya 6`}
+        status={status}
+        error={status === 'error' ? 'Namba si sahihi. Majaribio 3 yamebaki.' : undefined}
+      />
+    </div>
+  );
+}
+export const OtpChecking: StoryObj = { render: () => <OtpFlowerDemo status="busy" /> };
+export const OtpRejected: StoryObj = { render: () => <OtpFlowerDemo status="error" /> };
+export const OtpAccepted: StoryObj = { render: () => <OtpFlowerDemo status="success" /> };
+
 export const SelectField: StoryObj = {
   render: () => (
     <Select

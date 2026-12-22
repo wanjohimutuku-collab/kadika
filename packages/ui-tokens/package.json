@@ -11,6 +11,7 @@
     "./colors": "./src/colors.ts",
     "./palette": "./src/palette.ts",
     "./contrast": "./src/contrast.ts",
+    "./otp-motion": "./src/otp-motion.ts",
     "./tokens.css": "./tokens.css"
   },
   "scripts": {

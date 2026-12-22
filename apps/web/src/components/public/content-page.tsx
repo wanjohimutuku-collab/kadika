@@ -84,44 +84,50 @@ const UI = {
   },
 } as const;
 
+function sampleCardUrl(c: SampleCard, locale: Locale): string {
+  const [partnerA = c.hosts, partnerB = ''] = c.hosts.split(' & ');
+  return cardImageUrl({
+    coupleNames: c.hosts,
+    partnerA,
+    partnerB,
+    eventKind: c.eventKind,
+    dateStart: c.dateISO,
+    venueName: c.venue,
+    themeId: c.theme,
+    coverGradient: THEME_GRADIENTS[c.theme],
+    guestName: c.guest,
+    shortCode: 'KH-4826',
+    template: c.template,
+    senderName: c.sender,
+    dressCode: c.dress,
+    seats: c.seats,
+    message: c.message,
+    isContribution: c.contribution,
+    locale,
+  });
+}
+
+const sampleCardAlt = (c: SampleCard) => `${c.label}: ${c.hosts}, ${c.venue}`;
+
 function SampleCards({ items, locale }: { items: SampleCard[]; locale: Locale }) {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      {items.map((c) => {
-        const [partnerA = c.hosts, partnerB = ''] = c.hosts.split(' & ');
-        return (
-          <li key={c.label}>
-            <figure className="flex flex-col gap-2">
-              <img
-                src={cardImageUrl({
-                  coupleNames: c.hosts,
-                  partnerA,
-                  partnerB,
-                  eventKind: c.eventKind,
-                  dateStart: c.dateISO,
-                  venueName: c.venue,
-                  themeId: c.theme,
-                  coverGradient: THEME_GRADIENTS[c.theme],
-                  guestName: c.guest,
-                  shortCode: 'KH-4826',
-                  template: c.template,
-                  senderName: c.sender,
-                  dressCode: c.dress,
-                  seats: c.seats,
-                  locale,
-                })}
-                alt={`${c.label}: ${c.hosts}, ${c.venue}`}
-                width={CARD_IMAGE_WIDTH}
-                height={CARD_IMAGE_HEIGHT}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full rounded-xl border border-[#e3e8ee] shadow-xs"
-              />
-              <figcaption className="text-sm font-medium text-[#0a2640]">{c.label}</figcaption>
-            </figure>
-          </li>
-        );
-      })}
+      {items.map((c) => (
+        <li key={c.label}>
+          <figure className="flex flex-col gap-2">
+            <img
+              src={sampleCardUrl(c, locale)}
+              alt={sampleCardAlt(c)}
+              width={CARD_IMAGE_WIDTH}
+              height={CARD_IMAGE_HEIGHT}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full rounded-xl border border-[#e3e8ee] shadow-xs"
+            />
+            <figcaption className="text-sm font-medium text-[#0a2640]">{c.label}</figcaption>
+          </figure>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -300,6 +306,10 @@ function jsonLd(page: ContentPageDef, locale: Locale, catalog?: PricingCatalog) 
   // Articles are written by the company, so the author is the shared organisation entity, not a made-up
   // "Person" (a team is not a person, and Google reads author type as an expertise signal).
   const authorNode = org;
+  // The first sample card on the page, so search can pick a real card as the page's picture.
+  const firstCard = t.sections
+    .flatMap((s) => s.blocks)
+    .find((b): b is Extract<Block, { t: 'cards' }> => b.t === 'cards')?.items[0];
   const graph: Record<string, unknown>[] = [
     organizationNode(),
     {
@@ -311,6 +321,17 @@ function jsonLd(page: ContentPageDef, locale: Locale, catalog?: PricingCatalog) 
         ? { headline: t.h1, image: ogImages(locale, market)[0]?.url }
         : {}),
       description: t.description,
+      ...(firstCard
+        ? {
+            primaryImageOfPage: {
+              '@type': 'ImageObject',
+              url: `${SITE_URL}${sampleCardUrl(firstCard, locale)}`,
+              caption: sampleCardAlt(firstCard),
+              width: CARD_IMAGE_WIDTH,
+              height: CARD_IMAGE_HEIGHT,
+            },
+          }
+        : {}),
       inLanguage: `${locale}-${market.toUpperCase()}`,
       dateModified: page.updated,
       datePublished: page.published ?? page.updated,
@@ -574,7 +595,7 @@ export function ContentPage({
                   {ui.faq}
                 </h2>
               )}
-              <FaqList items={t.faq} />
+              <FaqList items={t.faq} heading={t.h1 === ui.faq ? 'h2' : 'h3'} />
             </section>
           ) : null}
         </article>

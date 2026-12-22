@@ -530,7 +530,8 @@ export const OCCASION_PAGES: ContentPageDef[] = [
     slugEn: 'business-event-invitations',
     group: 'product',
     schema: 'WebPage',
-    updated: UPDATED,
+    published: UPDATED,
+    updated: '2026-12-20',
     related: [
       'kadi-za-kidijitali-tanzania',
       'kadi-za-mwaliko-mtandaoni',
@@ -539,14 +540,64 @@ export const OCCASION_PAGES: ContentPageDef[] = [
       'usalama-wa-kadi-za-mtandaoni',
     ],
     sw: {
-      nav: 'Mialiko ya biashara',
-      title: 'Mialiko ya Kidijitali kwa Matukio ya Biashara | Kadi Sasa',
+      nav: 'Mialiko ya kampuni',
+      title: 'Kadi za Mwaliko za Kampuni, Mikutano na Semina | Kadi Sasa',
       description:
-        'Tuma mialiko ya kidijitali kwa uzinduzi, mikutano na sherehe za kampuni. Kila mgeni ana kadi yake, majibu yanakusanywa, na lango linaskani QR.',
-      h1: 'Mialiko ya kidijitali kwa matukio ya biashara',
+        'Tazama mifano ya kadi za mwaliko za kampuni kwa uzinduzi, mikutano, semina na gala dinner. Tuma kwa WhatsApp au SMS, pokea majibu na skani QR mapokezini.',
+      h1: 'Kadi za mwaliko za kampuni, mikutano na semina',
       answer:
-        'Kwa uzinduzi, mkutano au sherehe ya kampuni, unaunda tukio, unaingiza orodha ya wageni na kila mmoja anapokea kadi yake yenye QR. Majibu yanakusanywa mahali pamoja, na mapokezi yanaingiza wageni kwa kuskani QR au kuandika namba.',
+        'Kadi Sasa inatengeneza kadi za mwaliko za kampuni kwa uzinduzi, mikutano, semina na gala dinner Tanzania. Unachagua muundo, unaingiza orodha ya wageni, na kila mmoja anapata kadi yenye jina na QR yake kwa WhatsApp au SMS. Majibu yanakusanywa mahali pamoja, na mapokezi yanaingiza wageni kwa kuskani QR au kuandika namba.',
       sections: [
+        {
+          id: 'mifano',
+          h2: 'Mifano ya kadi za mwaliko za kampuni',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Hizi ni kadi halisi zinazotengenezwa na Kadi Sasa, kwa majina ya mfano. Unachagua muundo na rangi za kampuni yako, kisha kila mgeni anapata kadi yenye jina lake.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Kadi ya mwaliko wa mkutano',
+                  hosts: 'Serengeti Tech Summit',
+                  eventKind: 'Mkutano',
+                  dateISO: '2027-05-14T06:00:00Z',
+                  venue: 'Jakaya Kikwete Centre, Dodoma',
+                  guest: 'Daniel Massawe',
+                  template: 'classic',
+                  theme: 'navy-silver',
+                  sender: 'Kamati ya maandalizi',
+                },
+                {
+                  label: 'Kadi ya mwaliko wa uzinduzi wa bidhaa',
+                  hosts: 'Bidhaa Mpya 2027',
+                  eventKind: 'Uzinduzi',
+                  dateISO: '2027-06-04T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Grace Mollel',
+                  template: 'modern',
+                  theme: 'emerald-gold',
+                  sender: 'Idara ya Masoko',
+                },
+                {
+                  label: 'Kadi ya mwaliko wa gala dinner',
+                  hosts: 'Tuzo za Wafanyakazi',
+                  eventKind: 'Gala dinner',
+                  dateISO: '2027-11-26T16:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Joseph Mushi',
+                  template: 'baroque-monogram',
+                  theme: 'navy-silver',
+                  sender: 'Ofisi ya Mkurugenzi',
+                  dress: 'Rasmi',
+                  message: 'Karibu tusherehekee kazi nzuri ya mwaka huu.',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'faida',
           h2: 'Faida kwa waandaaji',
@@ -560,6 +611,41 @@ export const OCCASION_PAGES: ContentPageDef[] = [
                 'Idadi ya waliofika inaonekana wakati wa tukio',
               ],
             },
+          ],
+        },
+        {
+          id: 'maneno',
+          h2: 'Nini kiandikwe kwenye mwaliko wa hafla ya kampuni?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Mwaliko mzuri wa kampuni ni mfupi na unamwambia mgeni kila anachohitaji ili aamue na afike:',
+            },
+            {
+              t: 'ul',
+              items: [
+                'Jina la tukio na kampuni inayoalika.',
+                'Lengo la tukio kwa sentensi moja.',
+                'Tarehe, saa na ukumbi, pamoja na ramani.',
+                'Mavazi, kama yanahitajika.',
+                'Siku ya mwisho ya kujibu, na mtu wa kuwasiliana naye.',
+              ],
+            },
+            {
+              t: 'note',
+              text: 'Mfano: “[Kampuni] inakualika kwenye uzinduzi wa [bidhaa], [siku na tarehe], saa [saa], [ukumbi]. Tafadhali thibitisha kabla ya [tarehe]. Mawasiliano: [jina na namba].”',
+            },
+          ],
+        },
+        {
+          id: 'gharama',
+          h2: 'Kadi za mwaliko za kampuni zinagharimu kiasi gani?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo unalipa kwa kadi, na bei inashuka ukinunua kadi nyingi.',
+            },
+            { t: 'pricing' },
           ],
         },
         {
@@ -579,20 +665,74 @@ export const OCCASION_PAGES: ContentPageDef[] = [
           a: 'Ndiyo, kwa mialiko, majibu na kuingiza wageni. Hakuna uuzaji wa tiketi.',
         },
         {
+          q: 'Tunaweza kutumia rangi za kampuni yetu?',
+          a: 'Ndiyo. Chagua muundo, kisha weka rangi zako kwenye ukurasa wa kadi.',
+        },
+        {
           q: 'Wageni wanahitaji kupakua programu?',
           a: 'Hapana. Wanafungua kiungo kwenye simu.',
         },
       ],
     },
     en: {
-      nav: 'Business event invitations',
-      title: 'Digital Invitations for Business Events | Kadi Sasa',
+      nav: 'Corporate event invitations',
+      title: 'Corporate Event Invitation Cards Tanzania | Kadi Sasa',
       description:
-        'Send digital invitations for launches, meetings and company celebrations. Every guest has their own card, replies are collected and the door scans QR codes.',
-      h1: 'Digital invitations for business events',
+        'See corporate event invitation cards for launches, conferences and gala dinners. Send by WhatsApp or SMS, collect RSVPs and scan QR codes at reception.',
+      h1: 'Corporate event invitation cards in Tanzania',
       answer:
-        'For a launch, meeting or company celebration, you create an event, add your guest list and each person receives their own card with a QR. Replies are collected in one place, and reception admits guests by scanning the QR or typing the number.',
+        'Kadi Sasa makes corporate event invitation cards for launches, conferences, seminars and gala dinners in Tanzania. You choose a design, add your guest list, and each person gets a card with their own name and QR by WhatsApp or SMS. Replies are collected in one place, and reception admits guests by scanning the QR or typing the number.',
       sections: [
+        {
+          id: 'samples',
+          h2: 'Corporate invitation card samples',
+          blocks: [
+            {
+              t: 'p',
+              text: 'These are real cards made by Kadi Sasa, with sample names. You choose a design and your company colours, then every guest gets a card with their own name.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Conference invitation card',
+                  hosts: 'Serengeti Tech Summit',
+                  eventKind: 'Conference',
+                  dateISO: '2027-05-14T06:00:00Z',
+                  venue: 'Jakaya Kikwete Centre, Dodoma',
+                  guest: 'Daniel Massawe',
+                  template: 'classic',
+                  theme: 'navy-silver',
+                  sender: 'The organising committee',
+                },
+                {
+                  label: 'Product launch invitation card',
+                  hosts: 'New Products 2027',
+                  eventKind: 'Product launch',
+                  dateISO: '2027-06-04T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Grace Mollel',
+                  template: 'modern',
+                  theme: 'emerald-gold',
+                  sender: 'The marketing team',
+                },
+                {
+                  label: 'Gala dinner invitation card',
+                  hosts: 'Staff Awards 2027',
+                  eventKind: 'Gala dinner',
+                  dateISO: '2027-11-26T16:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Joseph Mushi',
+                  template: 'baroque-monogram',
+                  theme: 'navy-silver',
+                  sender: 'The Director’s office',
+                  dress: 'Formal',
+                  message: 'Join us to celebrate this year’s best work.',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'benefits',
           h2: 'Benefits for organisers',
@@ -606,6 +746,41 @@ export const OCCASION_PAGES: ContentPageDef[] = [
                 'Arrival counts are visible during the event',
               ],
             },
+          ],
+        },
+        {
+          id: 'wording',
+          h2: 'What should you write in a corporate event invitation?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'A good company invitation is short and gives the guest everything they need to decide and arrive:',
+            },
+            {
+              t: 'ul',
+              items: [
+                'The name of the event and the company inviting.',
+                'The purpose of the event in one sentence.',
+                'The date, time and venue, with a map.',
+                'The dress code, if there is one.',
+                'The reply-by date and a person to contact.',
+              ],
+            },
+            {
+              t: 'note',
+              text: 'Example: “[Company] invites you to the launch of [product] on [day and date] at [time], [venue]. Please confirm by [date]. Contact: [name and number].”',
+            },
+          ],
+        },
+        {
+          id: 'cost',
+          h2: 'What does a corporate invitation card cost?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Every event starts with 5 free cards. After that you pay per card, and the price drops when you buy more.',
+            },
+            { t: 'pricing' },
           ],
         },
         {
@@ -623,6 +798,10 @@ export const OCCASION_PAGES: ContentPageDef[] = [
         {
           q: 'Can I use it for a company meeting or launch?',
           a: 'Yes, for invitations, replies and admitting guests. It does not sell tickets.',
+        },
+        {
+          q: 'Can we use our company colours?',
+          a: 'Yes. Pick a design, then set your own colours on the cards page.',
         },
         {
           q: 'Do guests need to download an app?',
@@ -648,7 +827,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
       nav: 'Kadi za kanisa',
       title: 'Kadi za Mwaliko kwa Matukio ya Kanisa | Kadi Sasa',
       description:
-        'Tengeneza kadi za mwaliko mtandaoni kwa makongamano, sherehe za kanisa na mikutano ya wakristo. Kila mgeni ana kadi yake, majibu yanakusanywa, na mapokezi yanaskani QR.',
+        'Kadi za mwaliko mtandaoni kwa makongamano, sherehe za kanisa na mikutano ya wakristo. Kila mgeni ana kadi yake, majibu yanakusanywa, na mapokezi yanaskani QR.',
       h1: 'Kadi za mwaliko kwa matukio ya kanisa',
       answer:
         'Kwa kongamano, ubatizo, kuthibitishwa, ibada ya shukrani au sherehe ya kanisa, unaunda tukio, unaingiza orodha ya waalikwa na kila mmoja anapata kadi yake yenye QR. Majibu yanakusanywa mahali pamoja, na watu wa milangoni wanaingiza wageni kwa kuskani QR au kuandika namba.',
@@ -739,7 +918,7 @@ export const OCCASION_PAGES: ContentPageDef[] = [
       nav: 'Church invitations',
       title: 'Church Event Invitations & Guest Management | Kadi Sasa',
       description:
-        'Create digital invitations for conferences, baptisms, thanksgivings and other church events. Every guest gets their own card, replies are collected and QR scans at the door.',
+        'Digital invitations for conferences, baptisms, thanksgivings and other church events. Every guest gets their own card, with replies and QR check-in at the door.',
       h1: 'Invitations for church events',
       answer:
         'For a conference, baptism, confirmation, thanksgiving service or church celebration, you create an event, add your guest list and each person receives their own card with a QR. Replies are collected in one place, and ushers admit guests by scanning the QR or typing the guest number.',

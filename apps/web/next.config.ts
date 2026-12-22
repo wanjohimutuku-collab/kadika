@@ -40,8 +40,12 @@ const config: NextConfig = {
     inlineCss: true,
   },
   async redirects() {
-    // English-friendly alias for the Android app page.
-    return [{ source: '/app-download', destination: '/programu', permanent: true }];
+    return [
+      // English-friendly alias for the Android app page.
+      { source: '/app-download', destination: '/programu', permanent: true },
+      // Swahili pages linked here until December 2026; the card-number page has no Swahili address.
+      { source: '/sw/k', destination: '/k', permanent: true },
+    ];
   },
   async headers() {
     return [

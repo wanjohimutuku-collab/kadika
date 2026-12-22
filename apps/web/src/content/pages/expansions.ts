@@ -102,7 +102,7 @@ export const EXPANSIONS: Record<string, Expansion> = {
     },
   },
   'kadi-za-mwaliko-biashara': {
-    updated: UPDATED,
+    updated: '2026-12-20',
     sw: {
       sections: [
         {

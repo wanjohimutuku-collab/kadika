@@ -335,8 +335,17 @@ export function CompareTable({
   );
 }
 
-/** Questions as crisp accordion rows in the Quickwork navy/indigo/ice-slate palette. */
-export function FaqList({ items }: { items: { q: string; a: string }[] }) {
+/**
+ * Questions as crisp accordion rows in the Quickwork navy/indigo/ice-slate palette. Questions are H3s
+ * under the section's own H2; pass `heading="h2"` where the list sits straight under the page's H1.
+ */
+export function FaqList({
+  items,
+  heading: Question = 'h3',
+}: {
+  items: { q: string; a: string }[];
+  heading?: 'h2' | 'h3';
+}) {
   return (
     <div className="flex flex-col gap-3">
       {items.map((f) => (
@@ -345,7 +354,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
           className="group overflow-hidden rounded-2xl border border-[#e3e8ee] bg-white shadow-[0_6px_20px_-14px_rgb(10_38_64/0.14)] transition-colors open:border-[#5469d4]/45 open:bg-[#f6f9fc]/60"
         >
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-[#f6f9fc]/70 md:px-6">
-            <h3 className="text-base font-bold text-[#0a2640] md:text-[17px]">{f.q}</h3>
+            <Question className="text-base font-bold text-[#0a2640] md:text-[17px]">{f.q}</Question>
             <span
               aria-hidden="true"
               className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#e3e8ee] bg-[#f6f9fc] text-[#5469d4] transition-all duration-300 group-open:rotate-45 group-open:border-[#5469d4] group-open:bg-[#5469d4] group-open:text-white"

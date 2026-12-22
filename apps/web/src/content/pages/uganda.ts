@@ -14,7 +14,7 @@ export const UGANDA_PAGES: ContentPageDef[] = [
     slugEn: '',
     group: 'product',
     schema: 'WebPage',
-    updated: '2026-11-26',
+    updated: '2026-12-22',
     related: [
       'kwanjula-kuhingira-digital-invitation',
       'uganda-wedding-pledge-cards-guide',
@@ -168,7 +168,7 @@ export const UGANDA_PAGES: ContentPageDef[] = [
     ],
     en: {
       nav: 'Kwanjula & Kuhingira e-cards',
-      title: 'Kwanjula & Kuhingira Digital Invitation Cards Uganda | Kadi Sasa',
+      title: 'Kwanjula & Kuhingira Digital Invitations Uganda | Kadi Sasa',
       description:
         'How to design and send Kwanjula and Kuhingira digital e-cards in Uganda via WhatsApp, including wording templates, clan etiquette and hybrid cards for elders.',
       h1: 'Kwanjula and Kuhingira digital invitation cards in Uganda',
@@ -225,7 +225,7 @@ export const UGANDA_PAGES: ContentPageDef[] = [
     },
     sw: {
       nav: 'Kadi za Kwanjula na Kuhingira',
-      title: 'Kadi za Kidijitali za Kwanjula na Kuhingira Uganda | Kadi Sasa',
+      title: 'Kadi za Kidijitali: Kwanjula na Kuhingira Uganda | Kadi Sasa',
       description:
         'Jinsi ya kuandaa na kutuma kadi za kidijitali za Kwanjula na Kuhingira Uganda kwa WhatsApp, ikiwemo maneno ya mfano na kadi za wazee.',
       h1: 'Kadi za kidijitali za Kwanjula na Kuhingira nchini Uganda',
@@ -295,7 +295,7 @@ export const UGANDA_PAGES: ContentPageDef[] = [
     ],
     en: {
       nav: 'Digital pledge cards',
-      title: 'Digital Wedding Pledge Cards & Tracking in Uganda | Kadi Sasa',
+      title: 'Digital Wedding Pledge Cards & Tracking Uganda | Kadi Sasa',
       description:
         'How Ugandan wedding committees replace paper pledge cards with digital pledge tracking in UGX alongside MTN MoMo and Airtel Money.',
       h1: 'Digital wedding pledge cards and meeting tracking in Uganda',

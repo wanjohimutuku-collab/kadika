@@ -27,6 +27,15 @@ describe('/jaribu route', () => {
     expect(text).toContain('This is a demo card');
   });
 
+  it('has one H1 that names the card', async () => {
+    const text = await body(
+      await GET(new Request('https://kadisasa.com/jaribu?names=Asha%20%26%20Juma&event=harusi')),
+    );
+    expect(text.match(/<h1[^>]*>[^<]*<\/h1>/g)).toEqual([
+      expect.stringContaining('Asha &amp; Juma'),
+    ]);
+  });
+
   it('renders the SW banner when the NEXT_LOCALE cookie is sw', async () => {
     const res = await GET(
       new Request(

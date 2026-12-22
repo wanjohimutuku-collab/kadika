@@ -8,30 +8,108 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     slugEn: 'online-wedding-invitation',
     group: 'product',
     schema: 'WebPage',
-    updated: UPDATED,
+    published: UPDATED,
+    updated: '2026-12-20',
     related: [
       'kadi-za-kidijitali-tanzania',
+      'kadi-ya-mchango',
       'michango-ya-harusi',
       'usalama-wa-kadi-za-mtandaoni',
       'lango-la-harusi-qr',
       'kadi-ya-harusi-bila-smartphone',
     ],
     sw: {
-      nav: 'Kadi ya harusi mtandaoni',
-      title: 'Kadi ya Harusi Mtandaoni Tanzania | Kadi Sasa',
+      nav: 'Kadi ya mwaliko wa harusi',
+      title: 'Kadi ya Mwaliko wa Harusi: Mifano na Bei | Kadi Sasa',
       description:
-        'Tuma kadi ya harusi kwa WhatsApp, SMS au karatasi. Kila mgeni ana QR na namba yake, majibu na michango vinafuatiliwa, na lango linafanya kazi bila mtandao.',
-      h1: 'Kadi ya harusi mtandaoni inayomfikia kila mgeni',
+        'Tazama mifano ya kadi za harusi, chagua muundo na umtumie kila mgeni kadi ya mwaliko wa harusi yenye jina lake kwa WhatsApp, SMS au karatasi. Kadi 5 bure.',
+      h1: 'Kadi ya mwaliko wa harusi yenye jina la kila mgeni',
       answer:
-        'Kadi Sasa ni huduma ya Kitanzania ya kadi za harusi mtandaoni. Unaingiza orodha ya wageni, kila mmoja anapata kadi yake kwa WhatsApp, SMS au karatasi, ikiwa na QR na namba fupi. Unaona nani amejibu, nani amechangia, na nani ameingia langoni.',
+        'Tengeneza kadi ya mwaliko wa harusi mtandaoni na Kadi Sasa. Unachagua muundo, unaandika majina, tarehe na ukumbi, kisha kila mgeni anapata kadi yenye jina lake kwa WhatsApp, SMS au karatasi. Kila kadi ina QR na namba fupi, na unaona nani amejibu na nani ameingia langoni.',
       sections: [
+        {
+          id: 'mifano',
+          h2: 'Mifano ya kadi za harusi',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Hizi ni kadi halisi zinazotengenezwa na Kadi Sasa, kwa majina ya mfano. Unachagua muundo na rangi, kisha kila mgeni anapata kadi ya mwaliko wa harusi yenye jina lake.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Kadi ya mwaliko wa harusi kutoka kwa familia',
+                  hosts: 'Asha & Juma',
+                  eventKind: 'harusi',
+                  dateISO: '2027-02-20T14:00:00Z',
+                  venue: 'Mwanga Hall, Kibaha',
+                  guest: 'Mwanaidi Komba',
+                  template: 'family-invite',
+                  theme: 'emerald-gold',
+                  sender: 'Familia ya Bw. na Bi. Salim',
+                },
+                {
+                  label: 'Kadi ya harusi yenye maua ya kona',
+                  hosts: 'Neema & Baraka',
+                  eventKind: 'harusi',
+                  dateISO: '2027-03-06T13:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'floral-corner',
+                  theme: 'rose-sage',
+                },
+                {
+                  label: 'Kadi ya harusi yenye tao la mandala',
+                  hosts: 'Rehema & Daudi',
+                  eventKind: 'harusi',
+                  dateISO: '2027-03-13T12:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'mandala-arch',
+                  theme: 'terracotta',
+                },
+                {
+                  label: 'Kadi ya harusi yenye herufi za majina',
+                  hosts: 'Zainab & Salim',
+                  eventKind: 'harusi',
+                  dateISO: '2027-04-03T10:00:00Z',
+                  venue: 'Forodhani Hall, Zanzibar',
+                  guest: 'Khadija Ali',
+                  template: 'baroque-monogram',
+                  theme: 'navy-silver',
+                },
+                {
+                  label: 'Kadi ya harusi yenye tao la maua ya porini',
+                  hosts: 'Grace & Emmanuel',
+                  eventKind: 'harusi',
+                  dateISO: '2027-04-17T12:00:00Z',
+                  venue: 'Isamilo Hall, Mwanza',
+                  guest: 'Joseph Mushi',
+                  template: 'wildflower-arch',
+                  theme: 'rose-sage',
+                },
+                {
+                  label: 'Kadi ya harusi yenye mapambo ya maua',
+                  hosts: 'Fatma & Idris',
+                  eventKind: 'harusi',
+                  dateISO: '2027-05-01T14:00:00Z',
+                  venue: 'Bahari Hall, Tanga',
+                  guest: 'Halima Said',
+                  template: 'botanical',
+                  theme: 'terracotta',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'ni-nini',
           h2: 'Kadi ya harusi mtandaoni ni nini?',
           blocks: [
             {
               t: 'p',
-              text: 'Ni mwaliko wa kidijitali unaofunguka kwenye simu kupitia kiungo. Mgeni anaona majina ya wanandoa, tarehe, saa, ukumbi na ramani, na anajibu kama atahudhuria. Tofauti na picha ya mwaliko inayotumwa kwenye kundi la WhatsApp, kila mgeni anapata kadi yake mwenyewe, kwa hiyo unajua nani amepokea na nani amejibu.',
+              text: 'Ni mwaliko wa harusi wa kidijitali unaofunguka kwenye simu kupitia kiungo. Mgeni anaona majina ya wanandoa, tarehe, saa, ukumbi na ramani, na anajibu kama atahudhuria. Tofauti na picha ya mwaliko inayotumwa kwenye kundi la WhatsApp, kila mgeni anapata kadi yake mwenyewe, kwa hiyo unajua nani amepokea na nani amejibu.',
             },
             {
               t: 'p',
@@ -88,12 +166,13 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
         },
         {
           id: 'gharama',
-          h2: 'Gharama ni kiasi gani?',
+          h2: 'Kadi za mwaliko wa harusi zinagharimu kiasi gani?',
           blocks: [
             {
               t: 'p',
-              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo ni TZS 1,500 kwa kadi (1–99), TZS 1,200 (100–499) au TZS 1,000 (500+), na kila kadi ina vikumbusho 4.',
+              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo unalipa kwa kadi, na bei inashuka ukinunua kadi nyingi.',
             },
+            { t: 'pricing' },
           ],
         },
       ],
@@ -112,7 +191,7 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
         },
         {
           q: 'Je, ninaweza kubadilisha rangi na mtindo wa kadi?',
-          a: 'Ndiyo. Kuna mitindo minne ya rangi na jalada la hiari. Sehemu ya QR huwa nyeusi kwenye mandhari nyeupe ili iskaniwe vizuri.',
+          a: 'Ndiyo. Chagua muundo kwenye mifano iliyo juu, kisha badilisha rangi. Sehemu ya QR huwa nyeusi kwenye mandhari nyeupe ili iskaniwe vizuri.',
         },
       ],
     },
@@ -125,6 +204,82 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
       answer:
         'Kadi Sasa is a Tanzanian service for digital wedding invitations. You add your guest list, and each guest gets their own card by WhatsApp, SMS or paper with a QR and a short number. You see who replied, who contributed and who arrived at the gate.',
       sections: [
+        {
+          id: 'samples',
+          h2: 'Wedding invitation card designs',
+          blocks: [
+            {
+              t: 'p',
+              text: 'These are real cards made by Kadi Sasa, with sample names. You choose a design and colours, then every guest gets a wedding invitation card with their own name.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Wedding invitation card from the family',
+                  hosts: 'Asha & Juma',
+                  eventKind: 'harusi',
+                  dateISO: '2027-02-20T14:00:00Z',
+                  venue: 'Mwanga Hall, Kibaha',
+                  guest: 'Mwanaidi Komba',
+                  template: 'family-invite',
+                  theme: 'emerald-gold',
+                  sender: 'The family of Mr and Mrs Salim',
+                },
+                {
+                  label: 'Wedding card with floral corners',
+                  hosts: 'Neema & Baraka',
+                  eventKind: 'harusi',
+                  dateISO: '2027-03-06T13:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'floral-corner',
+                  theme: 'rose-sage',
+                },
+                {
+                  label: 'Wedding card with a mandala arch',
+                  hosts: 'Rehema & Daudi',
+                  eventKind: 'harusi',
+                  dateISO: '2027-03-13T12:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'mandala-arch',
+                  theme: 'terracotta',
+                },
+                {
+                  label: 'Wedding card with a monogram',
+                  hosts: 'Zainab & Salim',
+                  eventKind: 'harusi',
+                  dateISO: '2027-04-03T10:00:00Z',
+                  venue: 'Forodhani Hall, Zanzibar',
+                  guest: 'Khadija Ali',
+                  template: 'baroque-monogram',
+                  theme: 'navy-silver',
+                },
+                {
+                  label: 'Wedding card with a wildflower arch',
+                  hosts: 'Grace & Emmanuel',
+                  eventKind: 'harusi',
+                  dateISO: '2027-04-17T12:00:00Z',
+                  venue: 'Isamilo Hall, Mwanza',
+                  guest: 'Joseph Mushi',
+                  template: 'wildflower-arch',
+                  theme: 'rose-sage',
+                },
+                {
+                  label: 'Wedding card with floral borders',
+                  hosts: 'Fatma & Idris',
+                  eventKind: 'harusi',
+                  dateISO: '2027-05-01T14:00:00Z',
+                  venue: 'Bahari Hall, Tanga',
+                  guest: 'Halima Said',
+                  template: 'botanical',
+                  theme: 'terracotta',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'what',
           h2: 'What is a digital wedding invitation?',
@@ -185,12 +340,13 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
         },
         {
           id: 'cost',
-          h2: 'What does it cost?',
+          h2: 'What does a wedding invitation card cost?',
           blocks: [
             {
               t: 'p',
-              text: 'Every event starts with 5 free cards. After that a card costs TZS 1,500 (1–99), TZS 1,200 (100–499) or TZS 1,000 (500+), with 4 reminders included per card.',
+              text: 'Every event starts with 5 free cards. After that you pay per card, and the price drops when you buy more.',
             },
+            { t: 'pricing' },
           ],
         },
       ],
@@ -209,7 +365,340 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
         },
         {
           q: 'Can I change the colours and style?',
-          a: 'Yes. There are four colour themes and an optional cover. The QR area is always black on white so it scans reliably.',
+          a: 'Yes. Pick a design from the samples above, then change the colours. The QR area is always black on white so it scans reliably.',
+        },
+      ],
+    },
+  },
+  {
+    // Contribution cards (ADR 029, 041, 043). Suggested amounts and a last day exist in the card content
+    // schema but organisers have no field for them yet, so this page does not promise them.
+    slug: 'kadi-ya-mchango',
+    slugEn: 'contribution-card',
+    group: 'product',
+    schema: 'WebPage',
+    published: '2026-12-20',
+    updated: '2026-12-20',
+    related: [
+      'michango-ya-harusi',
+      'kadi-ya-harusi-mtandaoni',
+      'kadi-ya-send-off',
+      'kamusi-ya-harusi',
+      'usalama-wa-kadi-za-mtandaoni',
+    ],
+    sw: {
+      nav: 'Kadi ya mchango',
+      title: 'Kadi ya Mchango wa Harusi na Send-off | Kadi Sasa',
+      description:
+        'Tengeneza kadi ya mchango wa harusi au send-off yenye jina la kila mgeni. Tazama mifano, itume kwa WhatsApp au SMS, kisha fuatilia ahadi na malipo.',
+      h1: 'Kadi ya mchango wa harusi na send-off',
+      answer:
+        'Kadi ya mchango ni kadi inayomwomba mgeni kuchangia sherehe. Kwenye Kadi Sasa kila mgeni anapata kadi yenye jina lake kwa WhatsApp au SMS. Akiifungua anaona ahadi yake, salio na mahali pa kutuma mchango. Kadi hii haina QR wala swali la kuhudhuria, kwa hiyo unaweza kuituma kabla ya mwaliko.',
+      sections: [
+        {
+          id: 'mifano',
+          h2: 'Mifano ya kadi za mchango',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Hizi ni kadi halisi zinazotengenezwa na Kadi Sasa, kwa majina ya mfano. Unachagua muundo na rangi, na kila mgeni anapata kadi yenye jina lake.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Kadi ya mchango wa harusi',
+                  hosts: 'Asha & Juma',
+                  eventKind: 'harusi',
+                  dateISO: '2027-02-20T14:00:00Z',
+                  venue: 'Mwanga Hall, Kibaha',
+                  guest: 'Mwanaidi Komba',
+                  template: 'family-invite',
+                  theme: 'emerald-gold',
+                  sender: 'Familia ya Bw. na Bi. Salim',
+                  contribution: true,
+                },
+                {
+                  label: 'Kadi ya mchango wa send-off',
+                  hosts: 'Neema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-06T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'floral-corner',
+                  theme: 'rose-sage',
+                  contribution: true,
+                },
+                {
+                  label: 'Kadi ya mchango yenye tao la maua',
+                  hosts: 'Rehema & Daudi',
+                  eventKind: 'harusi',
+                  dateISO: '2027-03-13T12:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'wildflower-arch',
+                  theme: 'terracotta',
+                  contribution: true,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'tofauti',
+          h2: 'Kadi ya mchango na kadi ya mwaliko zinatofautianaje?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Kadi ya mchango inaomba mchango tu. Kadi ya mwaliko inamwalika mgeni na haitaji pesa, kwa hiyo hakuna mgeni anayehisi kwamba lazima achangie ndipo aalikwe.',
+            },
+            {
+              t: 'table',
+              head: ['Kipengele', 'Kadi ya mchango', 'Kadi ya mwaliko'],
+              rows: [
+                ['Kazi yake', 'Kuomba mchango', 'Kumwalika mgeni'],
+                ['Mgeni anajibu kama atahudhuria', 'Hapana', 'Ndiyo'],
+                ['QR ya kuingilia langoni', 'Hapana', 'Ndiyo'],
+                ['Ahadi, malipo na salio', 'Ndiyo', 'Hapana'],
+                ['Namba za kutuma mchango', 'Ndiyo', 'Hapana'],
+                ['PDF ya kuchapisha', 'Hapana', 'Ndiyo'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'hatua',
+          h2: 'Jinsi ya kutengeneza na kutuma kadi ya mchango',
+          blocks: [
+            {
+              t: 'ol',
+              items: [
+                'Unda tukio na uandike aina yake, kwa mfano “Harusi” au “Send-off”.',
+                'Kwenye Mipangilio, washa michango na uandike mahali pa kutuma: M-Pesa, Lipa Namba au akaunti ya benki ya wenye sherehe.',
+                'Ingiza wageni unaotaka kuwaomba mchango na uwachagulie “Kadi ya mchango”.',
+                'Tuma kadi za mchango peke yake kwa WhatsApp au SMS.',
+                'Rekodi kila ahadi na malipo, kisha wakumbushe wenye salio kwa heshima.',
+                'Ukiwa tayari kualika, mbadilishie mgeni kadi iwe ya mwaliko na umtumie.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'pesa',
+          h2: 'Pesa za mchango zinaenda wapi?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Zinaenda moja kwa moja kwa wenye sherehe. Kadi Sasa haishiki pesa za michango na haichukui asilimia yoyote. Mgeni anatuma kwa namba unazoziweka, kisha kamati inaandika malipo yake. Hatumwombi mgeni PIN wala nenosiri.',
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'michango-ya-harusi',
+                  label: 'Michango ya harusi',
+                  text: 'jinsi ya kufuatilia ahadi, malipo na salio la kila mgeni.',
+                },
+                {
+                  slug: 'kadi-ya-harusi-mtandaoni',
+                  label: 'Kadi ya mwaliko wa harusi',
+                  text: 'mifano ya kadi na jinsi ya kuwaalika wageni.',
+                },
+                {
+                  slug: 'kadi-ya-send-off',
+                  label: 'Kadi ya send-off',
+                  text: 'mwaliko, majibu na michango ya send-off.',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'gharama',
+          h2: 'Kadi ya mchango inagharimu kiasi gani?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Bei ni ileile ya kadi za mwaliko, na kadi 5 za kwanza za kila tukio ni bure.',
+            },
+            { t: 'pricing' },
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: 'Naweza kutuma kadi ya mchango kabla ya kadi ya mwaliko?',
+          a: 'Ndiyo. Unachagua kutuma kadi za mchango peke yake. Baadaye unaweza kumbadilishia mgeni huyohuyo kadi iwe ya mwaliko na kumtumia.',
+        },
+        {
+          q: 'Maneno gani yanaandikwa kwenye kadi ya mchango?',
+          a: 'Baada ya kumsalimu mgeni kwa jina, kadi inasema: “Tunakuomba uchangie katika harusi ya Asha & Juma. Mchango wako, mdogo au mkubwa, unatusaidia kufanikisha siku hii. Asante kwa kuwa nasi.”',
+        },
+        {
+          q: 'Je, wageni wengine wataona nimechangia kiasi gani?',
+          a: 'Hapana. Kila mgeni anaona ahadi na malipo yake mwenyewe. Orodha kamili inaonekana kwa mwenyeji na wanakamati walioidhinishwa.',
+        },
+        {
+          q: 'Naweza kuchapisha kadi ya mchango?',
+          a: 'PDF ya kuchapisha ina kadi za mwaliko pekee. Kadi ya mchango inatumwa kwenye simu kwa WhatsApp au SMS.',
+        },
+      ],
+    },
+    en: {
+      nav: 'Contribution cards',
+      title: 'Wedding and Send-off Contribution Cards | Kadi Sasa',
+      description:
+        'Make a wedding or send-off contribution card with each guest’s name. See samples, send it by WhatsApp or SMS, then track pledges and payments.',
+      h1: 'Contribution cards for weddings and send-offs',
+      answer:
+        'A contribution card (kadi ya mchango) asks a guest to contribute to a celebration. With Kadi Sasa each guest gets a card with their own name by WhatsApp or SMS. When they open it they see their pledge, balance and where to send the money. It has no QR and no attendance question, so you can send it before the invitation.',
+      sections: [
+        {
+          id: 'samples',
+          h2: 'Contribution card samples',
+          blocks: [
+            {
+              t: 'p',
+              text: 'These are real cards made by Kadi Sasa, with sample names. You choose a design and colours, and every guest gets a card with their own name.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Wedding contribution card',
+                  hosts: 'Asha & Juma',
+                  eventKind: 'harusi',
+                  dateISO: '2027-02-20T14:00:00Z',
+                  venue: 'Mwanga Hall, Kibaha',
+                  guest: 'Mwanaidi Komba',
+                  template: 'family-invite',
+                  theme: 'emerald-gold',
+                  sender: 'The family of Mr and Mrs Salim',
+                  contribution: true,
+                },
+                {
+                  label: 'Send-off contribution card',
+                  hosts: 'Neema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-06T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'floral-corner',
+                  theme: 'rose-sage',
+                  contribution: true,
+                },
+                {
+                  label: 'Contribution card with a floral arch',
+                  hosts: 'Rehema & Daudi',
+                  eventKind: 'harusi',
+                  dateISO: '2027-03-13T12:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'wildflower-arch',
+                  theme: 'terracotta',
+                  contribution: true,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'difference',
+          h2: 'How is a contribution card different from an invitation?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'A contribution card only asks for a contribution. An invitation invites the guest and never mentions money, so nobody feels they must contribute to be invited.',
+            },
+            {
+              t: 'table',
+              head: ['Feature', 'Contribution card', 'Invitation card'],
+              rows: [
+                ['What it does', 'Asks for a contribution', 'Invites the guest'],
+                ['Guest replies about attending', 'No', 'Yes'],
+                ['QR for the gate', 'No', 'Yes'],
+                ['Pledge, payments and balance', 'Yes', 'No'],
+                ['Where to send a contribution', 'Yes', 'No'],
+                ['Printable PDF', 'No', 'Yes'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'steps',
+          h2: 'How to make and send a contribution card',
+          blocks: [
+            {
+              t: 'ol',
+              items: [
+                'Create the event and write its kind, for example “Wedding” or “Send-off”.',
+                'In Settings, switch on contributions and add where to send them: the hosts’ own M-Pesa, Lipa Namba or bank account.',
+                'Add the guests you want to ask and choose “Contribution card” for them.',
+                'Send the contribution cards on their own by WhatsApp or SMS.',
+                'Record each pledge and payment, then politely remind guests who have a balance.',
+                'When you are ready to invite, change the guest’s card to an invitation and send it.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'money',
+          h2: 'Where does the money go?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'It goes straight to the hosts. Kadi Sasa never holds contribution money and takes no percentage. The guest sends it to the numbers you add, then the committee records the payment. We never ask a guest for a PIN or password.',
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'michango-ya-harusi',
+                  label: 'Wedding contributions',
+                  text: 'how to track each guest’s pledge, payments and balance.',
+                },
+                {
+                  slug: 'kadi-ya-harusi-mtandaoni',
+                  label: 'Wedding invitation cards',
+                  text: 'card samples and how to invite your guests.',
+                },
+                {
+                  slug: 'kadi-ya-send-off',
+                  label: 'Send-off invitations',
+                  text: 'invitations, replies and contributions for a send-off.',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'cost',
+          h2: 'What does a contribution card cost?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'The price is the same as for invitation cards, and the first 5 cards of every event are free.',
+            },
+            { t: 'pricing' },
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: 'Can I send a contribution card before the invitation?',
+          a: 'Yes. You choose to send contribution cards on their own. Later you can change the same guest’s card to an invitation and send that.',
+        },
+        {
+          q: 'What does a contribution card say?',
+          a: 'After greeting the guest by name, it says: “We invite you to contribute to the wedding of Asha & Juma. Your contribution, small or large, helps us make this day possible. Thank you for being with us.”',
+        },
+        {
+          q: 'Will other guests see how much I contributed?',
+          a: 'No. Each guest sees only their own pledge and payments. The full list is visible to the host and authorised committee members.',
+        },
+        {
+          q: 'Can I print a contribution card?',
+          a: 'The printable PDF has invitation cards only. A contribution card is sent to the guest’s phone by WhatsApp or SMS.',
         },
       ],
     },
@@ -219,8 +708,9 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     slugEn: 'wedding-contributions',
     group: 'product',
     schema: 'WebPage',
-    updated: '2026-11-26',
+    updated: '2026-12-20',
     related: [
+      'kadi-ya-mchango',
       'kadi-ya-harusi-mtandaoni',
       'lango-la-harusi-qr',
       'kadi-ya-send-off',
@@ -267,6 +757,16 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
             {
               t: 'p',
               text: 'Kadi za michango hutumwa kama kadi ya ahadi na malipo peke yake, bila kuweka shinikizo kwenye kadi ya mwaliko wa sherehe. Kwa chaguo-msingi, kila mgeni anapata kadi ya mwaliko bila kuhitajika kuchangia kwanza.',
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Kadi ya mchango',
+                  text: 'tazama mifano na jinsi ya kuituma.',
+                },
+              ],
             },
           ],
         },
@@ -370,6 +870,16 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
               t: 'p',
               text: 'Contribution cards stay separate from invitation cards so no guest feels pressured to contribute simply to receive an invite.',
             },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Contribution cards',
+                  text: 'see samples and how to send them.',
+                },
+              ],
+            },
           ],
         },
         {
@@ -436,8 +946,10 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     slugEn: 'send-off-invitation',
     group: 'product',
     schema: 'WebPage',
-    updated: UPDATED,
+    published: UPDATED,
+    updated: '2026-12-20',
     related: [
+      'kadi-ya-mchango',
       'kadi-za-kidijitali-tanzania',
       'kadi-ya-uchumba',
       'maneno-ya-kadi-ya-harusi',
@@ -447,13 +959,61 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     ],
     sw: {
       nav: 'Kadi ya send-off',
-      title: 'Kadi ya Send-off Mtandaoni Tanzania | Kadi Sasa',
+      title: 'Kadi ya Mwaliko wa Send-off: Mifano na Bei | Kadi Sasa',
       description:
-        'Tuma mwaliko wa send-off kwa kila mgeni kwa WhatsApp, SMS au karatasi. Fuatilia majibu na michango, na ingiza wageni langoni kwa QR.',
-      h1: 'Kadi ya send-off: mwaliko, majibu na michango',
+        'Tazama mifano ya kadi za send-off, chagua muundo na umtumie kila mgeni kadi ya mwaliko wa send-off yenye jina lake kwa WhatsApp, SMS au karatasi.',
+      h1: 'Kadi ya mwaliko wa send-off yenye jina la kila mgeni',
       answer:
-        'Send-off ni sherehe ya kumuaga binti kabla ya harusi, mara nyingi inayoandaliwa na familia yake. Kadi Sasa inakuruhusu kuandika aina ya mwaliko unayotaka, kutuma kadi ya kila mgeni, kufuatilia majibu na michango, na kuingiza wageni langoni kwa QR au namba.',
+        'Tengeneza kadi ya mwaliko wa send-off mtandaoni na Kadi Sasa. Unachagua muundo, unaandika jina, tarehe na ukumbi, kisha kila mgeni anapata kadi yenye jina lake kwa WhatsApp, SMS au karatasi. Unafuatilia majibu na michango, na unaingiza wageni langoni kwa QR au namba.',
       sections: [
+        {
+          id: 'mifano',
+          h2: 'Mifano ya kadi za send-off',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Hizi ni kadi halisi zinazotengenezwa na Kadi Sasa, kwa majina ya mfano. Unachagua muundo na rangi, kisha kila mgeni anapata kadi ya send-off yenye jina lake.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Kadi ya mwaliko wa send-off kutoka kwa familia',
+                  hosts: 'Neema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-06T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'family-invite',
+                  theme: 'rose-sage',
+                  sender: 'Familia ya Bw. na Bi. Mushi',
+                },
+                {
+                  label: 'Kadi ya send-off yenye maua ya kona',
+                  hosts: 'Rehema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-20T14:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'floral-corner',
+                  theme: 'terracotta',
+                  message: 'Karibu tumuage binti yetu Rehema kabla ya harusi yake.',
+                },
+                {
+                  label: 'Kadi ya send-off yenye tao la maua ya porini',
+                  hosts: 'Grace',
+                  eventKind: 'send-off',
+                  dateISO: '2027-04-10T14:00:00Z',
+                  venue: 'Isamilo Hall, Mwanza',
+                  guest: 'Joseph Mushi',
+                  template: 'wildflower-arch',
+                  theme: 'emerald-gold',
+                  message: 'Karibu tumuage binti yetu Grace kabla ya harusi yake.',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'send-off',
           h2: 'Send-off ni nini?',
@@ -476,6 +1036,16 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
                 'Wazee wanapata kadi ya karatasi yenye QR na namba ileile.',
                 'Michango ya send-off inaweza kufuatiliwa kwa jina la kila mchangiaji.',
                 'Langoni, kamati ya familia inaingiza wageni kwa haraka bila orodha ya karatasi.',
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Kadi ya mchango wa send-off',
+                  text: 'tazama mfano na jinsi ya kuomba mchango kabla ya mwaliko.',
+                },
               ],
             },
           ],
@@ -505,6 +1075,17 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
             },
           ],
         },
+        {
+          id: 'gharama',
+          h2: 'Kadi za send-off zinagharimu kiasi gani?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Kila tukio linaanza na kadi 5 bure. Baada ya hapo unalipa kwa kadi, na bei inashuka ukinunua kadi nyingi.',
+            },
+            { t: 'pricing' },
+          ],
+        },
       ],
       faq: [
         {
@@ -519,13 +1100,61 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
     },
     en: {
       nav: 'Send-off invitations',
-      title: 'Send-off Invitation Cards Online Tanzania | Kadi Sasa',
+      title: 'Send-off Invitation Cards: Samples and Prices | Kadi Sasa',
       description:
-        'Send a send-off invitation to every guest by WhatsApp, SMS or paper. Track replies and contributions, and admit guests at the gate with a QR or number.',
-      h1: 'Send-off invitations: invite, reply and contribute',
+        'See send-off card samples, choose a design and send every guest a send-off invitation card with their own name by WhatsApp, SMS or paper. 5 free cards.',
+      h1: 'Send-off invitation cards with each guest’s name',
       answer:
-        'A send-off is a celebration to bid a bride farewell before her wedding, usually hosted by her family. With Kadi Sasa you write the kind of invitation you want, send each guest their own card, track replies and contributions, and admit guests at the gate by QR or number.',
+        'Make a send-off invitation card online with Kadi Sasa. You choose a design, write the name, date and venue, and every guest gets a card with their own name by WhatsApp, SMS or paper. You track replies and contributions, and admit guests at the gate by QR or number.',
       sections: [
+        {
+          id: 'samples',
+          h2: 'Send-off card samples',
+          blocks: [
+            {
+              t: 'p',
+              text: 'These are real cards made by Kadi Sasa, with sample names. You choose a design and colours, then every guest gets a send-off card with their own name.',
+            },
+            {
+              t: 'cards',
+              items: [
+                {
+                  label: 'Send-off invitation card from the family',
+                  hosts: 'Neema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-06T15:00:00Z',
+                  venue: 'Mlimani Hall, Dar es Salaam',
+                  guest: 'Bakari Hassan',
+                  template: 'family-invite',
+                  theme: 'rose-sage',
+                  sender: 'The family of Mr and Mrs Mushi',
+                },
+                {
+                  label: 'Send-off card with floral corners',
+                  hosts: 'Rehema',
+                  eventKind: 'send-off',
+                  dateISO: '2027-03-20T14:00:00Z',
+                  venue: 'Njiro Gardens, Arusha',
+                  guest: 'Amina Juma',
+                  template: 'floral-corner',
+                  theme: 'terracotta',
+                  message: 'Join us to bid our daughter Rehema farewell before her wedding.',
+                },
+                {
+                  label: 'Send-off card with a wildflower arch',
+                  hosts: 'Grace',
+                  eventKind: 'send-off',
+                  dateISO: '2027-04-10T14:00:00Z',
+                  venue: 'Isamilo Hall, Mwanza',
+                  guest: 'Joseph Mushi',
+                  template: 'wildflower-arch',
+                  theme: 'emerald-gold',
+                  message: 'Join us to bid our daughter Grace farewell before her wedding.',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'what',
           h2: 'What is a send-off?',
@@ -548,6 +1177,16 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
                 'Elders get a paper card with the same QR and number.',
                 'Send-off contributions can be tracked by each contributor’s name.',
                 'At the door the family committee admits guests quickly, with no paper list.',
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Send-off contribution card',
+                  text: 'see a sample and how to ask for contributions before inviting.',
+                },
               ],
             },
           ],
@@ -575,6 +1214,17 @@ export const PRODUCT_PAGES: ContentPageDef[] = [
                 'Send, then follow replies on the dashboard.',
               ],
             },
+          ],
+        },
+        {
+          id: 'cost',
+          h2: 'What does a send-off card cost?',
+          blocks: [
+            {
+              t: 'p',
+              text: 'Every event starts with 5 free cards. After that you pay per card, and the price drops when you buy more.',
+            },
+            { t: 'pricing' },
           ],
         },
       ],

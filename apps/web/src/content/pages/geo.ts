@@ -108,7 +108,7 @@ export const GEO_PAGES: ContentPageDef[] = [
       nav: 'Nikah and walima invitations',
       title: 'Nikah and Walima Invitations Online | Kadi Sasa',
       description:
-        'Send nikah or walima invitations by WhatsApp, SMS or on paper. Put men and women guests in separate groups, and check guests in with a QR gate that works offline.',
+        'Send nikah or walima invitations by WhatsApp, SMS or on paper. Put men and women in separate groups, and check guests in with a QR gate that works offline.',
       h1: 'Nikah and walima invitations',
       answer:
         'Kadi Sasa sends every guest their own nikah and walima invitation by WhatsApp, SMS or on paper. You put guests into groups, such as men and women, see who has confirmed and for how many people, and scan the QR or short card number at the door even with no network.',
@@ -203,7 +203,7 @@ export const GEO_PAGES: ContentPageDef[] = [
       nav: 'Kadi za mwaliko Tanzania',
       title: 'Kadi za Mwaliko za Kidijitali Tanzania | Kadi Sasa',
       description:
-        'Kadi za mwaliko za kidijitali kwa sherehe za Tanzania: harusi, send-off, kitchen party na mahafali. WhatsApp, SMS au karatasi, bei kwa TZS na lango bila mtandao.',
+        'Kadi za mwaliko za kidijitali Tanzania: harusi, send-off, kitchen party na mahafali. WhatsApp, SMS au karatasi, bei kwa TZS na lango bila mtandao.',
       h1: 'Kadi za mwaliko za kidijitali Tanzania',
       answer:
         'Kadi Sasa ni huduma ya kadi za mwaliko za kidijitali iliyojengwa Tanzania. Inatuma kadi ya kila mgeni kwa WhatsApp, SMS au karatasi, inaonyesha bei kwa shilingi za Kitanzania, na lango lake la QR linafanya kazi hata ukumbi usipokuwa na mtandao, kuanzia Dar es Salaam hadi Kigoma.',
@@ -570,7 +570,8 @@ export const GEO_PAGES: ContentPageDef[] = [
     slugEn: 'wedding-glossary',
     group: 'guide',
     schema: 'Article',
-    updated: UPDATED,
+    published: UPDATED,
+    updated: '2026-12-20',
     related: [
       'michango-ya-harusi',
       'kadi-ya-send-off',
@@ -612,7 +613,22 @@ export const GEO_PAGES: ContentPageDef[] = [
                 'Michango: fedha wanazochangia ndugu na marafiki kugharamia harusi.',
                 'Ahadi: kiasi mgeni anachoahidi kuchangia, kinachorekodiwa kabla hajalipa.',
                 'Salio: tofauti kati ya ahadi na kiasi kilicholipwa tayari.',
-                'Kadi ya michango: kadi inayomwonyesha mgeni ahadi yake, salio na namba za kamati za kulipia.',
+                'Kadi ya mchango: kadi inayomwomba mgeni kuchangia na kumwonyesha ahadi yake, salio na namba za kutuma mchango.',
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Kadi ya mchango',
+                  text: 'tazama mifano ya kadi ya mchango wa harusi na send-off.',
+                },
+                {
+                  slug: 'michango-ya-harusi',
+                  label: 'Michango ya harusi',
+                  text: 'jinsi ya kufuatilia ahadi, malipo na salio.',
+                },
               ],
             },
           ],
@@ -668,7 +684,7 @@ export const GEO_PAGES: ContentPageDef[] = [
     },
     en: {
       nav: 'Wedding glossary',
-      title: 'Swahili Wedding Words in English: Michango, Kamati, Mweka Hazina',
+      title: 'Swahili Wedding Words in English: Michango, Kamati & More',
       description:
         'Michango in English means wedding contributions, kamati is the committee and mweka hazina the treasurer. Plain-English meanings of 20 Tanzanian wedding words.',
       h1: 'Tanzanian wedding glossary: the words every committee uses',
@@ -701,7 +717,22 @@ export const GEO_PAGES: ContentPageDef[] = [
                 'Michango (contributions): money relatives and friends give towards the cost of the wedding.',
                 'Ahadi (pledge): the amount a guest promises to contribute, recorded before they pay.',
                 'Salio (balance): the difference between the pledge and what has been paid so far.',
-                'Contribution card: a card showing the guest their pledge, balance and the committee’s payment numbers.',
+                'Kadi ya mchango (contribution card): a card that asks the guest to contribute and shows their pledge, balance and where to send the money.',
+              ],
+            },
+            {
+              t: 'links',
+              items: [
+                {
+                  slug: 'kadi-ya-mchango',
+                  label: 'Contribution cards',
+                  text: 'see wedding and send-off samples.',
+                },
+                {
+                  slug: 'michango-ya-harusi',
+                  label: 'Wedding contributions',
+                  text: 'how to track pledges, payments and balances.',
+                },
               ],
             },
           ],

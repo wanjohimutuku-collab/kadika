@@ -121,6 +121,7 @@ export function smsRouteAllowed(eventId: string, pathname: string): boolean {
     pathname === base ||
     pathname.startsWith(`${base}/sms/`) ||
     pathname === `${base}/billing` ||
+    pathname.startsWith(`${base}/billing/`) ||
     pathname === `${base}/settings`
   );
 }

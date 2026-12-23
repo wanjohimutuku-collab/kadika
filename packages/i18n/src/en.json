@@ -2423,7 +2423,6 @@
     "waitingTitle": "Confirm on your phone",
     "waitingBody": "Open the payment request on your phone and enter your PIN.",
     "paidToast": "Payment received. Credit added.",
-    "manualToast": "Order placed. It is added once you pay and we confirm.",
     "failedToast": "The payment did not go through. Try again.",
     "slowToast": "Still waiting for the payment result. We add the credit as soon as it arrives.",
     "history": "Your orders",
@@ -2453,7 +2452,50 @@
     "betterTierAction": "Choose {n} cards",
     "howMany": "Number of cards",
     "orderDetail": "{n} cards × {price}, with {credits} reminders",
-    "creditPack": "{n} reminders"
+    "creditPack": "{n} reminders",
+    "thanks": {
+      "paid": {
+        "title": "Thank you! Payment received",
+        "body": "Your credit has been added and is ready to use."
+      },
+      "gift": {
+        "title": "You have received a gift",
+        "body": "Our team added this credit to your event."
+      },
+      "waiting": {
+        "title": "Waiting for your payment",
+        "body": "Approve the payment request on your phone. If you already have, there is no need to pay again: this page updates by itself."
+      },
+      "ordered": {
+        "title": "Order received",
+        "body": "Our team will contact you about how to pay. Use the reference below when you pay; your credit is added once we confirm the payment."
+      },
+      "failed": {
+        "title": "The payment did not go through",
+        "body": "No credit was added. You can try again or choose another way to pay."
+      },
+      "cancelled": {
+        "title": "This order was cancelled",
+        "body": "No credit was added. You can place a new order any time."
+      },
+      "summary": "Your order",
+      "added": "Credit added",
+      "item": "Item",
+      "amount": "Amount",
+      "amountPaid": "Amount paid",
+      "date": "Date",
+      "referenceLabel": "Reference number",
+      "copy": "Copy",
+      "copyFailed": "Could not copy. Select the number and copy it yourself.",
+      "next": {
+        "addGuests": "Add guests",
+        "sendCards": "Send cards",
+        "sendReminders": "Send reminders",
+        "writeSms": "Write an SMS"
+      },
+      "tryAgain": "Try again",
+      "viewOrders": "See your orders"
+    }
   },
   "pricing": {
     "metaTitle": "Digital wedding card prices | {brand}",

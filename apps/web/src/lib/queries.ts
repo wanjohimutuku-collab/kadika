@@ -28,6 +28,7 @@ export const qk = {
   messageStatus: (id: string) => ['message-status', id] as const,
   scheduled: (id: string) => ['scheduled-sends', id] as const,
   billing: (id: string) => ['billing', id] as const,
+  purchase: (id: string, purchaseId: string) => ['billing', id, 'purchase', purchaseId] as const,
   memories: (id: string) => ['memories', id] as const,
   /** SMS-reminders-only sends (ADR 055). */
   smsCampaigns: (id: string) => ['sms-campaigns', id] as const,

@@ -345,7 +345,7 @@ export function AppMockup({ labels }: { labels: AppMockupLabels }) {
 
           {/* KPIs */}
           <div className="grid grid-cols-3 gap-1.5 px-3 pt-3">
-            {labels.kpis.map((k, idx) => (
+            {labels.kpis.map((k) => (
               <div key={k.label} className="rounded-xl bg-white p-2 ring-1 ring-[#e3e8ee]">
                 <p className={cn('tabular text-lg leading-none font-bold', 'text-[#0a2640]')}>
                   {k.value}

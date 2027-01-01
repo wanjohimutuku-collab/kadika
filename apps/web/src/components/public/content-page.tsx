@@ -255,7 +255,7 @@ function Blocks({
                   <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-[#e3e8ee] bg-[#f6f9fc]">
-                        {b.head.map((h, idx) => (
+                        {b.head.map((h) => (
                           <th
                             key={h}
                             scope="col"

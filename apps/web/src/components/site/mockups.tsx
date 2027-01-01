@@ -137,7 +137,7 @@ export function SmsBubble({ from, text }: { from: string; text: string }) {
           <span className="qw-ripple-dot" />
           {from}
         </span>
-        <span className="rounded-full bg-[#f6f9fc] px-2 py-0.5 text-[9.5px] font-semibold text-[#5469d4] ring-1 ring-[#e3e8ee]">
+        <span className="rounded-full bg-[#f6f9fc] px-2 py-0.5 text-[9.5px] font-semibold text-[#494d59] ring-1 ring-[#e3e8ee]">
           SMS
         </span>
       </figcaption>
@@ -215,7 +215,7 @@ export function MichangoBar({
     <figure className="w-full rounded-2xl border border-[#e3e8ee] bg-[#f6f9fc] p-5">
       <div className="mb-4 flex items-center justify-between gap-2">
         <figcaption className="text-sm font-bold text-[#0a2640]">{labels.title}</figcaption>
-        <span className="rounded-full bg-[#eef2ff] px-2.5 py-0.5 text-xs font-bold text-[#4f46e5]">
+        <span className="rounded-full bg-[#0a2640]/6 px-2.5 py-0.5 text-xs font-bold text-[#0a2640]">
           {totalPct}%
         </span>
       </div>
@@ -238,7 +238,7 @@ export function MichangoBar({
                 <div
                   className={cn(
                     'h-full rounded-full transition-all',
-                    pct >= 100 ? 'bg-[#0f7a47]' : 'bg-[#5469d4]',
+                    pct >= 100 ? 'bg-[#0f7a47]' : 'bg-[#0a2640]',
                   )}
                   style={{ width: `${pct}%` }}
                 />
@@ -283,7 +283,7 @@ export function TrustStrip({
         <ul className="flex flex-col gap-1.5 text-sm text-[#494d59] md:text-base">
           {items.map((i) => (
             <li key={i} className="flex items-start gap-2">
-              <Check className="mt-1 size-4 shrink-0 text-[#5469d4]" aria-hidden="true" />
+              <Check className="mt-1 size-4 shrink-0 text-[#0a2640]" aria-hidden="true" />
               <span>{i}</span>
             </li>
           ))}
@@ -337,7 +337,7 @@ export function AppMockup({ labels }: { labels: AppMockupLabels }) {
 
           <div className="flex items-center justify-between px-4 pt-2 pb-1">
             <span className="text-sm font-bold text-[#0a2640]">{labels.event}</span>
-            <span className="rounded-full bg-[#5469d4]/10 px-2 py-0.5 text-[10px] font-bold text-[#3b4cc0]">
+            <span className="rounded-full bg-[#0a2640]/6 px-2 py-0.5 text-[10px] font-bold text-[#494d59]">
               SW | EN
             </span>
           </div>
@@ -347,12 +347,7 @@ export function AppMockup({ labels }: { labels: AppMockupLabels }) {
           <div className="grid grid-cols-3 gap-1.5 px-3 pt-3">
             {labels.kpis.map((k, idx) => (
               <div key={k.label} className="rounded-xl bg-white p-2 ring-1 ring-[#e3e8ee]">
-                <p
-                  className={cn(
-                    'tabular text-lg leading-none font-bold',
-                    idx === 1 ? 'text-[#5469d4]' : 'text-[#0a2640]',
-                  )}
-                >
+                <p className={cn('tabular text-lg leading-none font-bold', 'text-[#0a2640]')}>
                   {k.value}
                 </p>
                 <p className="mt-1 text-[9px] leading-tight text-[#494d59]">{k.label}</p>
@@ -364,9 +359,9 @@ export function AppMockup({ labels }: { labels: AppMockupLabels }) {
           <div className="mx-3 mt-2.5 rounded-xl bg-white p-2.5 ring-1 ring-[#e3e8ee]">
             <p className="text-[10px] font-semibold text-[#494d59]">{labels.funnel}</p>
             <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-[#eff2f7]">
-              <span className="w-[46%] bg-[#5469d4]" />
-              <span className="w-[24%] bg-[#3b82f6]" />
-              <span className="w-[14%] bg-[#90e0ff]" />
+              <span className="w-[46%] bg-[#0a2640]" />
+              <span className="w-[24%] bg-[#0a2640]/45" />
+              <span className="w-[14%] bg-[#0a2640]/20" />
             </div>
           </div>
 
@@ -396,7 +391,7 @@ export function AppMockup({ labels }: { labels: AppMockupLabels }) {
                   className="flex items-center justify-between py-1.5 first:pt-0.5 last:pb-0"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#5469d4]/10 text-[8.5px] font-bold text-[#3b4cc0]">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#0a2640]/6 text-[8.5px] font-bold text-[#494d59]">
                       {g.initials}
                     </span>
                     <div className="min-w-0">
@@ -424,7 +419,7 @@ export function AppMockup({ labels }: { labels: AppMockupLabels }) {
                 key={t}
                 className={cn(
                   'truncate text-center text-[9px] font-semibold',
-                  i === 0 ? 'text-[#5469d4]' : 'text-[#494d59]',
+                  i === 0 ? 'text-[#0a2640]' : 'text-[#494d59]',
                 )}
               >
                 {t}

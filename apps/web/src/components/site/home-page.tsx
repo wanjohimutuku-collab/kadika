@@ -376,7 +376,7 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                     {c.noPhone.items.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <Check
-                          className="mt-0.5 size-4 shrink-0 text-[#5469d4]"
+                          className="mt-0.5 size-4 shrink-0 text-[#0a2640]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -404,14 +404,14 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                     {c.michango.items.map((item) => (
                       <li key={item} className="flex items-start gap-2">
                         <Check
-                          className="mt-0.5 size-4 shrink-0 text-[#5469d4]"
+                          className="mt-0.5 size-4 shrink-0 text-[#0a2640]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
-                  <p className="rounded-xl bg-[#f6f9fc] px-3.5 py-2.5 text-xs font-medium text-[#5469d4]">
+                  <p className="rounded-xl bg-[#f6f9fc] px-3.5 py-2.5 text-xs font-medium text-[#494d59]">
                     {c.michango.note}
                   </p>
                 </div>
@@ -433,7 +433,7 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                     {c.gate.items.map((item) => (
                       <li key={item} className="flex items-start gap-2">
                         <Check
-                          className="mt-0.5 size-4 shrink-0 text-[#5469d4]"
+                          className="mt-0.5 size-4 shrink-0 text-[#0a2640]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -494,7 +494,7 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                       aria-hidden="true"
                       className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10"
                     >
-                      <Check className="size-3.5 text-[#7dff7a]" aria-hidden="true" />
+                      <Check className="size-3.5 text-white/80" aria-hidden="true" />
                     </span>
                     {i}
                   </li>
@@ -568,13 +568,8 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                 Globe,
               ] as const;
               const Icon = eventIcons[i % eventIcons.length]!;
-              const accents = [
-                'bg-[#eef2ff] text-[#4f46e5]',
-                'bg-[#fdf2f8] text-[#db2777]',
-                'bg-[#fffbeb] text-[#d97706]',
-                'bg-[#ecfdf5] text-[#059669]',
-                'bg-[#f5f3ff] text-[#7c3aed]',
-              ][i % 5]!;
+              // One neutral chip for every event: colour on the page is kept for things you can press.
+              const accents = 'bg-[#0a2640]/6 text-[#0a2640]';
 
               if (isSpotlight) {
                 return (
@@ -584,11 +579,11 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                       className="qw-navy-band group relative flex flex-col justify-between gap-6 overflow-hidden rounded-[1.5rem] border border-[#5469d4]/35 p-6 text-white shadow-[0_24px_48px_-22px_rgb(10_38_64/0.5)] transition hover:-translate-y-0.5 md:flex-row md:items-center md:p-8"
                     >
                       <div className="flex items-start gap-4">
-                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#90e0ff] ring-1 ring-white/15">
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-white/70 ring-1 ring-white/15">
                           <Icon className="size-6" strokeWidth={1.85} aria-hidden="true" />
                         </span>
                         <div className="flex flex-col gap-1.5">
-                          <span className="inline-flex w-fit items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#90e0ff]">
+                          <span className="inline-flex w-fit items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">
                             <span aria-hidden="true" className="qw-ripple-dot" />
                             {locale === 'sw' ? 'Sherehe Zote' : 'All Celebrations'}
                           </span>
@@ -672,7 +667,7 @@ export function HomePage({ edition, pricing }: { edition: SiteEdition; pricing: 
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5469d4]">
-                      {readGuideLabel}
+                      <span className="ks-draw-line">{readGuideLabel}</span>
                       <ArrowUpRight
                         aria-hidden="true"
                         className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-px"

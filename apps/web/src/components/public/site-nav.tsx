@@ -87,7 +87,7 @@ export function SiteNav({
   }, [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -123,11 +123,19 @@ export function SiteNav({
 
   return (
     <>
-      <header ref={barRef} className="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+      <header
+        ref={barRef}
+        className={cn(
+          // Shrinking header: once the page scrolls, the bar tucks up and gets slimmer.
+          'sticky top-0 z-40 px-3 transition-[padding] duration-200 ease-out md:px-6',
+          scrolled ? 'pt-1.5 md:pt-2' : 'pt-3 md:pt-4',
+        )}
+      >
         <nav
           aria-label={labels.main}
           className={cn(
-            'ks-ease relative mx-auto flex min-h-[3.5rem] max-w-[1120px] items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-4 backdrop-blur-xl transition-all duration-500 md:pl-5',
+            'ks-ease relative mx-auto flex max-w-[1120px] items-center justify-between gap-3 rounded-full pr-1.5 pl-4 backdrop-blur-xl transition-all duration-200 md:pl-5',
+            scrolled && !sheet ? 'min-h-[3rem] py-1' : 'min-h-[3.5rem] py-1.5',
             scrolled || sheet
               ? 'bg-white/95 shadow-[0_18px_44px_-22px_rgb(10_38_64/0.25)] ring-1 ring-[#e3e8ee]'
               : 'bg-white/90 shadow-[0_10px_28px_-20px_rgb(10_38_64/0.16)] ring-1 ring-[#e3e8ee]',

@@ -184,7 +184,7 @@ export function AboutPage({
           code: 'TZ',
           country: 'Tanzania',
           status: 'Huduma kamili',
-          statusTone: 'border-[#5469d4]/25 bg-[#f6f9fc] text-[#5469d4]',
+          statusTone: 'border-[#0a2640]/15 bg-[#f6f9fc] text-[#494d59]',
           desc: `Bei za uwazi za TZS, kadi ${freeCards} za mwanzo bure, na malipo ya moja kwa moja kwa M-Pesa, Mixx by Yas, Airtel Money na HaloPesa.`,
           href: pricingHref,
           cta: 'Angalia bei za Tanzania',
@@ -213,7 +213,7 @@ export function AboutPage({
           code: 'TZ',
           country: 'Tanzania',
           status: 'Live & billing active',
-          statusTone: 'border-[#5469d4]/25 bg-[#f6f9fc] text-[#5469d4]',
+          statusTone: 'border-[#0a2640]/15 bg-[#f6f9fc] text-[#494d59]',
           desc: `Transparent TZS per-card tiers, ${freeCards} free starter cards, and direct host contributions via M-Pesa, Mixx by Yas, Airtel Money, and HaloPesa.`,
           href: pricingHref,
           cta: 'See Tanzania pricing',
@@ -346,7 +346,7 @@ export function AboutPage({
             </div>
           </div>
 
-          <div className="qw-navy-band relative overflow-hidden rounded-3xl border border-[#5469d4]/30 p-6 text-white shadow-[0_24px_56px_-20px_rgb(10_38_64/0.38)]">
+          <div className="qw-navy-band relative overflow-hidden rounded-3xl border border-white/15 p-6 text-white shadow-[0_24px_56px_-20px_rgb(10_38_64/0.38)]">
             <p className="mb-4 text-[11px] font-semibold tracking-[0.18em] text-[#93c5fd] uppercase">
               {sw ? 'Kadi Sasa kwa muhtasari' : 'Kadi Sasa at a glance'}
             </p>
@@ -392,8 +392,8 @@ export function AboutPage({
               </ul>
             </article>
 
-            <article className="qw-card flex flex-col gap-4 border-[#5469d4]/30 bg-white p-6 md:p-8">
-              <span className="w-fit rounded-full border border-[#5469d4]/25 bg-[#f6f9fc] px-3 py-1 text-xs font-semibold tracking-wider text-[#5469d4] uppercase">
+            <article className="qw-card flex flex-col gap-4 bg-white p-6 md:p-8">
+              <span className="w-fit rounded-full border border-[#0a2640]/15 bg-[#f6f9fc] px-3 py-1 text-xs font-semibold tracking-wider text-[#494d59] uppercase">
                 {story.solutionLabel}
               </span>
               <h3 className="text-xl font-bold text-[#0a2640]">{story.solutionTitle}</h3>
@@ -402,7 +402,7 @@ export function AboutPage({
                   <li key={pt} className="flex gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="mt-2 size-1.5 shrink-0 rounded-full bg-[#5469d4]"
+                      className="mt-2 size-1.5 shrink-0 rounded-full bg-[#94a3b8]"
                     />
                     <span>{pt}</span>
                   </li>
@@ -427,7 +427,7 @@ export function AboutPage({
                 const body = rest.join(':').trim();
                 return (
                   <li key={item} className="qw-card flex flex-col gap-3 p-6">
-                    <span className="flex size-11 items-center justify-center rounded-xl border border-[#e3e8ee] bg-[#f6f9fc] text-[#5469d4]">
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-[#e3e8ee] bg-[#f6f9fc] text-[#0a2640]">
                       <Icon className="size-5" strokeWidth={1.85} aria-hidden="true" />
                     </span>
                     {body ? (
@@ -481,7 +481,7 @@ export function AboutPage({
               const Icon = STAGE_ICONS[idx % STAGE_ICONS.length]!;
               return (
                 <li key={s.title} className="qw-card flex flex-col gap-3 p-5">
-                  <span className="flex size-10 items-center justify-center rounded-xl border border-[#e3e8ee] bg-[#f6f9fc] text-[#5469d4]">
+                  <span className="flex size-10 items-center justify-center rounded-xl border border-[#e3e8ee] bg-[#f6f9fc] text-[#0a2640]">
                     <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
                   </span>
                   <h3 className="text-base font-bold text-[#0a2640]">{s.title}</h3>
@@ -514,7 +514,7 @@ export function AboutPage({
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-bold text-[#0a2640]">
-                      <Globe className="size-4 text-[#5469d4]" aria-hidden="true" />
+                      <Globe className="size-4 text-[#494d59]" aria-hidden="true" />
                       {r.country}
                     </span>
                     <span
@@ -527,9 +527,9 @@ export function AboutPage({
                 </div>
                 <Link
                   href={r.href}
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#5469d4] underline-offset-4 hover:text-[#0a2640] hover:underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#5469d4] hover:text-[#0a2640]"
                 >
-                  <span>{r.cta}</span>
+                  <span className="ks-draw-line">{r.cta}</span>
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -564,10 +564,10 @@ export function AboutPage({
             <div className="mt-1 flex flex-wrap items-center gap-4 text-sm font-semibold">
               <a
                 href="mailto:faragha@kadisasa.com"
-                className="inline-flex min-h-10 items-center gap-1.5 text-[#5469d4] hover:text-[#0a2640] hover:underline"
+                className="inline-flex min-h-10 items-center gap-1.5 text-[#5469d4] hover:text-[#0a2640]"
               >
                 <Mail className="size-4" aria-hidden="true" />
-                faragha@kadisasa.com
+                <span className="ks-draw-line">faragha@kadisasa.com</span>
               </a>
               <Link
                 href={contactHref}

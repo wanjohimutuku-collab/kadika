@@ -33,9 +33,9 @@ export function CtaBand({ copy, primaryHref, demoHref }: CtaBandProps) {
 
   return (
     <section id="get-started-section" className="px-4 pb-16 pt-4 md:px-6 md:pb-24">
-      <div className="qw-navy-band relative mx-auto max-w-[1120px] overflow-hidden rounded-[2rem] border border-[#5469d4]/30 px-6 py-16 text-white shadow-[0_28px_60px_-24px_rgb(10_38_64/0.55)] md:px-14 md:py-20">
+      <div className="qw-navy-band relative mx-auto max-w-[1120px] overflow-hidden rounded-[2rem] border border-white/15 px-6 py-16 text-white shadow-[0_28px_60px_-24px_rgb(10_38_64/0.55)] md:px-14 md:py-20">
         <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-7 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#90e0ff]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
             <span aria-hidden="true" className="qw-ripple-dot" />
             {copy.badge}
           </span>

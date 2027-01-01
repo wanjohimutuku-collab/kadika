@@ -249,7 +249,7 @@ export function GalleryShowcase({
                 <li key={pt} className="flex items-start gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#eef2ff] text-[#5469d4]"
+                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#0a2640]/6 text-[#0a2640]"
                   >
                     <Sparkles className="size-3" />
                   </span>
@@ -263,7 +263,7 @@ export function GalleryShowcase({
                 {sw ? 'Anza Kadi na Albamu Bure' : 'Create Your Card & Gallery'}
               </PillLink>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#494d59]">
-                <Lock className="size-3.5 text-[#5469d4]" aria-hidden="true" />
+                <Lock className="size-3.5 text-[#494d59]" aria-hidden="true" />
                 {sw
                   ? 'Bofya picha kuona hisia na kuandika pongezi →'
                   : 'Tap any photo to react or leave a wish →'}
@@ -362,7 +362,7 @@ export function GalleryShowcase({
                   {/* Kumbukumbu gallery header inside screen */}
                   <div className="flex items-center justify-between border-b border-[#e3e8ee] bg-white px-3.5 py-2.5">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#eef2ff] text-[#5469d4]">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#0a2640]/6 text-[#0a2640]">
                         <Images className="size-3.5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">

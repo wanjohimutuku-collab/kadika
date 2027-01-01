@@ -86,7 +86,7 @@ export function PricingTeaser({
                 className={cn(
                   'flex rounded-[1.25rem] transition-transform duration-300 hover:-translate-y-1',
                   emphasised
-                    ? 'qw-navy-band border border-[#5469d4]/50 text-white shadow-[0_24px_48px_-20px_rgb(10_38_64/0.45)]'
+                    ? 'qw-navy-band border border-white/15 text-white shadow-[0_24px_48px_-20px_rgb(10_38_64/0.45)]'
                     : 'qw-card text-[#0a2640]',
                 )}
               >
@@ -95,13 +95,13 @@ export function PricingTeaser({
                     <p
                       className={cn(
                         'text-xs font-semibold uppercase tracking-[0.18em]',
-                        emphasised ? 'text-[#90e0ff]' : 'text-[#494d59]',
+                        emphasised ? 'text-white/70' : 'text-[#494d59]',
                       )}
                     >
                       {i === 0 ? `${fromLabel} ${rangeText}` : rangeText}
                     </p>
                     {emphasised ? (
-                      <span className="rounded-full bg-[#5469d4] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white">
                         {popularBadge}
                       </span>
                     ) : null}
@@ -132,7 +132,7 @@ export function PricingTeaser({
                         <Check
                           className={cn(
                             'mt-0.5 size-4 shrink-0',
-                            emphasised ? 'text-[#7dff7a]' : 'text-[#5469d4]',
+                            emphasised ? 'text-white/80' : 'text-[#0a2640]',
                           )}
                           aria-hidden="true"
                         />

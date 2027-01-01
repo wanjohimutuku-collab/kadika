@@ -114,9 +114,7 @@ export function Hero(props: HeroProps) {
             {pre}
             {accent ? (
               <span className="whitespace-nowrap">
-                <span className="bg-gradient-to-r from-[#4f46e5] via-[#5469d4] to-[#3b82f6] bg-clip-text text-transparent">
-                  {accent}
-                </span>
+                <span className="text-[#0a2640]">{accent}</span>
                 {punct}
               </span>
             ) : null}
@@ -152,7 +150,7 @@ export function Hero(props: HeroProps) {
           </div>
 
           <div className="flex items-center gap-2 text-[13px] font-medium text-[#494d59]">
-            <CheckCircle2 className="size-4 shrink-0 text-[#5469d4]" aria-hidden="true" />
+            <CheckCircle2 className="size-4 shrink-0 text-[#494d59]" aria-hidden="true" />
             <span>{props.trustLine}</span>
           </div>
 
@@ -165,7 +163,7 @@ export function Hero(props: HeroProps) {
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#5469d4]/10 text-[#5469d4]"
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#0a2640]/6 text-[#0a2640]"
                   >
                     <CheckCircle2 className="size-3.5" strokeWidth={2.2} />
                   </span>
@@ -188,21 +186,21 @@ export function Hero(props: HeroProps) {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#494d59]">
                   {s.guestsTitle}
                 </span>
-                <Users className="size-3.5 text-[#5469d4]" aria-hidden="true" />
+                <Users className="size-3.5 text-[#494d59]" aria-hidden="true" />
               </div>
               <div className="mt-1.5 flex items-baseline justify-between">
                 <span className="text-sm font-bold text-[#0a2640]">{s.guestsConfirmed}</span>
                 <span className="text-[11px] font-medium text-[#494d59]">{s.guestsInvited}</span>
               </div>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#eff2f7]">
-                <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-[#4f46e5] to-[#3b82f6]" />
+                <div className="h-full w-4/5 rounded-full bg-[#0a2640]" />
               </div>
             </div>
 
             {/* Floating proof 2: Offline QR Gate */}
             <div className="absolute -right-6 top-24 hidden w-48 rounded-2xl border border-[#e3e8ee] bg-white/95 p-3.5 shadow-[0_18px_40px_-14px_rgb(10_38_64/0.18)] backdrop-blur sm:block">
               <div className="flex items-center gap-2">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#5469d4]/10 text-[#5469d4]">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#0a2640]/6 text-[#0a2640]">
                   <ShieldCheck className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -222,7 +220,7 @@ export function Hero(props: HeroProps) {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#494d59]">
                   {s.michangoTitle}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#f6f9fc] px-2 py-0.5 text-[10px] font-bold text-[#5469d4]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#f6f9fc] px-2 py-0.5 text-[10px] font-bold text-[#494d59]">
                   <Wallet className="size-3" aria-hidden="true" />
                   {s.michangoPercent}
                 </span>
@@ -243,7 +241,7 @@ export function Hero(props: HeroProps) {
                 key={label}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e8ee] bg-white/95 px-3 py-1 text-xs font-semibold text-[#0a2640]/85 shadow-xs"
               >
-                <Icon className="size-3.5 text-[#5469d4]" aria-hidden="true" />
+                <Icon className="size-3.5 text-[#494d59]" aria-hidden="true" />
                 <span>{label}</span>
               </span>
             ))}

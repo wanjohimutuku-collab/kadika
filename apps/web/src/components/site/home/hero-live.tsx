@@ -78,6 +78,8 @@ export function HeroLive(props: HeroLiveProps) {
   const [downloading, setDownloading] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  /** Button to tick: after a download the icon spins into a tick for a moment. */
+  const [downloaded, setDownloaded] = useState(false);
   const shareTriggerRef = useRef<HTMLButtonElement | null>(null);
   const shareCloseRef = useRef<HTMLButtonElement | null>(null);
 
@@ -224,6 +226,8 @@ export function HeroLive(props: HeroLiveProps) {
         filename: `kadi-${slugify(view.event?.coupleNames ?? 'kadi')}-${themeId}.svg`,
       });
       emit('home_hero_download', { themeId, eventType });
+      setDownloaded(true);
+      window.setTimeout(() => setDownloaded(false), 1600);
     } catch (err) {
       emit('home_hero_download_failed', { themeId, eventType, err: String(err) });
     } finally {
@@ -242,7 +246,7 @@ export function HeroLive(props: HeroLiveProps) {
           {/* Left column: studio controls */}
           <div className="flex flex-col justify-between gap-6 py-2">
             <div className="flex flex-col gap-3">
-              <p className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
+              <p className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#494d59]">
                 <span aria-hidden="true" className="qw-ripple-dot" />
                 {props.eyebrow}
               </p>
@@ -420,7 +424,15 @@ export function HeroLive(props: HeroLiveProps) {
                 data-testid="home-hero-download"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#e3e8ee] bg-white px-4 text-sm font-semibold text-[#0a2640] transition hover:border-[#5469d4]/50 hover:text-[#5469d4] disabled:opacity-60"
               >
-                <Download className="size-4 text-[#5469d4]" strokeWidth={2} aria-hidden="true" />
+                {downloaded ? (
+                  <Check
+                    className="ks-tick-in size-4 text-[#0f7a47]"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Download className="size-4 text-[#5469d4]" strokeWidth={2} aria-hidden="true" />
+                )}
                 {props.form.downloadCta}
               </button>
               <button
@@ -447,7 +459,7 @@ export function HeroLive(props: HeroLiveProps) {
               <span aria-hidden="true" className="text-[#494d59]">
                 ·
               </span>
-              <span className="text-[#5469d4]">{props.form.themeNames[themeId]}</span>
+              <span className="text-[#0a2640]">{props.form.themeNames[themeId]}</span>
             </div>
 
             <div className="relative flex items-center justify-center">
@@ -457,7 +469,7 @@ export function HeroLive(props: HeroLiveProps) {
 
               {/* Floating badge 1: Channel readiness */}
               <div className="qw-float-slow pointer-events-none absolute -left-8 top-14 hidden rounded-xl border border-[#e3e8ee] bg-white/95 px-3 py-2 text-xs font-semibold text-[#0a2640] shadow-lg backdrop-blur-md sm:block">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5469d4]">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#494d59]">
                   {props.locale === 'sw' ? 'Tayari Kutumwa' : 'Ready to Send'}
                 </span>
                 <span>WhatsApp · SMS · PDF</span>
@@ -544,7 +556,7 @@ export function HeroLive(props: HeroLiveProps) {
                 className="inline-flex h-11 min-w-28 items-center justify-center gap-2 rounded-full bg-ks-green-700 px-4 text-sm font-semibold text-white"
               >
                 {copied ? (
-                  <Check className="size-4" aria-hidden="true" />
+                  <Check className="ks-tick-in size-4" aria-hidden="true" />
                 ) : (
                   <Copy className="size-4" aria-hidden="true" />
                 )}

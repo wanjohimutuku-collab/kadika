@@ -4,7 +4,15 @@ import { use, useEffect } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CircleCheck, CircleX, Copy, ReceiptText, ShieldAlert, Smartphone } from 'lucide-react';
+import {
+  Check,
+  CircleCheck,
+  CircleX,
+  Copy,
+  ReceiptText,
+  ShieldAlert,
+  Smartphone,
+} from 'lucide-react';
 import type { Locale } from '@harusi/i18n';
 import { QueryState } from '@/components/console/query-state';
 import { Button, buttonClasses } from '@/components/ui/button';
@@ -20,6 +28,7 @@ import {
 } from '@/lib/purchase-outcome';
 import { qk, useEvent, useSession } from '@/lib/queries';
 import { getRepository } from '@/lib/repo';
+import { useCopied } from '@/lib/use-copied';
 
 const LOOK: Record<PurchaseOutcome, { icon: typeof CircleCheck; cls: string }> = {
   paid: { icon: CircleCheck, cls: 'bg-success/10 text-success' },
@@ -48,6 +57,7 @@ export default function PurchasePage({
   const tc = useTranslations('common');
   const locale = useLocale() as Locale;
   const toast = useToast();
+  const { copied, copy } = useCopied();
   const queryClient = useQueryClient();
   const session = useSession();
   const event = useEvent(id);
@@ -137,14 +147,17 @@ export default function PurchasePage({
                     </div>
                     <Button
                       variant="secondary"
-                      icon={<Copy className="size-4" aria-hidden="true" />}
+                      icon={
+                        copied === 'reference' ? (
+                          <Check className="ks-tick-in size-4" aria-hidden="true" />
+                        ) : (
+                          <Copy className="size-4" aria-hidden="true" />
+                        )
+                      }
                       onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(p.reference!);
+                        if (await copy(p.reference!, 'reference'))
                           toast({ tone: 'success', title: tc('copied') });
-                        } catch {
-                          toast({ tone: 'error', title: t('copyFailed') });
-                        }
+                        else toast({ tone: 'error', title: t('copyFailed') });
                       }}
                     >
                       {t('copy')}

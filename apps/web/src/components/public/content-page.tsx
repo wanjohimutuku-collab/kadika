@@ -192,7 +192,7 @@ function Blocks({
             return (
               <ul
                 key={i}
-                className="list-disc space-y-2 pl-6 leading-[1.7] text-[#494d59] marker:text-[#5469d4]"
+                className="list-disc space-y-2 pl-6 leading-[1.7] text-[#494d59] marker:text-[#94a3b8]"
               >
                 {b.items.map((x) => (
                   <li key={x}>{x}</li>
@@ -203,7 +203,7 @@ function Blocks({
             return (
               <ol
                 key={i}
-                className="list-decimal space-y-2 pl-6 leading-[1.7] text-[#494d59] marker:font-semibold marker:text-[#5469d4]"
+                className="list-decimal space-y-2 pl-6 leading-[1.7] text-[#494d59] marker:font-semibold marker:text-[#0a2640]"
               >
                 {b.items.map((x) => (
                   <li key={x}>{x}</li>
@@ -214,7 +214,7 @@ function Blocks({
             return (
               <blockquote
                 key={i}
-                className="rounded-2xl border border-[#e3e8ee] border-l-4 border-l-[#5469d4] bg-[#f6f9fc] px-5 py-4 leading-relaxed text-[#0a2640]"
+                className="rounded-2xl border border-[#e3e8ee] border-l-4 border-l-[#0a2640] bg-[#f6f9fc] px-5 py-4 leading-relaxed text-[#0a2640]"
               >
                 {b.text}
               </blockquote>
@@ -255,13 +255,13 @@ function Blocks({
                   <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-[#e3e8ee] bg-[#f6f9fc]">
-                        {b.head.map((h, idx) => (
+                        {b.head.map((h) => (
                           <th
                             key={h}
                             scope="col"
                             className={cn(
                               'px-4 py-3 text-xs font-semibold tracking-wider uppercase',
-                              idx === b.head.length - 1 ? 'text-[#5469d4]' : 'text-[#0a2640]',
+                              'text-[#0a2640]',
                             )}
                           >
                             {h}
@@ -513,7 +513,7 @@ export function ContentPage({
             aria-label={ui.short}
             className="ks-enter-2 qw-card relative max-w-3xl overflow-hidden p-6 md:p-8"
           >
-            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-[#5469d4] uppercase">
+            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-[#494d59] uppercase">
               {ui.short}
             </p>
             <p className="text-lg leading-relaxed text-[#0a2640] md:text-xl">{t.answer}</p>
@@ -539,7 +539,7 @@ export function ContentPage({
           <nav aria-label={ui.toc} className="lg:order-2">
             <div className="flex flex-col gap-4 lg:sticky lg:top-24">
               <div className="qw-card relative overflow-hidden p-5">
-                <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-[#5469d4] uppercase">
+                <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-[#494d59] uppercase">
                   {ui.toc}
                 </p>
                 <ul className="grid gap-0.5 text-[14.5px]">
@@ -603,7 +603,7 @@ export function ContentPage({
 
       {page.group !== 'legal' ? (
         <section className="mx-auto w-full max-w-[1120px] px-4 pb-12 md:px-6">
-          <div className="qw-navy-band ks-reveal relative overflow-hidden rounded-[2rem] border border-[#5469d4]/30 px-6 py-12 text-white shadow-[0_24px_56px_-20px_rgb(10_38_64/0.4)] md:px-12 md:py-16">
+          <div className="qw-navy-band ks-reveal relative overflow-hidden rounded-[2rem] border border-white/15 px-6 py-12 text-white shadow-[0_24px_56px_-20px_rgb(10_38_64/0.4)] md:px-12 md:py-16">
             {market !== 'tz' ? (
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <p className="max-w-xl text-[24px] leading-tight font-bold tracking-[-0.02em] md:text-[32px]">

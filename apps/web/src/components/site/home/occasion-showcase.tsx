@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, Briefcase, Cake, Check, Heart, Landmark } from 'lucide-react';
 import { SiteLink as Link } from '@/components/site/site-link';
 import { cn } from '@/lib/cn';
+import { useGlide } from '@/lib/use-glide';
 import { emit } from '@/lib/analytics-client';
 import { THEME_GRADIENTS } from '@/lib/demo-card';
 import { useCardImageSrc } from '@/lib/use-card-image';
@@ -40,6 +41,8 @@ export function OccasionShowcase({
 }: OccasionShowcaseProps) {
   const [activeId, setActiveId] = useState<OccasionTabCopy['id']>(copy.tabs[0].id);
   const active = copy.tabs.find((t) => t.id === activeId) ?? copy.tabs[0];
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const glide = useGlide(tabListRef, activeId);
   const { partnerA, partnerB } = splitTitle(active.demoNames);
   const { src: cardImgSrc } = useCardImageSrc({
     coupleNames: active.demoNames,
@@ -64,8 +67,8 @@ export function OccasionShowcase({
     <section aria-labelledby="occasion-showcase-title" className="bg-white py-14 md:py-20">
       <div className="mx-auto max-w-[1120px] px-4 md:px-6">
         <div className="mb-8 flex flex-col gap-3 md:mb-10">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5469d4]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#5469d4]" />
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#494d59]">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#94a3b8]" />
             {copy.eyebrow}
           </span>
           <h2
@@ -83,8 +86,15 @@ export function OccasionShowcase({
         <div
           role="tablist"
           aria-label={copy.eyebrow}
-          className="scroll-row mb-6 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
+          ref={tabListRef}
+          className="scroll-row relative mb-6 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
         >
+          {/* Tab glide: the dark highlight slides to the picked occasion. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#0a2640] shadow-[0_10px_24px_-12px_rgb(10_38_64/0.55)]"
+            style={glide}
+          />
           {copy.tabs.map((tab) => {
             const Icon = TAB_ICONS[tab.id];
             const selected = tab.id === active.id;
@@ -101,10 +111,10 @@ export function OccasionShowcase({
                   emit('home_occasion_tab', { tab: tab.id });
                 }}
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition',
+                  'relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-200',
                   selected
-                    ? 'bg-[#0a2640] text-white shadow-[0_10px_24px_-12px_rgb(10_38_64/0.55)]'
-                    : 'border border-[#e3e8ee] bg-[#f6f9fc] text-[#0a2640] hover:border-[#5469d4]/40 hover:text-[#5469d4]',
+                    ? 'border-transparent text-white'
+                    : 'border-[#e3e8ee] text-[#0a2640] hover:border-[#5469d4]/40 hover:text-[#5469d4]',
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -120,7 +130,7 @@ export function OccasionShowcase({
             {/* Left: Selling points */}
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#494d59]">
                   {active.eyebrow}
                 </span>
                 <h3 className="text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-[#0a2640] md:text-[32px]">
@@ -133,7 +143,7 @@ export function OccasionShowcase({
                 {active.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-2.5">
                     <Check
-                      className="mt-0.5 size-4 shrink-0 text-[#5469d4]"
+                      className="mt-0.5 size-4 shrink-0 text-[#0a2640]"
                       strokeWidth={2.2}
                       aria-hidden="true"
                     />

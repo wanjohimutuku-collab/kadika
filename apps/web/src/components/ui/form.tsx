@@ -82,6 +82,25 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   wrapperClassName?: string;
 }
 
+/**
+ * Soft shake: when a field gets a new error (a wrong answer), its box shakes once. The same error
+ * shown again does not shake again, and the global reduced-motion rule turns the shake off.
+ */
+function useShakeOnNewError(error: ReactNode) {
+  const [active, setActive] = useState(false);
+  const last = useRef<ReactNode>(error);
+  useEffect(() => {
+    if (error && error !== last.current) setActive(true);
+    last.current = error;
+  }, [error]);
+  return {
+    active,
+    onAnimationEnd: (e: { target: EventTarget; currentTarget: EventTarget }) => {
+      if (e.target === e.currentTarget) setActive(false);
+    },
+  };
+}
+
 export function TextField({
   label,
   hint,
@@ -97,6 +116,7 @@ export function TextField({
 }: TextFieldProps) {
   const auto = useId();
   const id = idProp ?? auto;
+  const shaking = useShakeOnNewError(error);
   return (
     <FieldShell
       label={label}
@@ -106,7 +126,14 @@ export function TextField({
       id={id}
       className={wrapperClassName}
     >
-      <div className={cn('flex items-stretch', (prefix || suffix) && 'rounded-input')}>
+      <div
+        className={cn(
+          'flex items-stretch',
+          (prefix || suffix) && 'rounded-input',
+          shaking.active && 'otp-shake',
+        )}
+        onAnimationEnd={shaking.onAnimationEnd}
+      >
         {prefix ? (
           <span className="inline-flex items-center rounded-l-input border border-r-0 border-border bg-bg px-3 font-medium text-muted">
             {prefix}

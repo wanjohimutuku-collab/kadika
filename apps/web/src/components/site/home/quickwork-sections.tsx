@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Container } from '@/components/site/blocks';
 import { cn } from '@/lib/cn';
+import { useGlide } from '@/lib/use-glide';
 
 /**
  * Quickwork.co-inspired sections & animations adapted for Kadi Sasa:
@@ -79,7 +80,7 @@ export function QuickworkStandout({ locale }: { locale: 'sw' | 'en' }) {
     <section id="standout-section" className="bg-[#f6f9fc] py-16 md:py-24">
       <Container className="flex flex-col gap-10">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#e3e8ee] bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#e3e8ee] bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#494d59]">
             {isSw ? 'Kwa nini Kadi Sasa' : 'Why Kadi Sasa'}
           </span>
           <h2 className="text-[30px] font-bold leading-[1.12] tracking-[-0.025em] text-[#0a2640] md:text-[42px]">
@@ -91,10 +92,10 @@ export function QuickworkStandout({ locale }: { locale: 'sw' | 'en' }) {
           {items.map(({ icon: Icon, eyebrow, title, body }) => (
             <article key={title} className="qw-card flex flex-col gap-4 p-6 md:p-7">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5469d4]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#494d59]">
                   {eyebrow}
                 </span>
-                <span className="flex size-10 items-center justify-center rounded-xl bg-[#f6f9fc] text-[#5469d4] ring-1 ring-[#e3e8ee]">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[#f6f9fc] text-[#0a2640] ring-1 ring-[#e3e8ee]">
                   <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
                 </span>
               </div>
@@ -119,6 +120,8 @@ export function QuickworkFourPlanes({
 }) {
   const isSw = locale === 'sw';
   const [activePlane, setActivePlane] = useState<PlaneId>('verify');
+  const planeListRef = useRef<HTMLDivElement>(null);
+  const planeGlide = useGlide(planeListRef, activePlane);
   const pledgeWord = market === 'ke' ? 'harambee' : market === 'ug' ? 'pledge' : 'michango';
   const pledgeTitle = market === 'ke' ? 'Harambee' : market === 'ug' ? 'Pledges' : 'Michango';
   const sampleCouple =
@@ -226,7 +229,7 @@ export function QuickworkFourPlanes({
     <section id="four-planes-section" className="bg-white py-16 md:py-24">
       <Container className="flex flex-col gap-10">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#494d59]">
             {isSw ? 'Mfumo Mmoja · Awamu Nne' : 'One Platform · Four Planes'}
           </span>
           <h2 className="text-[30px] font-bold leading-[1.12] tracking-[-0.025em] text-[#0a2640] md:text-[42px]">
@@ -236,10 +239,17 @@ export function QuickworkFourPlanes({
 
         {/* Plane switcher tabs */}
         <div
-          className="flex flex-wrap justify-center gap-2.5"
+          ref={planeListRef}
+          className="relative flex flex-wrap justify-center gap-2.5"
           role="tablist"
           aria-label="Platform planes"
         >
+          {/* Tab glide: the dark highlight slides to the picked tab. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#0a2640] shadow-[0_10px_24px_-10px_rgb(10_38_64/0.5)]"
+            style={planeGlide}
+          />
           {planes.map((plane) => {
             const active = plane.id === activePlane;
             return (
@@ -250,10 +260,10 @@ export function QuickworkFourPlanes({
                 aria-selected={active}
                 onClick={() => setActivePlane(plane.id)}
                 className={cn(
-                  'min-h-11 rounded-full px-5 py-2 text-sm font-semibold transition',
+                  'relative min-h-11 rounded-full border px-5 py-2 text-sm font-semibold transition-colors duration-200',
                   active
-                    ? 'bg-[#0a2640] text-white shadow-[0_10px_24px_-10px_rgb(10_38_64/0.5)]'
-                    : 'border border-[#e3e8ee] bg-[#f6f9fc] text-[#0a2640] hover:border-[#5469d4]/50 hover:text-[#5469d4]',
+                    ? 'border-transparent text-white'
+                    : 'border-[#e3e8ee] text-[#0a2640] hover:border-[#5469d4]/50 hover:text-[#5469d4]',
                 )}
               >
                 {plane.label}
@@ -265,7 +275,7 @@ export function QuickworkFourPlanes({
         {/* Active plane stage */}
         <div className="qw-card grid items-center gap-10 overflow-hidden bg-gradient-to-br from-white via-white to-[#f6f9fc] p-6 md:grid-cols-[1fr_1.05fr] md:p-10">
           <div className="flex flex-col gap-4">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#5469d4]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3b4cc0]">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#0a2640]/6 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#494d59]">
               <span className="qw-ripple-dot" aria-hidden="true" />
               {current.planeTitle}
             </span>
@@ -286,7 +296,7 @@ export function QuickworkFourPlanes({
                 }
               >
                 {/* Outer orbit ring */}
-                <div className="absolute inset-2 rounded-full border border-dashed border-[#5469d4]/30" />
+                <div className="absolute inset-2 rounded-full border border-dashed border-[#0a2640]/15" />
                 <div className="absolute inset-10 rounded-full border border-[#e3e8ee]" />
 
                 {/* Rotating nodes container */}
@@ -311,10 +321,10 @@ export function QuickworkFourPlanes({
 
                 {/* Central pulsing hub with counter-rotating arcs */}
                 <div className="relative flex size-24 items-center justify-center">
-                  <div className="qw-hub-ring-1 absolute inset-0 rounded-full border-2 border-transparent border-t-[#5469d4] border-r-[#3b82f6]" />
-                  <div className="qw-hub-ring-2 absolute inset-1.5 rounded-full border-2 border-transparent border-b-[#a960ee] border-l-[#f86a71]" />
+                  <div className="qw-hub-ring-1 absolute inset-0 rounded-full border-2 border-transparent border-t-[#0a2640]/40 border-r-[#0a2640]/20" />
+                  <div className="qw-hub-ring-2 absolute inset-1.5 rounded-full border-2 border-transparent border-b-[#0a2640]/30 border-l-[#0a2640]/15" />
                   <div className="qw-hub-core relative flex size-16 flex-col items-center justify-center rounded-full bg-white text-[#0a2640] ring-1 ring-[#e3e8ee]">
-                    <QrCode className="size-6 text-[#5469d4]" aria-hidden="true" />
+                    <QrCode className="size-6 text-[#0a2640]" aria-hidden="true" />
                     <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider">
                       QR Hub
                     </span>
@@ -326,9 +336,9 @@ export function QuickworkFourPlanes({
                 {deliverEngines.map(({ icon: Icon, label }) => (
                   <div
                     key={label}
-                    className="flex flex-col items-center gap-2 rounded-2xl border border-[#e3e8ee] bg-white p-4 text-center shadow-xs transition hover:-translate-y-0.5 hover:border-[#5469d4]/50"
+                    className="flex flex-col items-center gap-2 rounded-2xl border border-[#e3e8ee] bg-white p-4 text-center shadow-xs transition hover:-translate-y-0.5 hover:border-[#0a2640]/20"
                   >
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-[#f6f9fc] text-[#5469d4]">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-[#f6f9fc] text-[#0a2640]">
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <span className="text-xs font-bold text-[#0a2640]">{label}</span>
@@ -356,12 +366,12 @@ export function QuickworkFourPlanes({
                   <span className="text-sm font-medium text-[#494d59]">
                     {isSw ? 'Michango Iliyokusanywa' : `${pledgeTitle} Fulfilled`}
                   </span>
-                  <span className="text-lg font-bold text-[#5469d4]">82%</span>
+                  <span className="text-lg font-bold text-[#0a2640]">82%</span>
                 </div>
               </div>
             ) : (
               <div className="flex w-full max-w-sm flex-col gap-3 rounded-2xl border border-[#e3e8ee] bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5469d4]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#494d59]">
                   <Sparkles className="size-4" aria-hidden="true" />
                   <span>{isSw ? 'Kadi Iliyobinafsishwa' : 'Personalized Card'}</span>
                 </div>
@@ -412,7 +422,7 @@ export function QuickworkSyncFlow({
     <section id="ai-agent-orchestration-section" className="bg-[#f6f9fc] py-16 md:py-20">
       <Container className="flex flex-col gap-10">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#e3e8ee] bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#e3e8ee] bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#494d59]">
             {isSw ? 'Mtiririko Mmoja' : 'End-to-End Orchestration'}
           </span>
           <h2 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] text-[#0a2640] md:text-[40px]">
@@ -428,7 +438,7 @@ export function QuickworkSyncFlow({
               key={n.label}
               className="qw-card relative flex flex-col items-center gap-1.5 p-5 text-center"
             >
-              <span className="text-[11px] font-bold text-[#5469d4]">
+              <span className="text-[11px] font-bold text-[#494d59]">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span className="text-base font-bold text-[#0a2640]">{n.label}</span>
@@ -436,7 +446,7 @@ export function QuickworkSyncFlow({
               {i < nodes.length - 1 ? (
                 <ArrowRight
                   aria-hidden="true"
-                  className="mt-1 hidden size-4 text-[#5469d4]/60 lg:absolute lg:-right-3 lg:top-1/2 lg:block lg:-translate-y-1/2"
+                  className="mt-1 hidden size-4 text-[#0a2640]/30 lg:absolute lg:-right-3 lg:top-1/2 lg:block lg:-translate-y-1/2"
                 />
               ) : null}
             </li>
@@ -477,7 +487,7 @@ export function QuickworkDarkReliability({
       <Container className="flex flex-col gap-14">
         <div className="grid items-center gap-10 md:grid-cols-[1.15fr_0.85fr]">
           <div className="flex flex-col gap-4">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#90e0ff]">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
               {isSw ? 'Usalama & Uthabiti' : 'Security & Reliability'}
             </span>
             <h2 className="text-[30px] font-bold leading-[1.12] tracking-[-0.025em] md:text-[44px]">
@@ -496,13 +506,13 @@ export function QuickworkDarkReliability({
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
             <div className="mb-3 flex items-center justify-between text-xs font-semibold text-white/80">
               <span>{isSw ? 'Kasi ya kuingia langoni' : 'Gate Check-In Throughput'}</span>
-              <span className="text-[#7dff7a]">Offline Ready</span>
+              <span className="text-white/80">Offline Ready</span>
             </div>
             <svg viewBox="0 0 320 110" className="h-28 w-full" aria-hidden="true">
               <defs>
                 <linearGradient id="qwGreenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#90e0ff" />
-                  <stop offset="100%" stopColor="#7dff7a" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#ffffff" />
                 </linearGradient>
               </defs>
               <path
@@ -517,7 +527,7 @@ export function QuickworkDarkReliability({
                 cx="308"
                 cy="16"
                 r="5.5"
-                fill="#7dff7a"
+                fill="#ffffff"
                 style={{ filter: 'drop-shadow(0 0 8px rgba(125,255,122,0.75))' }}
               />
             </svg>
@@ -529,9 +539,7 @@ export function QuickworkDarkReliability({
             <div key={s.label} className="flex flex-col gap-1.5 text-center md:text-left">
               <dt className="sr-only">{s.label}</dt>
               <dd className="text-4xl font-bold tracking-tight md:text-5xl">
-                <span className="bg-gradient-to-r from-[#90e0ff] to-[#7dff7a] bg-clip-text text-transparent">
-                  {s.value}
-                </span>
+                <span className="text-white">{s.value}</span>
               </dd>
               <dd className="text-base font-semibold text-white">{s.label}</dd>
               <dd className="text-sm text-white/70">{s.sub}</dd>
@@ -597,7 +605,7 @@ export function QuickworkPersonas({ locale }: { locale: 'sw' | 'en' }) {
     <section id="persona-section" className="bg-white py-16 md:py-24">
       <Container className="flex flex-col gap-10">
         <div className="flex max-w-2xl flex-col gap-3">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#494d59]">
             {isSw ? 'Kwa Kila Jukumu' : 'One Platform · Every Role'}
           </span>
           <h2 className="text-[30px] font-bold leading-[1.12] tracking-[-0.025em] text-[#0a2640] md:text-[42px]">
@@ -610,7 +618,7 @@ export function QuickworkPersonas({ locale }: { locale: 'sw' | 'en' }) {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {roles.map(({ icon: Icon, title, desc }) => (
             <article key={title} className="qw-card flex flex-col gap-4 p-6">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-[#f6f9fc] text-[#5469d4] ring-1 ring-[#e3e8ee]">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-[#f6f9fc] text-[#0a2640] ring-1 ring-[#e3e8ee]">
                 <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
               </span>
               <h3 className="text-lg font-bold text-[#0a2640]">{title}</h3>

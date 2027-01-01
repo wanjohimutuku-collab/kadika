@@ -98,12 +98,12 @@ export function Eyebrow({ children, dark }: { children: ReactNode; dark?: boolea
         'inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase',
         dark
           ? 'border border-white/15 bg-white/10 text-[#93c5fd]'
-          : 'border border-[#e3e8ee] bg-white text-[#5469d4]',
+          : 'border border-[#e3e8ee] bg-white text-[#494d59]',
       )}
     >
       <span
         aria-hidden="true"
-        className={cn('size-1.5 rounded-full', dark ? 'bg-[#00ec64]' : 'bg-[#5469d4]')}
+        className={cn('size-1.5 rounded-full', dark ? 'bg-white/60' : 'bg-[#94a3b8]')}
       />
       {children}
     </p>
@@ -267,7 +267,7 @@ export function Steps({ items }: { items: { title: string; body?: string }[] }) 
           <div className="ks-core flex h-full flex-col gap-6 p-6">
             <span
               aria-hidden="true"
-              className="tabular font-ks-names text-[40px] leading-none text-ks-green-700 italic"
+              className="tabular font-ks-names text-[40px] leading-none text-[#0a2640] italic"
             >
               {String(i + 1).padStart(2, '0')}
             </span>
@@ -304,7 +304,7 @@ export function CompareTable({
                   scope="col"
                   className={cn(
                     'px-5 py-4 text-xs font-semibold tracking-wider uppercase',
-                    i === head.length - 1 ? 'text-[#5469d4]' : 'text-[#494d59]',
+                    i === head.length - 1 ? 'text-[#0a2640]' : 'text-[#494d59]',
                   )}
                 >
                   {h}
@@ -404,8 +404,8 @@ export function Faq({
         <div className="flex flex-col gap-5 md:sticky md:top-28 md:self-start">
           <div className="flex flex-col gap-3">
             {eyebrow ? (
-              <p className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5469d4]">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-[#5469d4]" />
+              <p className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f6f9fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#494d59]">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-[#94a3b8]" />
                 {eyebrow}
               </p>
             ) : null}
@@ -417,7 +417,7 @@ export function Faq({
             </h2>
           </div>
           <div className="hidden rounded-2xl border border-[#e3e8ee] bg-[#f6f9fc] p-5 md:block">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5469d4]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#494d59]">
               {items.length} answers
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-[#494d59]">
@@ -447,7 +447,7 @@ export function CtaBand({
 }) {
   return (
     <Container as="section" className="pb-20 md:pb-28">
-      <div className="qw-navy-band ks-reveal relative overflow-hidden rounded-[2rem] border border-[#5469d4]/30 px-6 py-16 text-white shadow-[0_24px_56px_-20px_rgb(10_38_64/0.4)] md:px-16 md:py-24">
+      <div className="qw-navy-band ks-reveal relative overflow-hidden rounded-[2rem] border border-white/15 px-6 py-16 text-white shadow-[0_24px_56px_-20px_rgb(10_38_64/0.4)] md:px-16 md:py-24">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="flex max-w-2xl flex-col gap-5">
             {eyebrow ? <Eyebrow dark>{eyebrow}</Eyebrow> : null}

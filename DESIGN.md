@@ -191,6 +191,8 @@ The guest card and print card may change only `primary`, `on-primary`, `accent` 
 
 **The One Ink of Action Rule.** Emerald means "act here or you are here". Don't use it for decoration, headings or large background areas in the console. If everything is emerald, nothing is clickable.
 
+**Marketing site too.** The public site uses indigo as its action colour in place of emerald, under the same rule: indigo only on links, buttons, hover/focus and the selected tab; eyebrows, icons, check marks and decorative bands stay ink, grey or white (ADR 067).
+
 **The Gold Never Speaks Rule.** Gold is never used for text, icons with meaning, or status. It decorates only.
 
 **The Black-on-White QR Rule.** The QR block is `#000000` on `#FFFFFF` in every theme, palette override, dark mode and print. No tint, gradient, logo or pattern goes behind it or inside it.

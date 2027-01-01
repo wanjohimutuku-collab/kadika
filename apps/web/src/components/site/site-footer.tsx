@@ -54,9 +54,9 @@ export function SiteFooter({
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="inline-flex min-h-11 min-w-6 items-center text-white/80 underline-offset-4 transition-colors duration-300 hover:text-white hover:underline"
+                    className="inline-flex min-h-11 min-w-6 items-center text-white/80 transition-colors duration-200 hover:text-white"
                   >
-                    {l.label}
+                    <span className="ks-draw-line">{l.label}</span>
                   </Link>
                 </li>
               ))}

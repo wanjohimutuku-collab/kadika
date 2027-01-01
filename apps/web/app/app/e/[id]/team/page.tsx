@@ -3,7 +3,7 @@
 import { use, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, KeyRound, Link2, ShieldAlert, UserMinus, UserPlus } from 'lucide-react';
+import { Check, Copy, KeyRound, Link2, ShieldAlert, UserMinus, UserPlus } from 'lucide-react';
 import type { GateLink, Member } from '@harusi/api-client';
 import { parsePhone, usePhoneCountry } from '@/lib/country';
 import type { Locale } from '@harusi/i18n';
@@ -19,11 +19,13 @@ import { getRepository } from '@/lib/repo';
 import { qk, useSession } from '@/lib/queries';
 import { formatDateShort, formatPhone, formatRelative } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { useCopied } from '@/lib/use-copied';
 
 export default function TeamPage({ params }: { params: Promise<{ id: string }> }) {
   const country = usePhoneCountry();
   const { id } = use(params);
   const t = useTranslations('team');
+  const { copied, copy: copyText } = useCopied();
   const tn = useTranslations('nav');
   const tv = useTranslations('validation');
   const tc = useTranslations('common');
@@ -83,9 +85,8 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
     return <EmptyState icon={<ShieldAlert className="size-7" />} title={tn('ownerOnly')} />;
   }
 
-  const copy = async (text: string) => {
-    await navigator.clipboard?.writeText(text).catch(() => undefined);
-    toast({ tone: 'success', title: tc('copied') });
+  const copy = async (text: string, key: string) => {
+    if (await copyText(text, key)) toast({ tone: 'success', title: tc('copied') });
   };
 
   return (
@@ -168,8 +169,14 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
                 <Button
                   size="sm"
                   variant="ghost"
-                  icon={<Copy className="size-4" aria-hidden="true" />}
-                  onClick={() => copy(link.url)}
+                  icon={
+                    copied === 'link' ? (
+                      <Check className="ks-tick-in size-4" aria-hidden="true" />
+                    ) : (
+                      <Copy className="size-4" aria-hidden="true" />
+                    )
+                  }
+                  onClick={() => copy(link.url, 'link')}
                 >
                   {t('copyLink')}
                 </Button>
@@ -188,7 +195,16 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
                         {link.pin}
                       </span>
                     </span>
-                    <Button size="sm" variant="ghost" onClick={() => copy(link.pin)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={
+                        copied === 'pin' ? (
+                          <Check className="ks-tick-in size-4" aria-hidden="true" />
+                        ) : undefined
+                      }
+                      onClick={() => copy(link.pin, 'pin')}
+                    >
                       {t('copyPin')}
                     </Button>
                   </div>

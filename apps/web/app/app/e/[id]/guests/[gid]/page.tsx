@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
+  Check,
   Copy,
   ExternalLink,
   FileDown,
@@ -38,6 +39,7 @@ import { eventScopedKeys, qk, useEvent, useSession } from '@/lib/queries';
 import { formatDateTimeShort, formatPhone, formatMoney } from '@/lib/format';
 import { useCurrency } from '@/lib/country';
 import { downloadBlob } from '@/lib/download';
+import { useCopied } from '@/lib/use-copied';
 import { useQuotaToast } from '@/components/console/quota';
 
 const STAGES: InvitationStatus[] = [
@@ -103,6 +105,7 @@ export default function GuestDetailPage({
   const ts = useTranslations('states');
   const locale = useLocale() as Locale;
   const toast = useToast();
+  const { copied, copy } = useCopied();
   const quota = useQuotaToast(id);
   const queryClient = useQueryClient();
   const session = useSession();
@@ -266,10 +269,16 @@ export default function GuestDetailPage({
                   </span>
                   <IconButton
                     label={t('copyCode', { code: g.shortCode })}
-                    icon={<Copy className="size-5" aria-hidden="true" />}
+                    icon={
+                      copied === 'code' ? (
+                        <Check className="ks-tick-in size-5" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-5" aria-hidden="true" />
+                      )
+                    }
                     onClick={async () => {
-                      await navigator.clipboard?.writeText(g.shortCode).catch(() => undefined);
-                      toast({ tone: 'success', title: tc('copied') });
+                      if (await copy(g.shortCode, 'code'))
+                        toast({ tone: 'success', title: tc('copied') });
                     }}
                   />
                 </div>
@@ -591,12 +600,16 @@ export default function GuestDetailPage({
                     </a>
                     <Button
                       variant="ghost"
-                      icon={<Copy className="size-4" aria-hidden="true" />}
+                      icon={
+                        copied === 'link' ? (
+                          <Check className="ks-tick-in size-4" aria-hidden="true" />
+                        ) : (
+                          <Copy className="size-4" aria-hidden="true" />
+                        )
+                      }
                       onClick={async () => {
-                        await navigator.clipboard
-                          ?.writeText(link.data!.shortUrl)
-                          .catch(() => undefined);
-                        toast({ tone: 'success', title: tc('copied') });
+                        if (await copy(link.data!.shortUrl, 'link'))
+                          toast({ tone: 'success', title: tc('copied') });
                       }}
                     >
                       {t('copyLink')}

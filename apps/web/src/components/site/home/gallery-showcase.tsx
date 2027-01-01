@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Container, PillLink, SectionHeading } from '@/components/site/blocks';
+import { FadeImage } from '@/components/ui/fade-image';
 
 type PositiveKey = 'heart' | 'clap' | 'cheers' | 'sparkle';
 
@@ -396,10 +397,11 @@ export function GalleryShowcase({
                             photo.span ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/3]'
                           }`}
                         >
-                          <img
+                          <FadeImage
                             src={photo.src}
                             alt={sw ? photo.captionSw : photo.captionEn}
                             loading="lazy"
+                            wrapperClassName="block size-full"
                             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-[#0a2640]/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">

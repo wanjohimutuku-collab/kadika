@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { MemoryPhotoSize } from '@harusi/api-client';
 import { getRepository } from '@/lib/repo';
+import { FadeImage } from '@/components/ui/fade-image';
 
 /** A Kumbukumbu photo for the console: the API needs the Bearer token, so it is fetched as a blob. */
 export function MemoryPhoto({
@@ -40,7 +41,7 @@ export function MemoryPhoto({
     };
   }, [eventId, memoryId, size]);
   return src ? (
-    <img src={src} alt={alt} width={width} height={height} className={className} />
+    <FadeImage src={src} alt={alt} width={width} height={height} className={className} />
   ) : (
     <div
       className="w-full animate-pulse rounded-card bg-border"

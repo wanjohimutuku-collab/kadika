@@ -236,7 +236,15 @@ export default function NewEventPage() {
             aria-current={s === step ? 'step' : undefined}
             className="flex flex-col gap-1"
           >
-            <span className={cn('h-1.5 rounded-full', i <= idx ? 'bg-primary' : 'bg-border')} />
+            {/* Step progress: the bar fills from the left as you reach a step (ease-out, 200 ms). */}
+            <span className="h-1.5 overflow-hidden rounded-full bg-border">
+              <span
+                className={cn(
+                  'block h-full origin-left rounded-full bg-primary transition-transform duration-200 ease-out',
+                  i <= idx ? 'scale-x-100' : 'scale-x-0',
+                )}
+              />
+            </span>
             <span
               className={cn('hidden text-sm sm:block', s === step ? 'font-semibold' : 'text-muted')}
             >
